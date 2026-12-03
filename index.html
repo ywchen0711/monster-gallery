@@ -21,6 +21,7 @@
   .pic img { max-width: 92%; max-height: 92%; }
   .pic img.px { image-rendering: pixelated; width: 72%; height: 72%; object-fit: contain; }
   .pic img.full { max-width: 100%; max-height: 100%; }
+  .pic canvas { width: 100%; height: 100%; image-rendering: pixelated; }
   .info { padding: 10px 12px 12px; }
   .name { font-weight: 700; font-size: 17px; }
   .name span { color: var(--dim); font-weight: 400; font-size: 13px; margin-left: 6px; }
@@ -49,6 +50,7 @@
   <button data-v="cut" class="on">去背</button>
   <button data-v="art">原圖</button>
   <button data-v="pixel">像素</button>
+  <button data-v="map">地圖</button>
 </div>
 <main id="grid"></main>
 <footer>
@@ -66,22 +68,55 @@
       if (filter !== 'all' && m.style !== filter) continue;
       const c = document.createElement('div'); c.className = 'card';
       const pic = document.createElement('div'); pic.className = 'pic';
-      const img = document.createElement('img'); img.loading = 'lazy'; img.alt = m.zh; img.src = src(m, view);
-      img.className = view === 'pixel' ? 'px' : view === 'art' ? 'full' : '';
-      pic.append(img);
-      pic.onclick = () => { const d = document.getElementById('big'), b = d.querySelector('img'); b.src = view === 'pixel' ? `pixel/${m.id}@3x.png` : src(m, view); b.className = view === 'pixel' ? 'px' : ''; d.showModal(); };
+      if (view === 'map') pic.append(walker(m));
+      else {
+        const img = document.createElement('img'); img.loading = 'lazy'; img.alt = m.zh; img.src = src(m, view);
+        img.className = view === 'pixel' ? 'px' : view === 'art' ? 'full' : '';
+        pic.append(img);
+      }
+      if (view !== 'map') pic.onclick = () => { const d = document.getElementById('big'), b = d.querySelector('img'); b.src = view === 'pixel' ? `pixel/${m.id}@3x.png` : src(m, view); b.className = view === 'pixel' ? 'px' : ''; d.showModal(); };
       const info = document.createElement('div'); info.className = 'info';
       const n = document.createElement('div'); n.className = 'name'; n.textContent = m.zh;
       const en = document.createElement('span'); en.textContent = m.en; n.append(en);
       const t = document.createElement('span'); t.className = 'tag ' + m.style; t.textContent = STYLE[m.style];
       const a = document.createElement('div'); a.className = 'about'; a.textContent = m.about[0];
       const dl = document.createElement('div'); dl.className = 'dl';
-      for (const [label, href] of [['原圖', `art/${m.id}.png`], ['去背', `cut/${m.id}.png`], ['像素', `pixel/${m.id}.png`]]) {
+      for (const [label, href] of [['原圖', `art/${m.id}.png`], ['去背', `cut/${m.id}.png`], ['像素', `pixel/${m.id}.png`], ['地圖', `map/${m.id}.png`]]) {
         const l = document.createElement('a'); l.href = href; l.download = ''; l.textContent = label; dl.append(l);
       }
       info.append(n, t, a, dl); c.append(pic, info); g.append(c);
     }
   }
+  // the map view: the monster walks back and forth over a patch of grass, four frames, facing where it goes
+  // (map/<id>.png: 4 frames across, row 0 facing left, row 1 facing right)
+  const walkers = [];
+  function walker(m) {
+    const S = 96, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const sheet = new Image(); sheet.src = `map/${m.id}.png`;
+    walkers.push({ cv, sheet, cell: m.cell, x: Math.random() * 40 + 8, dir: Math.random() < 0.5 ? -1 : 1, t: Math.random() * 1000, wait: 0 });
+    return cv;
+  }
+  function grass(c, S) {
+    c.fillStyle = '#5a9a48'; c.fillRect(0, 0, S, S);
+    for (let y = 0; y < S; y += 8) for (let x = (y / 8) % 2 * 4; x < S; x += 12) { c.fillStyle = (x * 7 + y * 3) % 5 ? '#6aac55' : '#4e8a3e'; c.fillRect(x, y, 2, 2); }
+  }
+  let last = 0;
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    for (let i = walkers.length - 1; i >= 0; i--) {
+      const w = walkers[i];
+      if (!w.cv.isConnected) { walkers.splice(i, 1); continue; }
+      const c = w.cv.getContext('2d'), S = w.cv.width, size = w.cell === 48 ? 48 : 60;
+      c.imageSmoothingEnabled = false; grass(c, S);
+      if (w.wait > 0) w.wait -= dt;
+      else { w.x += w.dir * 14 * dt; w.t += dt; if (w.x < 2 || w.x > S - size - 2) { w.dir *= -1; w.wait = 0.6; w.x = Math.max(2, Math.min(S - size - 2, w.x)); } }
+      const f = w.wait > 0 ? 0 : Math.floor(w.t * 7) % 4, y = S - size - 6;
+      c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(w.x + size / 2, y + size - 2, size * 0.32, 4, 0, 0, 7); c.fill();
+      if (w.sheet.complete) c.drawImage(w.sheet, f * w.cell, (w.dir > 0 ? 1 : 0) * w.cell, w.cell, w.cell, Math.round(w.x), y, size, size);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
   document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
   document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
   document.getElementById('big').onclick = (e) => e.currentTarget.close();

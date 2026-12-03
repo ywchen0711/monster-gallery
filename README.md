@@ -12,14 +12,17 @@ Browse them at https://ywchen0711.github.io/monster-gallery/
 
 ## Files
 
-Each monster comes in three forms:
+Each monster comes in four forms:
 
 - `art/<id>.png` is the painting, 1024 x 1024.
 - `cut/<id>.png` is the monster cut out on a transparent background. Use it for battles drawn in a painted style.
 - `pixel/<id>.png` is a pixel sprite: 96 px across for hero monsters, 128 px for myth ones, with 32 colours and hard
   edges. `pixel/<id>@3x.png` is the same sprite enlarged three times. Scale a sprite only by whole numbers, or it blurs.
+- `map/<id>.png` is a map sprite sheet for walking around a game map: four walk frames across, row 0 facing left and
+  row 1 facing right. Cells are 48 px for hero monsters (they hop) and 64 px for myth ones (they stride and sway).
+  `map/<id>.gif` previews the right-facing walk at three times the size. Draw the frames in order, about 7 a second.
 
-`monsters.json` lists every monster: its id, look, Chinese and English names, and a line about it.
+`monsters.json` lists every monster: its id, look, Chinese and English names, a line about it, and its map cell size.
 
 ## Painting more
 
@@ -35,6 +38,11 @@ C:/sdenv/Scripts/python tools/paint.py [id,id,...] [--seed N] [--force]
 ```
 
 Monsters that already have a picture are skipped unless you pass `--force`. Use `--seed` to try another version.
+To compare a few versions first, run `tools/cands.py id 11,12,13,14 outdir`. Then put the seed you like into the monster's
+entry as `seed=`.
+
+3. Make the map sprites with `C:/sdenv/Scripts/python tools/walk.py [ids]`. Set `face='l'` or `face='r'` on a monster
+   that is painted facing sideways, so its walk faces the right way.
 
 ## Licence
 

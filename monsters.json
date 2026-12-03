@@ -7,7 +7,8 @@
   "about": [
    "最弱的怪物，頭上的嫩芽被摸會害羞。",
    "The weakest monster. It blushes if you touch its sprout."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "mushpike",
@@ -17,7 +18,8 @@
   "about": [
    "排成一列巡邏森林的蘑菇小兵。",
    "Little mushroom soldiers that patrol the woods in a line."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "batcat",
@@ -27,7 +29,8 @@
   "about": [
    "夜裡偷魚的有翼貓。",
    "A winged cat that steals fish at night."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "rockbun",
@@ -37,7 +40,8 @@
   "about": [
    "平常在睡覺，被吵醒會滾過來撞人。",
    "Sleeps all day. Wake it and it rolls into you."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "emberkin",
@@ -47,7 +51,8 @@
   "about": [
    "一生氣火就變大。",
    "The angrier it gets, the bigger it burns."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "chestnip",
@@ -57,7 +62,8 @@
   "about": [
    "打開寶箱前先敲一敲。",
    "Knock before you open a chest."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "bonetot",
@@ -67,7 +73,8 @@
   "about": [
    "老是把自己的骨頭弄丟。",
    "Keeps losing its own bones."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "inkmage",
@@ -77,7 +84,8 @@
   "about": [
    "會用墨汁寫咒文。",
    "Writes its spells in ink."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "stumpling",
@@ -87,7 +95,8 @@
   "about": [
    "一動也不動就是在裝死。",
    "If it is not moving, it is pretending."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "puffwyrm",
@@ -97,7 +106,8 @@
   "about": [
    "還噴不出火，只會吐煙圈。",
    "Too young for fire. It blows smoke rings."
-  ]
+  ],
+  "cell": 48
  },
  {
   "id": "chimera",
@@ -107,7 +117,8 @@
   "about": [
    "三個頭各有各的脾氣。",
    "Three heads, three tempers."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "abyssal",
@@ -117,7 +128,8 @@
   "about": [
    "出海的人最怕牠的影子。",
    "Sailors fear even its shadow."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "irongolem",
@@ -127,7 +139,8 @@
   "about": [
    "古代王國留下的守門者。",
    "A gatekeeper left by a fallen kingdom."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "bonedrake",
@@ -137,7 +150,8 @@
   "about": [
    "死去的龍被詛咒喚醒。",
    "A dead dragon, woken by a curse."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "maneater",
@@ -147,7 +161,8 @@
   "about": [
    "甜甜的花香是陷阱。",
    "Its sweet scent is the trap."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "griffin",
@@ -157,7 +172,8 @@
   "about": [
    "守護山頂的寶藏。",
    "Guards the treasure on the peak."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "reaper",
@@ -167,7 +183,8 @@
   "about": [
    "只有快死的人看得見牠。",
    "Only the dying can see it."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "stormbird",
@@ -177,7 +194,8 @@
   "about": [
    "牠振翅，天就打雷。",
    "When it beats its wings, the sky thunders."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "hellknight",
@@ -187,7 +205,8 @@
   "about": [
    "魔王軍的大將。",
    "The demon lord's general."
-  ]
+  ],
+  "cell": 64
  },
  {
   "id": "crystalcrab",
@@ -197,6 +216,7 @@
   "about": [
    "殼上的水晶能賣好價錢——如果你活得下來。",
    "Its crystals sell well, if you live."
-  ]
+  ],
+  "cell": 64
  }
 ]
