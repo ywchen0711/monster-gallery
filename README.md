@@ -12,7 +12,7 @@ Browse them at https://ywchen0711.github.io/monster-gallery/
 
 ## Files
 
-Each monster comes in four forms:
+Each monster comes in five forms:
 
 - `art/<id>.png` is the painting, 1024 x 1024.
 - `cut/<id>.png` is the monster cut out on a transparent background. Use it for battles drawn in a painted style.
@@ -22,6 +22,13 @@ Each monster comes in four forms:
   facing left and row 1 facing right. The frames are smooth, not pixelated. Hero monsters hop, squashing as they land;
   myth ones stride and sway. `map/<id>.webp` is the right-facing walk as an animated picture. Draw the frames in order,
   about 7 a second, with smoothing on.
+
+- `3d/<id>.glb` is a 3D model (about 12,000 triangles, vertex colours) for web or game engines. The front of the
+  model is +z; `face` in `monsters.json` says when the head points left (-x) or right (+x) instead. The colours are
+  projected from the painting, so the back mirrors the front.
+
+`field.html` is the 3D meadow: all the monsters wander about together. Drag to turn the view, scroll or pinch to zoom,
+and click a monster to follow it.
 
 `monsters.json` lists every monster: its id, look, Chinese and English names, and a line about it.
 
@@ -44,6 +51,19 @@ entry as `seed=`.
 
 3. Make the map sprites with `C:/sdenv/Scripts/python tools/walk.py [ids]`. Set `face='l'` or `face='r'` on a monster
    that is painted facing sideways, so its walk faces the right way.
+
+## Making the 3D models
+
+The shapes come from [Hunyuan3D-2mini](https://huggingface.co/tencent/Hunyuan3D-2mini), an open image-to-3D model
+(code at C:/h3d/Hunyuan3D-2). It makes shape only, so the colour is projected onto the model from the painting.
+
+1. `C:/sdenv/Scripts/python tools/figurine.py [ids]` makes the picture each shape is built from, in `3d_in/`.
+   - Cartoon monsters are repainted as clay figurines with the SDXL base model, so the 3D model sees volume.
+   - The floor shadow is cut away for all monsters.
+2. `C:/sdenv/Scripts/python tools/model3d.py [ids]` builds `3d/<id>.glb`.
+   - A cartoon model that still comes out as a thin card is inflated like a balloon.
+   - Its colours are sampled just inside the black outline.
+   - The script renames DINOv2 weights saved with older transformers so they load with the installed version.
 
 ## Licence
 

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怪物草原 3D</title>
+<style>
+  :root { --ink: #fff; --dim: #d8e4cc; --panel: rgba(20, 24, 18, .78); --gold: #f2c25a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #9cc6e8; overflow: hidden; font: 15px/1.5 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: var(--ink); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .top { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .top h1 { margin: 0 6px 0 0; font-size: 20px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+  .top a, .top button { background: var(--panel); color: var(--ink); border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; text-decoration: none; }
+  .top button.on { background: var(--gold); color: #1b1720; font-weight: 700; }
+  #info { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); background: var(--panel); border-radius: 12px; padding: 10px 14px; display: none; }
+  #info b { font-size: 18px; } #info span { color: var(--dim); margin-left: 6px; font-size: 13px; }
+  #info p { margin: 4px 0 0; color: var(--dim); font-size: 14px; }
+  #hint { position: fixed; left: 12px; bottom: 12px; color: #fff; font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  #load { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); pointer-events: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <h1>怪物草原</h1>
+  <a href="./">← 回圖庫</a>
+  <button data-f="all" class="on">全部</button>
+  <button data-f="hero">勇者風</button>
+  <button data-f="myth">幻想風</button>
+</div>
+<div id="info"></div>
+<div id="hint">拖曳轉動視角、滾輪或雙指縮放；點一隻怪物跟著牠，點草地回到全景。</div>
+<div id="load">載入中…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const V = 4;                       // bump when the models change, so browsers don't keep old ones
+const FIELD = 15;                  // monsters wander inside this radius
+const canvas = document.getElementById('c');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio));
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#9cc6e8');
+scene.fog = new THREE.Fog('#9cc6e8', 26, 60);
+const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+cam.position.set(0, 13, 22);
+const ctl = new OrbitControls(cam, canvas);
+ctl.target.set(0, 0.8, 0); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.47; ctl.minDistance = 3; ctl.maxDistance = 45;
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#5a7a40', 1.7));
+const sun = new THREE.DirectionalLight('#fff4dd', 2.2);
+sun.position.set(12, 20, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 60 });
+scene.add(sun);
+
+// the meadow: a painted grass texture, a few rocks and flowers
+function grassTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#6aa84f'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 5000; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512, l = 40 + Math.random() * 25;
+    g.fillStyle = `hsl(${95 + Math.random() * 20}, 45%, ${l}%)`; g.fillRect(x, y, 2, 3 + Math.random() * 4);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ map: grassTexture(), roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const rnd = (a, b) => a + Math.random() * (b - a);
+for (let i = 0; i < 26; i++) {
+  const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(0.3, 0.9), 0), new THREE.MeshStandardMaterial({ color: '#8a8a80', roughness: 0.95, flatShading: true }));
+  const a = rnd(0, Math.PI * 2), d = rnd(FIELD + 2, 30);
+  r.position.set(Math.cos(a) * d, 0.1, Math.sin(a) * d); r.rotation.set(rnd(0, 3), rnd(0, 3), 0); r.castShadow = r.receiveShadow = true; scene.add(r);
+}
+const flowerGeo = new THREE.SphereGeometry(0.09, 6, 4);
+for (const col of ['#ffffff', '#ffd84a', '#ff8fb0', '#b48cff']) {
+  const fl = new THREE.InstancedMesh(flowerGeo, new THREE.MeshStandardMaterial({ color: col }), 90), m = new THREE.Matrix4();
+  for (let i = 0; i < 90; i++) { m.setPosition(rnd(-28, 28), 0.08, rnd(-28, 28)); fl.setMatrixAt(i, m); }
+  scene.add(fl);
+}
+
+// the monsters
+const list = await (await fetch('monsters.json?v=' + V)).json();
+const loader = new GLTFLoader();
+const mons = [];
+let loaded = 0;
+await Promise.all(list.map((m) => new Promise((ok) => loader.load(`3d/${m.id}.glb?v=${V}`, (g) => {
+  const model = g.scene;
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+    o.castShadow = true; o.receiveShadow = true;
+  });
+  // stand it on the ground, sized by its look
+  const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
+  const k = (m.style === 'hero' ? 1.6 : 2.4) / Math.max(size.x, size.y, size.z);
+  model.scale.setScalar(k);
+  model.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * k, -(box.min.z + size.z / 2) * k);
+  // which way is its nose: the painting faced the viewer, or left, or right; turn it so it walks nose first (+z)
+  const face = new THREE.Group(); face.rotation.y = m.face === 'l' ? Math.PI / 2 : m.face === 'r' ? -Math.PI / 2 : 0; face.add(model);
+  const body = new THREE.Group(); body.add(face);          // hops, squashes and sways
+  const root = new THREE.Group(); root.add(body);          // walks and turns
+  const a = rnd(0, Math.PI * 2), d = rnd(2, FIELD);
+  root.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); root.rotation.y = rnd(0, Math.PI * 2);
+  root.userData.mon = m;
+  scene.add(root);
+  mons.push({ m, root, body, hero: m.style === 'hero', speed: m.style === 'hero' ? rnd(1.1, 1.5) : rnd(1.4, 2), t: rnd(0, 10), target: null, wait: rnd(0, 2), r: m.style === 'hero' ? 0.8 : 1.4 });
+  document.getElementById('load').textContent = `載入中… ${++loaded} / ${list.length}`;
+  ok();
+}, undefined, () => ok()))));
+document.getElementById('load').remove();
+
+let filter = 'all', follow = null;
+document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => {
+  filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b));
+  for (const o of mons) o.root.visible = filter === 'all' || o.m.style === filter;
+  if (follow && !follow.root.visible) choose(null);
+});
+
+const info = document.getElementById('info');
+function choose(o) {
+  follow = o;
+  if (!o) { info.style.display = 'none'; return; }
+  info.textContent = '';
+  const b = document.createElement('b'); b.textContent = o.m.zh;
+  const s = document.createElement('span'); s.textContent = `${o.m.en} · ${o.m.style === 'hero' ? '勇者風' : '幻想風'}`;
+  const p = document.createElement('p'); p.textContent = o.m.about[0];
+  info.append(b, s, p); info.style.display = 'block';
+}
+// a click (not a drag) picks the monster under it
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, cam);
+  const hit = ray.intersectObjects(mons.filter((o) => o.root.visible).map((o) => o.root), true)[0];
+  let o = null;
+  if (hit) for (let x = hit.object; x; x = x.parent) if (x.userData.mon) { o = mons.find((q) => q.root === x); break; }
+  choose(o);
+});
+
+function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock(), tmp = new THREE.Vector3();
+function step(o, dt) {
+  o.t += dt;
+  const p = o.root.position;
+  if (!o.target && (o.wait -= dt) <= 0) { const a = rnd(0, Math.PI * 2), d = rnd(0, FIELD); o.target = new THREE.Vector3(Math.cos(a) * d, 0, Math.sin(a) * d); }
+  let moving = false;
+  if (o.target) {
+    const dx = o.target.x - p.x, dz = o.target.z - p.z, dist = Math.hypot(dx, dz);
+    if (dist < 0.3) { o.target = null; o.wait = rnd(1, 3.5); }
+    else {
+      // turn toward the target, then walk the way it faces
+      const want = Math.atan2(dx, dz);
+      let d = want - o.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      o.root.rotation.y += Math.sign(d) * Math.min(Math.abs(d), dt * 3);
+      if (Math.abs(d) < 0.6) { const v = o.speed * dt; p.x += Math.sin(o.root.rotation.y) * v; p.z += Math.cos(o.root.rotation.y) * v; moving = true; }
+    }
+  }
+  // keep out of each other's way
+  for (const q of mons) if (q !== o && q.root.visible) {
+    tmp.subVectors(p, q.root.position); tmp.y = 0; const d = tmp.length(), min = o.r + q.r;
+    if (d > 0.001 && d < min) p.addScaledVector(tmp.normalize(), (min - d) * 0.5);
+  }
+  const b = o.body;
+  if (o.hero) {
+    // hop: up and down twice a second, squash on landing, stretch in the air; a slow breath when still
+    const h = moving ? Math.abs(Math.sin(o.t * Math.PI * 2.2)) : 0;
+    const breath = moving ? 0 : Math.sin(o.t * 2.5) * 0.03;
+    b.position.y = h * 0.35;
+    b.scale.set(1.06 - 0.1 * h - breath, 0.9 + 0.16 * h + breath * 2, 1.06 - 0.1 * h - breath);
+    if (!moving) b.scale.set(1 - breath, 1 + breath, 1 - breath);
+  } else {
+    // stride: a sway from side to side and a bob with each step
+    const s = moving ? o.t * Math.PI * 1.6 : 0;
+    b.rotation.z = Math.sin(s) * 0.07; b.position.y = Math.abs(Math.sin(s)) * 0.08;
+    b.rotation.x = moving ? 0.04 : Math.sin(o.t * 1.5) * 0.015;
+  }
+}
+function frame() {
+  const dt = Math.min(0.05, clock.getDelta());
+  for (const o of mons) if (o.root.visible) step(o, dt);
+  if (follow) { tmp.copy(follow.root.position); tmp.y = 0.8; ctl.target.lerp(tmp, 0.08); }
+  ctl.update();
+  R.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+frame();
+window.READY = 1;
+</script>
+</body>
+</html>
