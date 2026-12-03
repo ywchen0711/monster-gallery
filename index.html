@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怪物圖庫 Monster Gallery</title>
+<style>
+  :root { --bg: #15141c; --card: #22212c; --line: #3a3848; --ink: #eeeaf6; --dim: #a29fb4; --gold: #f2c25a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  header { padding: 28px 16px 8px; text-align: center; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: 2px; }
+  h1 small { display: block; font-size: 14px; color: var(--dim); letter-spacing: 1px; font-weight: 400; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 12px 16px; position: sticky; top: 0; background: var(--bg); z-index: 2; border-bottom: 1px solid var(--line); }
+  .bar button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  .bar button.on { background: var(--gold); color: #1b1720; border-color: var(--gold); font-weight: 700; }
+  .bar .sep { width: 1px; background: var(--line); margin: 0 4px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .pic { aspect-ratio: 1; display: grid; place-items: center; background: repeating-conic-gradient(#2c2b38 0 25%, #262532 0 50%) 0 0 / 20px 20px; cursor: zoom-in; }
+  .pic img { max-width: 92%; max-height: 92%; }
+  .pic img.px { image-rendering: pixelated; width: 72%; height: 72%; object-fit: contain; }
+  .pic img.full { max-width: 100%; max-height: 100%; }
+  .info { padding: 10px 12px 12px; }
+  .name { font-weight: 700; font-size: 17px; }
+  .name span { color: var(--dim); font-weight: 400; font-size: 13px; margin-left: 6px; }
+  .tag { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 6px; margin-top: 2px; }
+  .tag.hero { background: #2f5f3a; } .tag.myth { background: #5a2f4a; }
+  .about { color: var(--dim); font-size: 13px; margin: 6px 0 8px; }
+  .dl { display: flex; gap: 10px; font-size: 13px; }
+  .dl a { color: var(--gold); }
+  dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+  dialog::backdrop { background: rgba(0, 0, 0, .85); }
+  dialog img { max-width: 92vw; max-height: 90vh; display: block; }
+  dialog img.px { image-rendering: pixelated; width: min(80vw, 80vh); height: auto; }
+  footer { text-align: center; color: var(--dim); font-size: 13px; padding: 20px 16px 40px; }
+  footer a { color: var(--gold); }
+</style>
+</head>
+<body>
+<header>
+  <h1>怪物圖庫<small>Monster Gallery · 原創怪物，可自由用在遊戲裡</small></h1>
+</header>
+<div class="bar">
+  <button data-f="all" class="on">全部</button>
+  <button data-f="hero">勇者風</button>
+  <button data-f="myth">幻想風</button>
+  <span class="sep"></span>
+  <button data-v="cut" class="on">去背</button>
+  <button data-v="art">原圖</button>
+  <button data-v="pixel">像素</button>
+</div>
+<main id="grid"></main>
+<footer>
+  在本機用開源模型 Animagine XL 4.0 繪製，去背用 rembg。圖片以 CC0 釋出，程式碼 MIT。
+  <a href="https://github.com/ywchen0711/monster-gallery">GitHub</a>
+</footer>
+<dialog id="big"><img alt=""></dialog>
+<script>
+  const STYLE = { hero: '勇者風', myth: '幻想風' };
+  let list = [], filter = 'all', view = 'cut';
+  const src = (m, v) => v === 'pixel' ? `pixel/${m.id}@3x.png` : `${v}/${m.id}.png`;
+  function draw() {
+    const g = document.getElementById('grid'); g.textContent = '';
+    for (const m of list) {
+      if (filter !== 'all' && m.style !== filter) continue;
+      const c = document.createElement('div'); c.className = 'card';
+      const pic = document.createElement('div'); pic.className = 'pic';
+      const img = document.createElement('img'); img.loading = 'lazy'; img.alt = m.zh; img.src = src(m, view);
+      img.className = view === 'pixel' ? 'px' : view === 'art' ? 'full' : '';
+      pic.append(img);
+      pic.onclick = () => { const d = document.getElementById('big'), b = d.querySelector('img'); b.src = view === 'pixel' ? `pixel/${m.id}@3x.png` : src(m, view); b.className = view === 'pixel' ? 'px' : ''; d.showModal(); };
+      const info = document.createElement('div'); info.className = 'info';
+      const n = document.createElement('div'); n.className = 'name'; n.textContent = m.zh;
+      const en = document.createElement('span'); en.textContent = m.en; n.append(en);
+      const t = document.createElement('span'); t.className = 'tag ' + m.style; t.textContent = STYLE[m.style];
+      const a = document.createElement('div'); a.className = 'about'; a.textContent = m.about[0];
+      const dl = document.createElement('div'); dl.className = 'dl';
+      for (const [label, href] of [['原圖', `art/${m.id}.png`], ['去背', `cut/${m.id}.png`], ['像素', `pixel/${m.id}.png`]]) {
+        const l = document.createElement('a'); l.href = href; l.download = ''; l.textContent = label; dl.append(l);
+      }
+      info.append(n, t, a, dl); c.append(pic, info); g.append(c);
+    }
+  }
+  document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
+  document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
+  document.getElementById('big').onclick = (e) => e.currentTarget.close();
+  fetch('monsters.json').then((r) => r.json()).then((d) => { list = d; draw(); });
+</script>
+</body>
+</html>

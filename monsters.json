@@ -1,0 +1,202 @@
+[
+ {
+  "id": "jellybud",
+  "style": "hero",
+  "zh": "果凍芽",
+  "en": "Jellybud",
+  "about": [
+   "最弱的怪物，頭上的嫩芽被摸會害羞。",
+   "The weakest monster. It blushes if you touch its sprout."
+  ]
+ },
+ {
+  "id": "mushpike",
+  "style": "hero",
+  "zh": "菇菇長槍兵",
+  "en": "Mushpike",
+  "about": [
+   "排成一列巡邏森林的蘑菇小兵。",
+   "Little mushroom soldiers that patrol the woods in a line."
+  ]
+ },
+ {
+  "id": "batcat",
+  "style": "hero",
+  "zh": "蝠翼貓",
+  "en": "Batcat",
+  "about": [
+   "夜裡偷魚的有翼貓。",
+   "A winged cat that steals fish at night."
+  ]
+ },
+ {
+  "id": "rockbun",
+  "style": "hero",
+  "zh": "岩包子",
+  "en": "Rockbun",
+  "about": [
+   "平常在睡覺，被吵醒會滾過來撞人。",
+   "Sleeps all day. Wake it and it rolls into you."
+  ]
+ },
+ {
+  "id": "emberkin",
+  "style": "hero",
+  "zh": "小火精",
+  "en": "Emberkin",
+  "about": [
+   "一生氣火就變大。",
+   "The angrier it gets, the bigger it burns."
+  ]
+ },
+ {
+  "id": "chestnip",
+  "style": "hero",
+  "zh": "咬咬寶箱",
+  "en": "Chestnip",
+  "about": [
+   "打開寶箱前先敲一敲。",
+   "Knock before you open a chest."
+  ]
+ },
+ {
+  "id": "bonetot",
+  "style": "hero",
+  "zh": "骷髏劍童",
+  "en": "Bonetot",
+  "about": [
+   "老是把自己的骨頭弄丟。",
+   "Keeps losing its own bones."
+  ]
+ },
+ {
+  "id": "inkmage",
+  "style": "hero",
+  "zh": "章魚法師",
+  "en": "Inkmage",
+  "about": [
+   "會用墨汁寫咒文。",
+   "Writes its spells in ink."
+  ]
+ },
+ {
+  "id": "stumpling",
+  "style": "hero",
+  "zh": "樹墩仔",
+  "en": "Stumpling",
+  "about": [
+   "一動也不動就是在裝死。",
+   "If it is not moving, it is pretending."
+  ]
+ },
+ {
+  "id": "puffwyrm",
+  "style": "hero",
+  "zh": "噗噗龍",
+  "en": "Puffwyrm",
+  "about": [
+   "還噴不出火，只會吐煙圈。",
+   "Too young for fire. It blows smoke rings."
+  ]
+ },
+ {
+  "id": "chimera",
+  "style": "myth",
+  "zh": "奇美拉",
+  "en": "Chimera",
+  "about": [
+   "三個頭各有各的脾氣。",
+   "Three heads, three tempers."
+  ]
+ },
+ {
+  "id": "abyssal",
+  "style": "myth",
+  "zh": "深淵海蛇",
+  "en": "Abyssal Serpent",
+  "about": [
+   "出海的人最怕牠的影子。",
+   "Sailors fear even its shadow."
+  ]
+ },
+ {
+  "id": "irongolem",
+  "style": "myth",
+  "zh": "鐵甲魔像",
+  "en": "Iron Golem",
+  "about": [
+   "古代王國留下的守門者。",
+   "A gatekeeper left by a fallen kingdom."
+  ]
+ },
+ {
+  "id": "bonedrake",
+  "style": "myth",
+  "zh": "骨龍",
+  "en": "Bone Drake",
+  "about": [
+   "死去的龍被詛咒喚醒。",
+   "A dead dragon, woken by a curse."
+  ]
+ },
+ {
+  "id": "maneater",
+  "style": "myth",
+  "zh": "食人花",
+  "en": "Man-eater Bloom",
+  "about": [
+   "甜甜的花香是陷阱。",
+   "Its sweet scent is the trap."
+  ]
+ },
+ {
+  "id": "griffin",
+  "style": "myth",
+  "zh": "獅鷲",
+  "en": "Griffin",
+  "about": [
+   "守護山頂的寶藏。",
+   "Guards the treasure on the peak."
+  ]
+ },
+ {
+  "id": "reaper",
+  "style": "myth",
+  "zh": "冥府收魂者",
+  "en": "Soulreaper",
+  "about": [
+   "只有快死的人看得見牠。",
+   "Only the dying can see it."
+  ]
+ },
+ {
+  "id": "stormbird",
+  "style": "myth",
+  "zh": "雷鳥",
+  "en": "Stormbird",
+  "about": [
+   "牠振翅，天就打雷。",
+   "When it beats its wings, the sky thunders."
+  ]
+ },
+ {
+  "id": "hellknight",
+  "style": "myth",
+  "zh": "冥府魔將",
+  "en": "Hell Knight",
+  "about": [
+   "魔王軍的大將。",
+   "The demon lord's general."
+  ]
+ },
+ {
+  "id": "crystalcrab",
+  "style": "myth",
+  "zh": "晶甲巨蟹",
+  "en": "Crystal Crab",
+  "about": [
+   "殼上的水晶能賣好價錢——如果你活得下來。",
+   "Its crystals sell well, if you live."
+  ]
+ }
+]
