@@ -428,6 +428,71 @@
   "element": "water"
  },
  {
+  "id": "grove_drake",
+  "style": "hero",
+  "zh": "森林龍",
+  "en": "Grove Drake",
+  "about": [
+   "睡著的時候常被誤認成小山丘。",
+   "Asleep, it is often mistaken for a hill."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "wood"
+ },
+ {
+  "id": "boulder_drake",
+  "style": "hero",
+  "zh": "岩石龍",
+  "en": "Boulder Drake",
+  "about": [
+   "頭很硬，最愛用頭撞石頭。",
+   "Hard-headed: it loves headbutting boulders."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "earth"
+ },
+ {
+  "id": "steelwing",
+  "style": "hero",
+  "zh": "鋼翼龍",
+  "en": "Steelwing",
+  "about": [
+   "翅膀像刀一樣利，飛過會留下刮痕。",
+   "Its wings are sharp as blades."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "metal"
+ },
+ {
+  "id": "gale_wyrm",
+  "style": "hero",
+  "zh": "風龍",
+  "en": "Gale Wyrm",
+  "about": [
+   "牠一飛過，天上的雲就散了。",
+   "When it flies by, the clouds scatter."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "wind"
+ },
+ {
+  "id": "blaze_wyvern",
+  "style": "hero",
+  "zh": "爆炎飛龍",
+  "en": "Blaze Wyvern",
+  "about": [
+   "越生氣，翅膀上的火就越大。",
+   "The angrier it gets, the bigger the fire on its wings."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "fire"
+ },
+ {
   "id": "frost_drake",
   "style": "hero",
   "zh": "冰霜龍",
@@ -439,6 +504,32 @@
   "face": "f",
   "family": "dragon",
   "element": "water"
+ },
+ {
+  "id": "dune_lizard",
+  "style": "hero",
+  "zh": "沙漠蜥龍",
+  "en": "Dune Lizard",
+  "about": [
+   "受到驚嚇時會張開頸上的大圓扇。",
+   "Startled, it spreads its great neck frill."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "earth"
+ },
+ {
+  "id": "goldscale",
+  "style": "hero",
+  "zh": "金鱗龍",
+  "en": "Goldscale",
+  "about": [
+   "守著一顆珍珠，誰也不給看。",
+   "It guards a pearl and shows it to no one."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "metal"
  },
  {
   "id": "sway_bloom",
