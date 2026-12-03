@@ -28,7 +28,11 @@ Each monster comes in five forms:
   projected from the painting, so the back mirrors the front.
 
 `field.html` is the 3D meadow: all the monsters wander about together. Drag to turn the view, scroll or pinch to zoom,
-and click a monster to follow it.
+and click a monster to follow it. There are two looks:
+- 原畫立牌 (standees) is the default: each monster is its cut-out painting on an upright card. The card turns to the
+  camera, flips to look the way the monster walks, and casts the monster's silhouette as a shadow. It is as sharp as the
+  painting.
+- 3D 模型 shows the 3D models below.
 
 `monsters.json` lists every monster: its id, look, Chinese and English names, and a line about it.
 

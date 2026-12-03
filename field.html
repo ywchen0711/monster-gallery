@@ -30,6 +30,9 @@
   <button data-f="all" class="on">全部</button>
   <button data-f="hero">勇者風</button>
   <button data-f="myth">幻想風</button>
+  <span style="width:8px"></span>
+  <button data-mode="paper" class="on">原畫立牌</button>
+  <button data-mode="model">3D 模型</button>
 </div>
 <div id="info"></div>
 <div id="hint">拖曳轉動視角、滾輪或雙指縮放；點一隻怪物跟著牠，點草地回到全景。</div>
@@ -39,7 +42,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const V = 5;                       // bump when the models change, so browsers don't keep old ones
+const V = 6;                       // bump when the models change, so browsers don't keep old ones
 const FIELD = 15;                  // monsters wander inside this radius
 const canvas = document.getElementById('c');
 const R = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -88,11 +91,27 @@ for (const col of ['#ffffff', '#ffd84a', '#ff8fb0', '#b48cff']) {
 
 // the monsters
 const list = await (await fetch('monsters.json?v=' + V)).json();
-const loader = new GLTFLoader();
+const loader = new GLTFLoader(), texLoader = new THREE.TextureLoader();
+// a standee: the cut-out painting on an upright card that turns to face the camera, casting its own silhouette
+function standee(m) {
+  const g = new THREE.Group();
+  const tex = texLoader.load(`cut/${m.id}.png?v=${V}`, (t) => {
+    const h = m.style === 'hero' ? 1.7 : 3.0, k = h / Math.max(t.image.width, t.image.height);
+    card.scale.set(t.image.width * k, t.image.height * k, 1);
+    card.position.y = t.image.height * k / 2;
+  });
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide }));
+  card.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+  card.castShadow = true;
+  const pivot = new THREE.Group(); pivot.add(card); g.add(pivot);   // pivot: turns to the camera; card: flips and sways
+  g.userData.card = card; g.userData.pivot = pivot;
+  return g;
+}
+let mode = 'paper';
 const mons = [];
 let loaded = 0;
-await Promise.all(list.map((m) => new Promise((ok) => loader.load(`3d/${m.id}.glb?v=${V}`, (g) => {
-  const model = g.scene;
+function addMonster(m, model) {
   model.traverse((o) => {
     if (!o.isMesh) return;
     // textured models keep their picture; older vertex-coloured ones their colours
@@ -102,21 +121,24 @@ await Promise.all(list.map((m) => new Promise((ok) => loader.load(`3d/${m.id}.gl
   });
   // stand it on the ground, sized by its look
   const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
-  const k = (m.style === 'hero' ? 1.6 : 2.4) / Math.max(size.x, size.y, size.z);
+  const k = (m.style === 'hero' ? 1.6 : 2.4) / (Math.max(size.x, size.y, size.z) || 1);
   model.scale.setScalar(k);
   model.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * k, -(box.min.z + size.z / 2) * k);
   // which way is its nose: the painting faced the viewer, or left, or right; turn it so it walks nose first (+z)
   const face = new THREE.Group(); face.rotation.y = m.face === 'l' ? Math.PI / 2 : m.face === 'r' ? -Math.PI / 2 : 0; face.add(model);
-  const body = new THREE.Group(); body.add(face);          // hops, squashes and sways
+  const stand = standee(m);
+  face.visible = mode === 'model'; stand.visible = mode === 'paper';
+  const body = new THREE.Group(); body.add(face, stand);   // hops, squashes and sways
   const root = new THREE.Group(); root.add(body);          // walks and turns
   const a = rnd(0, Math.PI * 2), d = rnd(2, FIELD);
   root.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); root.rotation.y = rnd(0, Math.PI * 2);
   root.userData.mon = m;
   scene.add(root);
-  mons.push({ m, root, body, hero: m.style === 'hero', speed: m.style === 'hero' ? rnd(1.1, 1.5) : rnd(1.4, 2), t: rnd(0, 10), target: null, wait: rnd(0, 2), r: m.style === 'hero' ? 0.8 : 1.4 });
+  mons.push({ m, root, body, face, stand, hero: m.style === 'hero', speed: m.style === 'hero' ? rnd(1.1, 1.5) : rnd(1.4, 2), t: rnd(0, 10), target: null, wait: rnd(0, 2), r: m.style === 'hero' ? 0.8 : 1.4 });
   document.getElementById('load').textContent = `載入中… ${++loaded} / ${list.length}`;
-  ok();
-}, undefined, () => ok()))));
+}
+await Promise.all(list.map((m) => new Promise((ok) => loader.load(`3d/${m.id}.glb?v=${V}`, (g) => { addMonster(m, g.scene); ok(); },
+  undefined, () => { addMonster(m, new THREE.Group()); ok(); }))));
 document.getElementById('load').remove();
 
 let filter = 'all', follow = null;
@@ -124,6 +146,11 @@ document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => {
   filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b));
   for (const o of mons) o.root.visible = filter === 'all' || o.m.style === filter;
   if (follow && !follow.root.visible) choose(null);
+});
+
+document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => {
+  mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === b));
+  for (const o of mons) { o.face.visible = mode === 'model'; o.stand.visible = mode === 'paper'; }
 });
 
 const info = document.getElementById('info');
@@ -153,7 +180,7 @@ canvas.addEventListener('pointerup', (e) => {
 function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
-const clock = new THREE.Clock(), tmp = new THREE.Vector3();
+const clock = new THREE.Clock(), tmp = new THREE.Vector3(), camRight = new THREE.Vector3();
 function step(o, dt) {
   o.t += dt;
   const p = o.root.position;
@@ -176,6 +203,18 @@ function step(o, dt) {
     if (d > 0.001 && d < min) p.addScaledVector(tmp.normalize(), (min - d) * 0.5);
   }
   const b = o.body;
+  if (mode === 'paper') {
+    // the card faces the camera; the painting flips to look the way it walks across the screen
+    const pivot = o.stand.userData.pivot, card = o.stand.userData.card;
+    pivot.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) - o.root.rotation.y;
+    camRight.setFromMatrixColumn(cam.matrixWorld, 0);
+    const goesRight = Math.sin(o.root.rotation.y) * camRight.x + Math.cos(o.root.rotation.y) * camRight.z > 0;
+    const looksRight = o.m.face === 'r';
+    const flip = goesRight !== looksRight ? -1 : 1;
+    card.scale.x = Math.abs(card.scale.x) * flip;
+    const sway = o.hero ? 0 : (moving ? Math.sin(o.t * Math.PI * 1.6) * 0.06 : 0);
+    card.rotation.z = sway;
+  }
   if (o.hero) {
     // hop: up and down twice a second, squash on landing, stretch in the air; a slow breath when still
     const h = moving ? Math.abs(Math.sin(o.t * Math.PI * 2.2)) : 0;
@@ -186,8 +225,8 @@ function step(o, dt) {
   } else {
     // stride: a sway from side to side and a bob with each step
     const s = moving ? o.t * Math.PI * 1.6 : 0;
-    b.rotation.z = Math.sin(s) * 0.07; b.position.y = Math.abs(Math.sin(s)) * 0.08;
-    b.rotation.x = moving ? 0.04 : Math.sin(o.t * 1.5) * 0.015;
+    b.rotation.z = mode === 'model' ? Math.sin(s) * 0.07 : 0; b.position.y = Math.abs(Math.sin(s)) * 0.08;
+    b.rotation.x = mode === 'model' ? (moving ? 0.04 : Math.sin(o.t * 1.5) * 0.015) : 0;
   }
 }
 function frame() {
