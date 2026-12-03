@@ -532,6 +532,45 @@
   "element": "metal"
  },
  {
+  "id": "thornwyrm",
+  "style": "hero",
+  "zh": "毒藤龍",
+  "en": "Thornwyrm",
+  "about": [
+   "藤上的花很香，但千萬別聞。",
+   "Its flowers smell sweet. Do not sniff them."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "wood"
+ },
+ {
+  "id": "stormhorn",
+  "style": "hero",
+  "zh": "雷角龍",
+  "en": "Stormhorn",
+  "about": [
+   "雷雨夜裡最有精神。",
+   "Liveliest on stormy nights."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "wind"
+ },
+ {
+  "id": "twinhead_drake",
+  "style": "hero",
+  "zh": "雙頭龍",
+  "en": "Twinhead Drake",
+  "about": [
+   "兩個頭從來沒有意見一致過。",
+   "Its two heads have never once agreed."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "fire"
+ },
+ {
   "id": "sway_bloom",
   "style": "hero",
   "zh": "搖搖花",
@@ -543,6 +582,97 @@
   "face": "f",
   "family": "nature",
   "element": "wood"
+ },
+ {
+  "id": "snapjaw",
+  "style": "hero",
+  "zh": "大嘴草",
+  "en": "Snapjaw",
+  "about": [
+   "什麼都想咬一口。",
+   "It wants a bite of everything."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "wood"
+ },
+ {
+  "id": "glowcap",
+  "style": "hero",
+  "zh": "螢光菇",
+  "en": "Glowcap",
+  "about": [
+   "夜裡會發光，旅人靠牠找路。",
+   "It glows at night, and travellers find their way by it."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "earth"
+ },
+ {
+  "id": "reed_sprite",
+  "style": "hero",
+  "zh": "蓮葉精",
+  "en": "Reed Sprite",
+  "about": [
+   "住在荷花池，下雨天最開心。",
+   "It lives in lotus ponds and loves the rain."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "water"
+ },
+ {
+  "id": "flame_lily",
+  "style": "hero",
+  "zh": "火焰百合",
+  "en": "Flame Lily",
+  "about": [
+   "花瓣是火做的，摘不得。",
+   "Its petals are made of fire; do not pick it."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "fire"
+ },
+ {
+  "id": "dandelion_puff",
+  "style": "hero",
+  "zh": "蒲公英精",
+  "en": "Dandelion Puff",
+  "about": [
+   "風一吹，就有好多小小的牠飛走。",
+   "Every gust carries away tiny copies of it."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "wind"
+ },
+ {
+  "id": "iron_cactus",
+  "style": "hero",
+  "zh": "鐵刺仙人掌",
+  "en": "Iron Cactus",
+  "about": [
+   "刺是鐵做的，抱不得。",
+   "Its spines are iron. Do not hug it."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "metal"
+ },
+ {
+  "id": "rock_sapling",
+  "style": "hero",
+  "zh": "石中樹",
+  "en": "Rock Sapling",
+  "about": [
+   "從石頭裡長出來，硬脾氣一個。",
+   "It grew out of a stone and is just as stubborn."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "earth"
  },
  {
   "id": "moss_bear",
