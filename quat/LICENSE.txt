@@ -1,0 +1,9 @@
+Models by Quaternius (https://quaternius.com), released under CC0 1.0 Universal (public domain).
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Each file was downloaded from its Poly Pizza page (author Quaternius, licence CC0):
+
+Green_Blob.glb  "Green Blob"        https://poly.pizza/m/y4kJh8EeYS
+Pink_Slime.glb  "Pink Slime"        https://poly.pizza/m/AyP8sQmDLh
+Glub.glb        "Glub"              https://poly.pizza/m/x59pqJscry
+Spiky_Blob.glb  "Green Spiky Blob"  https://poly.pizza/m/IoWG5F9WUc
