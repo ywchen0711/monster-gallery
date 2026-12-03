@@ -21,7 +21,7 @@ Each monster comes in four forms:
 - `map/<id>.png` is a map sprite sheet for walking around a game map: 128 px cells, eight walk frames across, row 0
   facing left and row 1 facing right. The frames are smooth, not pixelated. Hero monsters hop, squashing as they land;
   myth ones stride and sway. `map/<id>.webp` is the right-facing walk as an animated picture. Draw the frames in order,
-  about 11 a second, with smoothing on.
+  about 7 a second, with smoothing on.
 
 `monsters.json` lists every monster: its id, look, Chinese and English names, and a line about it.
 

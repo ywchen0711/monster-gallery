@@ -59,9 +59,11 @@
 </footer>
 <dialog id="big"><img alt=""></dialog>
 <script>
+  // bump when the pictures change, so browsers don't keep old ones
+  const V = 3;
   const STYLE = { hero: '勇者風', myth: '幻想風' };
   let list = [], filter = 'all', view = 'cut';
-  const src = (m, v) => v === 'pixel' ? `pixel/${m.id}@3x.png` : `${v}/${m.id}.png`;
+  const src = (m, v) => (v === 'pixel' ? `pixel/${m.id}@3x.png` : `${v}/${m.id}.png`) + '?v=' + V;
   function draw() {
     const g = document.getElementById('grid'); g.textContent = '';
     for (const m of list) {
@@ -92,7 +94,7 @@
   const walkers = [];
   function walker(m) {
     const S = 256, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
-    const sheet = new Image(); sheet.src = `map/${m.id}.png`;
+    const sheet = new Image(); sheet.src = `map/${m.id}.png?v=${V}`;
     walkers.push({ cv, sheet, size: m.style === 'hero' ? 130 : 170, x: Math.random() * 60 + 8, dir: Math.random() < 0.5 ? -1 : 1, t: Math.random() * 1000, wait: 0 });
     return cv;
   }
@@ -110,10 +112,12 @@
       const c = w.cv.getContext('2d'), S = w.cv.width, size = w.size;
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; grass(c, S);
       if (w.wait > 0) w.wait -= dt;
-      else { w.x += w.dir * 30 * dt; w.t += dt; if (w.x < 2 || w.x > S - size - 2) { w.dir *= -1; w.wait = 0.6; w.x = Math.max(2, Math.min(S - size - 2, w.x)); } }
-      const f = w.wait > 0 ? 0 : Math.floor(w.t * 11) % 8, y = S - size - 12;
+      else { w.x += w.dir * 20 * dt; w.t += dt; if (w.x < 2 || w.x > S - size - 2) { w.dir *= -1; w.wait = 0.6; w.x = Math.max(2, Math.min(S - size - 2, w.x)); } }
+      // the sheet: two rows (left, right) of square frames; its size says how many
+      const cell = w.sheet.naturalHeight / 2, n = Math.max(1, Math.round(w.sheet.naturalWidth / cell) || 1);
+      const f = w.wait > 0 ? 0 : Math.floor(w.t * 7) % n, y = S - size - 12;
       c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(w.x + size / 2, y + size - 3, size * 0.3, 7, 0, 0, 7); c.fill();
-      if (w.sheet.complete) c.drawImage(w.sheet, f * 128, (w.dir > 0 ? 1 : 0) * 128, 128, 128, w.x, y, size, size);
+      if (w.sheet.complete && w.sheet.naturalHeight) c.drawImage(w.sheet, f * cell, (w.dir > 0 ? 1 : 0) * cell, cell, cell, w.x, y, size, size);
     }
     requestAnimationFrame(tick);
   }
@@ -121,7 +125,7 @@
   document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
   document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
   document.getElementById('big').onclick = (e) => e.currentTarget.close();
-  fetch('monsters.json').then((r) => r.json()).then((d) => { list = d; draw(); });
+  fetch('monsters.json?v=' + V).then((r) => r.json()).then((d) => { list = d; draw(); });
 </script>
 </body>
 </html>
