@@ -70,7 +70,7 @@ def main():
         print('painted', m['id'], 'seed', seed, flush=True)
     # the list the gallery page reads
     with open(os.path.join(ROOT, 'monsters.json'), 'w', encoding='utf-8') as f:
-        json.dump([{**{k: m[k] for k in ('id', 'style', 'zh', 'en', 'about')}, 'cell': 48 if m['style'] == 'hero' else 64} for m in MONSTERS], f, ensure_ascii=False, indent=1)
+        json.dump([{k: m[k] for k in ('id', 'style', 'zh', 'en', 'about')} for m in MONSTERS], f, ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':

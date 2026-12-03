@@ -18,11 +18,12 @@ Each monster comes in four forms:
 - `cut/<id>.png` is the monster cut out on a transparent background. Use it for battles drawn in a painted style.
 - `pixel/<id>.png` is a pixel sprite: 96 px across for hero monsters, 128 px for myth ones, with 32 colours and hard
   edges. `pixel/<id>@3x.png` is the same sprite enlarged three times. Scale a sprite only by whole numbers, or it blurs.
-- `map/<id>.png` is a map sprite sheet for walking around a game map: four walk frames across, row 0 facing left and
-  row 1 facing right. Cells are 48 px for hero monsters (they hop) and 64 px for myth ones (they stride and sway).
-  `map/<id>.gif` previews the right-facing walk at three times the size. Draw the frames in order, about 7 a second.
+- `map/<id>.png` is a map sprite sheet for walking around a game map: 128 px cells, eight walk frames across, row 0
+  facing left and row 1 facing right. The frames are smooth, not pixelated. Hero monsters hop, squashing as they land;
+  myth ones stride and sway. `map/<id>.webp` is the right-facing walk as an animated picture. Draw the frames in order,
+  about 11 a second, with smoothing on.
 
-`monsters.json` lists every monster: its id, look, Chinese and English names, a line about it, and its map cell size.
+`monsters.json` lists every monster: its id, look, Chinese and English names, and a line about it.
 
 ## Painting more
 
