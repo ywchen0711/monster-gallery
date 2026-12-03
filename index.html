@@ -15,6 +15,12 @@
   .bar button { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
   .bar button.on { background: var(--gold); color: #1b1720; border-color: var(--gold); font-weight: 700; }
   .bar a.go { background: #3f7a3a; color: #fff; border-radius: 999px; padding: 6px 14px; text-decoration: none; font-weight: 700; }
+  .bar2 { top: 49px; padding-top: 8px; font-size: 14px; }
+  .bar2 .lab { color: var(--dim); align-self: center; }
+  .bar2 button { padding: 4px 11px; }
+  .count { color: var(--dim); align-self: center; margin-left: 6px; }
+  .tag.el { margin-left: 4px; color: #1b1720; font-weight: 700; }
+  .tag.fam { margin-left: 4px; background: #3a3850; }
   .bar .sep { width: 1px; background: var(--line); margin: 0 4px; }
   main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
@@ -41,7 +47,7 @@
 </head>
 <body>
 <header>
-  <h1>怪物圖庫<small>Monster Gallery · 原創怪物，可自由用在遊戲裡</small></h1>
+  <h1>怪物圖庫<small>Monster Gallery · 120 隻原創怪物，可自由用在遊戲裡</small></h1>
 </header>
 <div class="bar">
   <button data-f="all" class="on">全部</button>
@@ -57,6 +63,7 @@
   <a class="go" href="slimes.html">史萊姆 3D →</a>
   <a class="go" href="toon.html">勇者風 3D →</a>
 </div>
+<div class="bar bar2" id="bar2"></div>
 <main id="grid"></main>
 <footer>
   在本機用開源模型 Animagine XL 4.0 繪製，去背用 rembg。圖片以 CC0 釋出，程式碼 MIT。
@@ -65,14 +72,33 @@
 <dialog id="big"><img alt=""></dialog>
 <script>
   // bump when the pictures change, so browsers don't keep old ones
-  const V = 3;
+  const V = 4;
   const STYLE = { hero: '勇者風', myth: '幻想風' };
-  let list = [], filter = 'all', view = 'cut';
+  let list = [], filter = 'all', view = 'cut', fam = 'all', elem = 'all';
+  const FAM = { first: '初代', slime: '史萊姆系', dragon: '龍系', nature: '自然系', beast: '魔獸系', object: '物質系', demon: '惡魔系', undead: '殭屍系', lord: '魔王' };
+  const ELEM = { metal: ['金', '#d9c27a'], wood: ['木', '#7fc06a'], water: ['水', '#6fb6e8'], fire: ['火', '#f0845a'], earth: ['土', '#c9a06a'], wind: ['風', '#bfe8e0'] };
+  // the second bar: family and element
+  function bar2() {
+    const b = document.getElementById('bar2'); b.textContent = '';
+    const chip = (label, on, fn, color) => { const x = document.createElement('button'); x.textContent = label; if (on) x.className = 'on'; if (color && !on) x.style.borderColor = color; x.onclick = fn; b.append(x); };
+    const lab = (t) => { const x = document.createElement('span'); x.className = 'lab'; x.textContent = t; b.append(x); };
+    lab('系列');
+    chip('全部', fam === 'all', () => { fam = 'all'; bar2(); draw(); });
+    for (const [k, v] of Object.entries(FAM)) chip(v, fam === k, () => { fam = k; bar2(); draw(); });
+    const sep = document.createElement('span'); sep.className = 'sep'; b.append(sep);
+    lab('屬性');
+    chip('全部', elem === 'all', () => { elem = 'all'; bar2(); draw(); });
+    for (const [k, [v, col]] of Object.entries(ELEM)) chip(v, elem === k, () => { elem = k; bar2(); draw(); }, col);
+    const c = document.createElement('span'); c.className = 'count'; c.id = 'count'; b.append(c);
+  }
+  const shown = (m) => (filter === 'all' || m.style === filter) && (fam === 'all' || (m.family || 'first') === fam) && (elem === 'all' || m.element === elem);
   const src = (m, v) => (v === 'pixel' ? `pixel/${m.id}@3x.png` : `${v}/${m.id}.png`) + '?v=' + V;
   function draw() {
     const g = document.getElementById('grid'); g.textContent = '';
+    let n = 0;
     for (const m of list) {
-      if (filter !== 'all' && m.style !== filter) continue;
+      if (!shown(m)) continue;
+      n++;
       const c = document.createElement('div'); c.className = 'card';
       const pic = document.createElement('div'); pic.className = 'pic';
       if (view === 'map') pic.append(walker(m));
@@ -83,16 +109,20 @@
       }
       if (view !== 'map') pic.onclick = () => { const d = document.getElementById('big'), b = d.querySelector('img'); b.src = view === 'pixel' ? `pixel/${m.id}@3x.png` : src(m, view); b.className = view === 'pixel' ? 'px' : ''; d.showModal(); };
       const info = document.createElement('div'); info.className = 'info';
-      const n = document.createElement('div'); n.className = 'name'; n.textContent = m.zh;
-      const en = document.createElement('span'); en.textContent = m.en; n.append(en);
+      const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = m.zh;
+      const en = document.createElement('span'); en.textContent = m.en; nm.append(en);
       const t = document.createElement('span'); t.className = 'tag ' + m.style; t.textContent = STYLE[m.style];
       const a = document.createElement('div'); a.className = 'about'; a.textContent = m.about[0];
       const dl = document.createElement('div'); dl.className = 'dl';
       for (const [label, href] of [['原圖', `art/${m.id}.png`], ['去背', `cut/${m.id}.png`], ['像素', `pixel/${m.id}.png`], ['地圖', `map/${m.id}.png`]]) {
         const l = document.createElement('a'); l.href = href; l.download = ''; l.textContent = label; dl.append(l);
       }
-      info.append(n, t, a, dl); c.append(pic, info); g.append(c);
+      const tags = [t];
+      if (m.family) { const f = document.createElement('span'); f.className = 'tag fam'; f.textContent = FAM[m.family]; tags.push(f); }
+      if (m.element) { const e = document.createElement('span'); e.className = 'tag el'; e.textContent = ELEM[m.element][0]; e.style.background = ELEM[m.element][1]; tags.push(e); }
+      info.append(nm, ...tags, a, dl); c.append(pic, info); g.append(c);
     }
+    const cnt = document.getElementById('count'); if (cnt) cnt.textContent = `${n} 隻`;
   }
   // the map view: the monster walks back and forth over a patch of grass, four frames, facing where it goes
   // (map/<id>.png: 128 px cells, 8 frames across, row 0 facing left, row 1 facing right)
@@ -130,7 +160,7 @@
   document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
   document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
   document.getElementById('big').onclick = (e) => e.currentTarget.close();
-  fetch('monsters.json?v=' + V).then((r) => r.json()).then((d) => { list = d; draw(); });
+  fetch('monsters.json?v=' + V).then((r) => r.json()).then((d) => { list = d; bar2(); draw(); });
 </script>
 </body>
 </html>

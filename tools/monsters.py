@@ -7,6 +7,12 @@ STYLE = {
                    'clean simple colors, few colors, masterpiece, high score'),
         'neg': 'multiple monsters, group, realistic, dark, gloomy, gore, scary, complex, painterly, rainbow, many colors, polka dots, gems',
     },
+    # the hundred more: the same cartoon look without "simple round shapes", which turns everything into a ball
+    'hero2': {
+        'prompt': ('solo, white background, simple background, cute monster, chibi, full body, thick black outlines, '
+                   'flat cel shading, clean bright colors, masterpiece, high score'),
+        'neg': 'multiple monsters, group, realistic, dark, gloomy, gore, painterly, 3d',
+    },
     'myth': {
         'prompt': ('solo, white background, simple background, fantasy monster, full body, menacing, intricate details, '
                    'painterly, dark fantasy, masterpiece, high score, absurdres'),
@@ -78,3 +84,7 @@ MONSTERS = [
          prompt='giant crab, crustacean, two big pincers, eight legs, purple crystals on its shell, side view, zoomed out, whole body',
          about=('殼上的水晶能賣好價錢——如果你活得下來。', 'Its crystals sell well, if you live.')),
 ]
+
+# the hundred more cartoon monsters, in eight families and six elements
+from monsters100 import monsters as _more
+MONSTERS += _more()

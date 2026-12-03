@@ -52,11 +52,11 @@ def main():
     P = pipe()
     sess = new_session('isnet-anime')
     for m in todo:
-        st = STYLE[m['style']]
+        st = STYLE[m.get('pstyle', m['style'])]
         prompt = f"no humans, {m['prompt']}, {st['prompt']}"
         seed = seed0 if seed0 is not None else m.get('seed', 1)
         g = torch.Generator('cuda').manual_seed(seed)
-        im = P(prompt=prompt, negative_prompt=NEG + ', ' + st['neg'], width=1024, height=1024,
+        im = P(prompt=prompt, negative_prompt=NEG + ', ' + st['neg'] + (', ' + m['neg'] if m.get('neg') else ''), width=1024, height=1024,
                num_inference_steps=30, guidance_scale=6, generator=g).images[0]
         im.save(os.path.join(ROOT, 'art', m['id'] + '.png'))
         cut = remove(im, session=sess)
@@ -70,7 +70,7 @@ def main():
         print('painted', m['id'], 'seed', seed, flush=True)
     # the list the gallery page reads
     with open(os.path.join(ROOT, 'monsters.json'), 'w', encoding='utf-8') as f:
-        json.dump([{k: m.get(k, 'f') for k in ('id', 'style', 'zh', 'en', 'about', 'face')} for m in MONSTERS], f, ensure_ascii=False, indent=1)
+        json.dump([{**{k: m.get(k, 'f') for k in ('id', 'style', 'zh', 'en', 'about', 'face')}, **{k: m[k] for k in ('family', 'element') if k in m}} for m in MONSTERS], f, ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':

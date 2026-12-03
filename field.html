@@ -92,7 +92,8 @@ for (const col of ['#ffffff', '#ffd84a', '#ff8fb0', '#b48cff']) {
 }
 
 // the monsters
-const list = await (await fetch('monsters.json?v=' + V)).json();
+// the meadow keeps the first twenty (the hundred more have no 3D of their own)
+const list = (await (await fetch('monsters.json?v=' + V)).json()).filter((m) => !m.family);
 const loader = new GLTFLoader(), texLoader = new THREE.TextureLoader();
 // a standee: the cut-out painting on an upright card that turns to face the camera, casting its own silhouette
 function standee(m) {
