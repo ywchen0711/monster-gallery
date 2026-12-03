@@ -29,7 +29,10 @@ Each monster comes in five forms:
 
 `field.html` is the 3D meadow: all the monsters wander about together. Drag to turn the view, scroll or pinch to zoom,
 and click a monster to follow it. There are two looks:
-- 原畫立牌 (standees) is the default: each monster is its cut-out painting on an upright card. The card turns to the
+- 勇者風 3D is the default: the ten cartoon monsters are real 3D models built in code from their paintings
+  (`toon3d.js`: cel shading in three tones, a black outline, each with its own movement — hops, flapping wings, a biting
+  lid, swaying tentacles, smoke rings); the fantasy monsters are standees.
+- 原畫立牌 (standees): each monster is its cut-out painting on an upright card. The card turns to the
   camera, flips to look the way the monster walks, and casts the monster's silhouette as a shadow. It is as sharp as the
   painting.
 - 3D 模型 shows the 3D models below.
@@ -55,6 +58,12 @@ entry as `seed=`.
 
 3. Make the map sprites with `C:/sdenv/Scripts/python tools/walk.py [ids]`. Set `face='l'` or `face='r'` on a monster
    that is painted facing sideways, so its walk faces the right way.
+
+## The cartoon monsters in 3D
+
+`toon3d.js` builds each cartoon monster from simple shapes, following its painting: `build(id)` returns
+`{ root, update(t, moving) }`. The root stands on the ground facing +z, about 1.5 units tall. Use it in any three.js
+scene (version 0.160) and call `update` every frame. `toon.html` shows all ten; `toon.html?only=<id>` shows one up close.
 
 ## Making the 3D models
 

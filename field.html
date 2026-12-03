@@ -31,7 +31,8 @@
   <button data-f="hero">勇者風</button>
   <button data-f="myth">幻想風</button>
   <span style="width:8px"></span>
-  <button data-mode="paper" class="on">原畫立牌</button>
+  <button data-mode="mix" class="on">勇者風 3D</button>
+  <button data-mode="paper">原畫立牌</button>
   <button data-mode="model">3D 模型</button>
 </div>
 <div id="info"></div>
@@ -41,8 +42,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { build as buildToon } from './toon3d.js';
 
-const V = 6;                       // bump when the models change, so browsers don't keep old ones
+const V = 7;                       // bump when the models change, so browsers don't keep old ones
 const FIELD = 15;                  // monsters wander inside this radius
 const canvas = document.getElementById('c');
 const R = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -108,7 +110,14 @@ function standee(m) {
   g.userData.card = card; g.userData.pivot = pivot;
   return g;
 }
-let mode = 'paper';
+// mix: the cartoon monsters as real 3D (toon3d.js), the fantasy ones as standees; paper: all standees; model: all generated 3D
+let mode = 'mix';
+const show = (o) => {
+  const toonOn = mode === 'mix' && !!o.toon;
+  if (o.toon) o.toon.root.visible = toonOn;
+  o.face.visible = mode === 'model';
+  o.stand.visible = mode === 'paper' || (mode === 'mix' && !o.toon);
+};
 const mons = [];
 let loaded = 0;
 function addMonster(m, model) {
@@ -127,19 +136,21 @@ function addMonster(m, model) {
   // which way is its nose: the painting faced the viewer, or left, or right; turn it so it walks nose first (+z)
   const face = new THREE.Group(); face.rotation.y = m.face === 'l' ? Math.PI / 2 : m.face === 'r' ? -Math.PI / 2 : 0; face.add(model);
   const stand = standee(m);
-  face.visible = mode === 'model'; stand.visible = mode === 'paper';
+  const toon = m.style === 'hero' ? buildToon(m.id) : null;  // moves itself: kept outside body
   const body = new THREE.Group(); body.add(face, stand);   // hops, squashes and sways
   const root = new THREE.Group(); root.add(body);          // walks and turns
+  if (toon) { toon.root.scale.setScalar(1.15); root.add(toon.root); }
   const a = rnd(0, Math.PI * 2), d = rnd(2, FIELD);
   root.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); root.rotation.y = rnd(0, Math.PI * 2);
   root.userData.mon = m;
   scene.add(root);
-  mons.push({ m, root, body, face, stand, hero: m.style === 'hero', speed: m.style === 'hero' ? rnd(1.1, 1.5) : rnd(1.4, 2), t: rnd(0, 10), target: null, wait: rnd(0, 2), r: m.style === 'hero' ? 0.8 : 1.4 });
+  mons.push({ m, root, body, face, stand, toon, hero: m.style === 'hero', speed: m.style === 'hero' ? rnd(1.1, 1.5) : rnd(1.4, 2), t: rnd(0, 10), target: null, wait: rnd(0, 2), r: m.style === 'hero' ? 0.8 : 1.4 });
   document.getElementById('load').textContent = `載入中… ${++loaded} / ${list.length}`;
 }
 await Promise.all(list.map((m) => new Promise((ok) => loader.load(`3d/${m.id}.glb?v=${V}`, (g) => { addMonster(m, g.scene); ok(); },
   undefined, () => { addMonster(m, new THREE.Group()); ok(); }))));
 document.getElementById('load').remove();
+for (const o of mons) show(o);
 
 let filter = 'all', follow = null;
 document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => {
@@ -150,7 +161,7 @@ document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => {
 
 document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => {
   mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === b));
-  for (const o of mons) { o.face.visible = mode === 'model'; o.stand.visible = mode === 'paper'; }
+  for (const o of mons) show(o);
 });
 
 const info = document.getElementById('info');
@@ -203,7 +214,8 @@ function step(o, dt) {
     if (d > 0.001 && d < min) p.addScaledVector(tmp.normalize(), (min - d) * 0.5);
   }
   const b = o.body;
-  if (mode === 'paper') {
+  if (mode === 'mix' && o.toon) { o.toon.update(o.t, moving); return; }
+  if (o.stand.visible) {
     // the card faces the camera; the painting flips to look the way it walks across the screen
     const pivot = o.stand.userData.pivot, card = o.stand.userData.card;
     pivot.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) - o.root.rotation.y;
