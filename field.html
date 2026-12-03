@@ -39,7 +39,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const V = 4;                       // bump when the models change, so browsers don't keep old ones
+const V = 5;                       // bump when the models change, so browsers don't keep old ones
 const FIELD = 15;                  // monsters wander inside this radius
 const canvas = document.getElementById('c');
 const R = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -95,7 +95,9 @@ await Promise.all(list.map((m) => new Promise((ok) => loader.load(`3d/${m.id}.gl
   const model = g.scene;
   model.traverse((o) => {
     if (!o.isMesh) return;
-    o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+    // textured models keep their picture; older vertex-coloured ones their colours
+    const map = o.material.map;
+    o.material = map ? new THREE.MeshStandardMaterial({ map, roughness: 0.85 }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
     o.castShadow = true; o.receiveShadow = true;
   });
   // stand it on the ground, sized by its look

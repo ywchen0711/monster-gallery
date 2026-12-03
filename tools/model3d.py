@@ -1,7 +1,7 @@
 """3D models: each cut-out monster made into a mesh with Hunyuan3D-2mini (an open image-to-3D model), coloured by
 projecting the painting onto it from the front (the model makes shape only), saved as a small GLB for the web.
 
-    C:/sdenv/Scripts/python tools/model3d.py [ids]      -> 3d/<id>.glb
+    C:/sdenv/Scripts/python tools/model3d.py [ids]      -> 3d_vc/<id>.glb (rough vertex colours; tools/texture.py paints it properly)
 Needs the Hunyuan3D-2 code at C:/h3d/Hunyuan3D-2 and its weights (tencent/Hunyuan3D-2mini) in the Hugging Face cache.
 """
 import os, sys, time
@@ -129,7 +129,7 @@ def main():
     patch_dinov2_names()
     from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline, FloaterRemover, DegenerateFaceRemover, FaceReducer
     ids = sys.argv[1].split(',') if len(sys.argv) > 1 else [m['id'] for m in MONSTERS]
-    os.makedirs(os.path.join(ROOT, '3d'), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, '3d_vc'), exist_ok=True)
     P = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained('tencent/Hunyuan3D-2mini', subfolder='hunyuan3d-dit-v2-mini', use_safetensors=True)
     for m in [m for m in MONSTERS if m['id'] in ids]:
         t0 = time.time()
@@ -144,7 +144,7 @@ def main():
             mesh = inflate(mesh, img)
         mesh = paint(mesh, no_outline(img), 0.035) if m['style'] == 'hero' else paint(mesh, img)
         mesh.vertex_normals  # computed now, so the GLB carries them
-        mesh.export(os.path.join(ROOT, '3d', m['id'] + '.glb'), include_normals=True)
+        mesh.export(os.path.join(ROOT, '3d_vc', m['id'] + '.glb'), include_normals=True)
         print('3d', m['id'], len(mesh.faces), f'{time.time() - t0:.0f}s', flush=True)
 
 

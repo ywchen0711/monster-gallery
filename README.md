@@ -60,10 +60,19 @@ The shapes come from [Hunyuan3D-2mini](https://huggingface.co/tencent/Hunyuan3D-
 1. `C:/sdenv/Scripts/python tools/figurine.py [ids]` makes the picture each shape is built from, in `3d_in/`.
    - Cartoon monsters are repainted as clay figurines with the SDXL base model, so the 3D model sees volume.
    - The floor shadow is cut away for all monsters.
-2. `C:/sdenv/Scripts/python tools/model3d.py [ids]` builds `3d/<id>.glb`.
+2. `C:/sdenv/Scripts/python tools/model3d.py [ids]` builds `3d_vc/<id>.glb` (the shape, with rough vertex colours).
    - A cartoon model that still comes out as a thin card is inflated like a balloon.
    - Its colours are sampled just inside the black outline.
    - The script renames DINOv2 weights saved with older transformers so they load with the installed version.
+3. `C:/sdenv/Scripts/python tools/texture.py [ids]` paints a proper texture and writes `3d/<id>.glb`.
+   - The model is rendered from five sides.
+   - The front view is the painting itself, fitted to the model's outline.
+   - The back, the two sides and the top are painted by Animagine from the render. The painting is the reference
+     (IP-Adapter), so those sides keep its colours and style. Their five pictures are kept in `views/`.
+   - Each face of the model takes its colour from the view that faces it most squarely.
+   - The hidden sides start from the painting's main colour. Set `base3d=(r, g, b)` on a monster to choose another,
+     and `look3d=` to describe the whole body's colours.
+   - So far only 咬咬寶箱 (chestnip) is textured this way; the others still use the vertex colours from step 2.
 
 ## Licence
 

@@ -31,7 +31,7 @@ MONSTERS = [
     dict(id='emberkin', seed=12, style='hero', zh='小火精', en='Emberkin',
          prompt='fire spirit monster, one round body made of orange flame, angry black eyes, small mouth, tiny arms',
          about=('一生氣火就變大。', 'The angrier it gets, the bigger it burns.')),
-    dict(id='chestnip', style='hero', zh='咬咬寶箱', en='Chestnip',
+    dict(id='chestnip', base3d=(150, 48, 40), look3d='treasure chest monster, red painted wood panels, shiny gold metal bands and gold corners, gold rivets', style='hero', zh='咬咬寶箱', en='Chestnip',
          prompt='treasure chest mimic monster, wooden chest with sharp teeth and long red tongue, gold coins',
          about=('打開寶箱前先敲一敲。', 'Knock before you open a chest.')),
     dict(id='bonetot', seed=13, style='hero', zh='骷髏劍童', en='Bonetot',
