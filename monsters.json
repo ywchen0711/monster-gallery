@@ -350,6 +350,84 @@
   "element": "wood"
  },
  {
+  "id": "sand_jelly",
+  "style": "hero",
+  "zh": "沙丘史萊姆",
+  "en": "Dune Jelly",
+  "about": [
+   "沙漠裡最常見的小怪物。",
+   "The commonest little monster of the desert."
+  ],
+  "face": "f",
+  "family": "slime",
+  "element": "earth"
+ },
+ {
+  "id": "bubble_jelly",
+  "style": "hero",
+  "zh": "泡泡史萊姆",
+  "en": "Bubble Jelly",
+  "about": [
+   "一戳就破，破了又會再吹起來。",
+   "Pop it and it blows itself up again."
+  ],
+  "face": "f",
+  "family": "slime",
+  "element": "wind"
+ },
+ {
+  "id": "spark_jelly",
+  "style": "hero",
+  "zh": "雷電史萊姆",
+  "en": "Spark Jelly",
+  "about": [
+   "摸了會被電得頭髮豎起來。",
+   "Touch it and your hair stands on end."
+  ],
+  "face": "f",
+  "family": "slime",
+  "element": "wind"
+ },
+ {
+  "id": "jelly_tower",
+  "style": "hero",
+  "zh": "疊疊史萊姆",
+  "en": "Jelly Tower",
+  "about": [
+   "三兄弟疊在一起，誰也不肯在最下面。",
+   "Three brothers stacked up; none wants to be at the bottom."
+  ],
+  "face": "f",
+  "family": "slime",
+  "element": "earth"
+ },
+ {
+  "id": "cinder_drakelet",
+  "style": "hero",
+  "zh": "小火龍",
+  "en": "Cinder Drakelet",
+  "about": [
+   "還不會控制火，常常把自己的尾巴燒到。",
+   "It cannot control its fire yet and often singes its own tail."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "fire"
+ },
+ {
+  "id": "tide_serpentling",
+  "style": "hero",
+  "zh": "小水龍",
+  "en": "Tide Serpentling",
+  "about": [
+   "在浪裡游來游去，像一條會笑的緞帶。",
+   "It swims through the waves like a smiling ribbon."
+  ],
+  "face": "f",
+  "family": "dragon",
+  "element": "water"
+ },
+ {
   "id": "frost_drake",
   "style": "hero",
   "zh": "冰霜龍",
