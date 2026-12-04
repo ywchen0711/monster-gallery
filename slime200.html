@@ -102,7 +102,7 @@ function show() {
   const recs = only ? list.filter((r) => r.id === only) : list.slice(page * PER, page * PER + PER);
   mons = recs.map((r, i) => {
     const m = buildSlime(r), row = Math.floor(i / 5), col = i % 5;
-    if (!only) m.root.position.set((col - 2) * 3.0 + (row % 2 ? 0.35 : -0.35), 0, row * -3.3 + 2.2);
+    if (!only) m.root.position.set((col - 2) * 3.0 + (row % 2 ? 0.35 : -0.35), 0, row * -3.9 + 2.4);
     m.root.userData.rec = r;
     scene.add(m.root);
     const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = r.zh; document.body.append(tag);
@@ -110,7 +110,8 @@ function show() {
   });
   const rows = Math.ceil(recs.length / 5);
   if (only) { cam.position.set(1.0, 1.7, 4.4); ctl.target.set(0, 0.65, 0); }
-  else { ctl.target.set(0, 0.2, -(rows - 1) * 1.65 + 2.0); cam.position.set(0, 6.2 + rows * 0.9, 13.2 + rows * 0.9); }
+  else { const zc = -(rows - 1) * 1.95 + 2.4, D = 18 + rows * 3.2; ctl.target.set(0, 0.5, zc); cam.position.set(0, 0.5 + D * 0.42, zc + D * 0.91); }
+  cam.fov = only ? 36 : 22; cam.updateProjectionMatrix();
   document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.getElementById('card').style.display = 'none';
   pages();

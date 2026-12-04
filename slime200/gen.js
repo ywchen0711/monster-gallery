@@ -916,6 +916,14 @@ const ADD = {
       sway(ctx, g, 0.1, 6, s);
     }
   },
+  dogears(ctx, o) {
+    const c = o.c || mix(ctx.R.c, '#000000', 0.25), k = hatScale(ctx);
+    for (const s of [-1, 1]) {
+      const y = ctx.T.p.y - ctx.bodyH * 0.2, w = ctx.wAt(y), g = grp(ctx.model, [s * (w + 0.01), y, 0.04]);
+      const e = grp(g); P(e, GEO.ball, c, [s * 0.04, -0.12, 0], [0.1, 0.22, 0.065], { r: [0, 0, s * 0.25], ol: 0.02 });
+      ctx.anim.push((t, mv, h) => { e.rotation.z = s * (Math.sin(t * 6) * 0.08 + h * 0.5); });
+    }
+  },
   bearears(ctx, o) {
     const c = o.c || ctx.R.c, k = hatScale(ctx);
     for (const s of [-1, 1]) {
@@ -1318,7 +1326,7 @@ const ADD = {
   },
   trap(ctx, o) {
     const n = 12, y = ctx.base + 0.06;
-    for (let i = 0; i < n; i++) { const a = (i / n) * TAU, h = ctx.hit(0, y, a, true); if (h.miss) continue; const g = grp(ctx.model, [h.p.x, y, h.p.z]); g.rotation.y = a; g.rotateX(0.5); P(g, GEO.cone, '#f4efdf', [0, 0.08, 0], [0.05, 0.18, 0.05], { ol: 0.014 }); }
+    for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.13, h = ctx.hit(0, y, a, true); if (h.miss) continue; const g = grp(ctx.model, [h.p.x + Math.sin(a) * 0.03, 0.02, h.p.z + Math.cos(a) * 0.03]); g.rotation.y = a; g.rotateX(0.55); P(g, GEO.cone, '#fffaf0', [0, 0.13, 0], [0.065, 0.3, 0.065], { ol: 0.014 }); }
   },
   eggtop(ctx, o) {
     const g = topper(ctx, o, { tilt: 0.25, sink: 0.08 }), r = clamp(ctx.wT * 0.85, 0.2, 0.42);
