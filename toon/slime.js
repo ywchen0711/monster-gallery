@@ -324,8 +324,8 @@ B.magma_jelly = () => {
   // flame horns rising from the top, and a flame off its right side
   const flames = [[-0.32, 0.7, 0.05, 0.5, 1.6], [0.1, 0.78, -0.05, -0.2, 1.75], [0.82, 0.32, -0.1, -1.1, 0.95]].map(([x, y, z, rz, k], i) => {
     const f = new THREE.Group(); f.position.set(x, y, z); f.rotation.z = rz; body.add(f);
-    part(f, slab2(flamePts.map(([a, b]) => [a * (i === 1 ? -1.1 : 1.1), b * k]), 0.05), '#e8833a', { ol: 0.05 });
-    part(f, slab2(flamePts.map(([a, b]) => [a * 0.6, b * k * 0.7 + 0.15]), 0.03), '#f6b860', { p: [0, 0, 0.035], ol: 0 });
+    part(f, slab2(flamePts.map(([a, b]) => [a * (i === 1 ? -1.6 : 1.6), b * k]), 0.05), '#e8833a', { ol: 0.05 });
+    part(f, slab2(flamePts.map(([a, b]) => [a * (i === 1 ? -0.9 : 0.9), b * k * 0.7 + 0.15]), 0.03), '#f6b860', { p: [0, 0, 0.035], ol: 0 });
     return f;
   });
   const smoke = [0, 1, 2].map((i) => part(root, G.ballLo, '#b4aaa6', { s: [0.08, 0.08, 0.08], ol: 0.15 }));
@@ -449,7 +449,7 @@ B.sand_jelly = () => {
     return a;
   });
   // the spiky urchin-cactus napping on its head
-  const urch = new THREE.Group(); urch.position.set(0, c + 0.82, -0.02); body.add(urch);
+  const urch = new THREE.Group(); urch.position.set(0, c + 0.86, -0.02); urch.scale.setScalar(1.35); body.add(urch);
   part(urch, G.ball, '#e6c870', { s: [0.18, 0.17, 0.17], ol: 0.08 });
   fib(18).forEach((d) => { if (d[1] < -0.4) return; const m = part(urch, G.cone, '#d4b05c', { p: [d[0] * 0.2, d[1] * 0.19, d[2] * 0.19], s: [0.022, 0.12, 0.022], ol: 0.2 }); m.lookAt(urch.localToWorld(V(d[0] * 2, d[1] * 2, d[2] * 2))); m.rotateX(Math.PI / 2); });
   arc(urch, 0.04, 0.008, Math.PI, { p: [0.06, 0.03, 0.165], rz: Math.PI });
@@ -458,7 +458,7 @@ B.sand_jelly = () => {
   return { root, update(t, moving) {
     waddle(body, t, moving, { rate: 1.8, roll: 0.09, bob: 0.06 });
     arms[0].rotation.z = Math.sin(t * (moving ? 6 : 2.5)) * 0.25; arms[1].rotation.z = Math.sin(t * (moving ? 6 : 2.5) + 1) * 0.15;
-    urch.rotation.z = -body.rotation.z * 1.5; urch.position.y = c + 0.82 + Math.abs(Math.sin(t * 3)) * (moving ? 0.04 : 0.01);
+    urch.rotation.z = -body.rotation.z * 1.5; urch.position.y = c + 0.86 + Math.abs(Math.sin(t * 3)) * (moving ? 0.04 : 0.01);
     blink(t, eyes, 3.1, 0.9);
   } };
 };
@@ -469,9 +469,9 @@ B.spark_jelly = () => {
   const g = blob({ ax: 0.74, ay: 0.56, az: 0.62, flat: 0.55, noise: 0.03, seed: 8 }), c = g.userData.base, at = g.userData.at;
   const skin = part(body, g, TEAL, { p: [0, c, 0], ol: 0.05 });
   // the shaggy static fur: spikes standing out all over, some magenta
-  fib(34).forEach((d, i) => {
-    if (d[1] < -0.35 || (d[2] > 0.55 && Math.abs(d[0]) < 0.6 && d[1] < 0.55)) return;
-    const p = at(...d), m = part(body, G.cone, i % 4 === 0 ? MAG : TEAL, { p: [p.x, p.y + c, p.z], s: [0.09, 0.26 + (i % 3) * 0.06, 0.09], ol: 0.12 });
+  fib(60).forEach((d, i) => {
+    if (d[1] < -0.45 || (d[2] > 0.55 && Math.abs(d[0]) < 0.6 && d[1] < 0.55)) return;
+    const p = at(...d), m = part(body, G.cone, i % 4 === 0 ? MAG : TEAL, { p: [p.x, p.y + c, p.z], s: [0.13, 0.3 + (i % 3) * 0.08, 0.06], ol: 0.1 });
     m.lookAt(p.x * 3, (p.y + 0.15) * 3 + c, p.z * 3); m.rotateX(Math.PI / 2);
   });
   for (const [x, y, w] of [[-0.55, 0.3, 0.12], [0.5, 0.25, 0.1], [0.3, 0.75, 0.08], [-0.45, 0.65, 0.07]]) dec(body, skin, smoothShape([[x - w, y], [x, y + w * 0.8], [x + w, y + 0.01], [x + w * 0.2, y - w * 0.7]], 4), MAG, { depth: 0.01 });
