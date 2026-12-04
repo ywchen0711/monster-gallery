@@ -691,7 +691,7 @@ function buildFace(ctx) {
 function buildStalks(ctx, type, er) {
   const R = ctx.R, n = R.eyeN || 2, rnd = rng(R._seed + 11);
   for (let i = 0; i < n; i++) {
-    const f = n === 1 ? 0 : (i / (n - 1)) * 2 - 1, x = f * ctx.wT * 0.55, h = ctx.topAt(x, 0.05);
+    const f = n === 1 ? 0 : (i / (n - 1)) * 2 - 1, x = f * ctx.wT * 0.55, h = ctx.topAt(x, ctx.T.p.z + 0.05);
     const side = x < 0 ? -1 : 1, ry = side < 0 ? PI : 0;
     const sg = grp(ctx.model, [h.p.x, h.p.y - 0.06, h.p.z]); sg.rotation.y = ry;
     const len = 0.3 + rnd() * 0.2 + (n > 2 ? 0.1 : 0);
@@ -1294,7 +1294,7 @@ const ADD = {
     sway(ctx, t, 0.15, 2.5, 0, 'x');
   },
   grave(ctx, o) {
-    const g = grp(ctx.root, [ctx.Wmax * 0.6, 0, -ctx.Wmax * 0.9]); g.rotation.set(0, -0.3, 0.08);
+    const g = grp(ctx.root, [ctx.Wmax * 1.15 * (ctx.R.size || 1), 0, -0.45]); g.rotation.set(0, -0.35, 0.08);
     P(g, GEO.box, o.c || '#8a8f98', [0, 0.3, 0], [0.42, 0.6, 0.12], { ol: 0.022 });
     P(g, GEO.cyl, o.c || '#8a8f98', [0, 0.6, 0], [0.21, 0.12, 0.21], { r: [PI / 2, 0, 0], ol: 0.022 });
     P(g, GEO.box, '#5a5f68', [0, 0.42, 0.065], [0.05, 0.26, 0.01], U);
