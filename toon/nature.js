@@ -221,11 +221,11 @@ function earPts(w, h, round = 0.5, n = 10) {
   return pts.concat([[-w * 0.6, -w * 0.25], [0, -w * 0.35], [w * 0.6, -w * 0.25]]);
 }
 // a pointed ear: a thick slab with an inner colour, base at its origin, tip up; returns the group
-function earSlab(parent, at, { w = 0.08, h = 0.18, color, inner = null, depth = 0.035, round = 0.9, rx = 0, ry = 0, rz = 0, tipC = null, ol = 0.03 } = {}) {
+function earSlab(parent, at, { w = 0.08, h = 0.18, color, inner = null, depth = 0.035, round = 0.9, rx = 0, ry = 0, rz = 0, tipC = null, ol = 0.03, leaf = false } = {}) {
   const g = new THREE.Group(); g.position.set(...at); g.rotation.set(rx, ry, rz, 'YXZ'); parent.add(g);
-  const P = earPts(w, h, round);
-  part(g, fslab(P, depth), color, { ol });
-  if (inner) part(g, fslab(earPts(w * 0.58, h * 0.78, round), depth * 0.5), inner, { p: [0, h * 0.04, depth * 0.45], ol: 0 });
+  const sh = leaf ? (a, b) => leafPts(a, b, 10, 0.6) : (a, b) => earPts(a, b, round);
+  part(g, fslab(sh(w, h), depth), color, { ol });
+  if (inner) part(g, fslab(sh(w * 0.58, h * 0.78), depth * 0.5), inner, { p: [0, h * 0.06, depth * 0.45], ol: 0 });
   if (tipC) part(g, fslab(earPts(w * 0.3, h * 0.3, round).map(([x, y]) => [x, y + h * 0.7]), depth * 1.2), tipC, { p: [0, 0, 0], ol: 0 });
   return g;
 }
@@ -283,23 +283,25 @@ N.sway_bloom = () => {
   // the leaf blade in the left hand
   const blade = new THREE.Group(); blade.position.set(-0.53, 0.0, 0.14); blade.rotation.set(0, 0, 2.5); arms[0].add(blade);
   part(blade, slab(leafPts(0.09, 0.62), 0.03), '#4f9e3e', { ol: 0.03 });
-  // the head: the flower and its crown of leaves
-  const head = new THREE.Group(); head.position.set(0, 1.4, 0.02); body.add(head);
+  // the head: no face but the flower, as painted: a ruffled red bloom turned a little aside, its cupped petals
+  // folded back, a spray of yellow stamens; behind it a tall bush of leaves reaching up and out, orange at the tips
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.4, 0.02); body.add(head);
   const leaves = [];
-  const LEAF = slab(leafPts(0.16, 0.8), 0.035), TIP = slab(leafPts(0.07, 0.2), 0.05);
-  for (let i = 0; i < 11; i++) {
-    const th = -2.0 + i * 0.4, g = new THREE.Group(); g.position.set(0, 0.0, -0.06); g.rotation.set(-0.15 - 0.2 * Math.cos(th), 0, th); head.add(g);
-    const sc = 0.85 + 0.25 * Math.cos(th * 1.5);
+  const LEAF = slab(leafPts(0.13, 0.8), 0.035), TIP = slab(leafPts(0.06, 0.2), 0.05);
+  for (let i = 0; i < 13; i++) {
+    const th = -1.45 + i * (2.9 / 12), g = new THREE.Group(); g.position.set(Math.sin(th) * 0.05, 0.02, -0.06 - (i % 2) * 0.05); g.rotation.set(-0.1 - 0.25 * Math.cos(th) - (i % 2) * 0.2, (i % 3 - 1) * 0.3, th * 0.65); head.add(g);
+    const sc = 0.75 + 0.35 * Math.cos(th * 1.1) + (i % 2) * 0.1;
     part(g, LEAF, i % 2 ? LF : '#6cb14c', { s: [1, sc, 1], ol: 0.03 });
     part(g, TIP, ORA, { p: [0, 0.6 * sc, 0], s: [1, sc, 1], ol: 0 });
     leaves.push(g);
   }
-  const fl = new THREE.Group(); fl.position.set(0, 0.04, 0.12); fl.rotation.x = -0.25; fl.scale.setScalar(0.66); head.add(fl);
-  const PET = slab(smoothShape([[0, 0], [0.13, 0.06], [0.19, 0.24], [0.11, 0.36], [0, 0.32], [-0.11, 0.36], [-0.19, 0.24], [-0.13, 0.06]], 6), 0.04);
-  for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.rotation.z = i * Math.PI * 2 / 5 + 0.3; fl.add(g); part(g, PET, i % 2 ? RED : '#c92c26', { r: [0.45, 0, 0], s: [1.15, 1.1, 1], ol: 0.03 }); }
-  part(fl, G.ball, '#b8241f', { s: [0.12, 0.12, 0.08], ol: 0 });
-  const star = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = i % 2 ? 0.05 : 0.15; star.push([Math.sin(a) * r, Math.cos(a) * r]); }
-  part(fl, slab(star, 0.03), YEL, { p: [0, 0, 0.09], ol: 0.03 });
+  const fl = new THREE.Group(); fl.position.set(0.03, 0.06, 0.12); fl.rotation.set(-0.15, 0.35, -0.15); fl.scale.setScalar(0.62); head.add(fl);
+  const PET = fslab(smoothShape([[0, 0], [0.13, 0.04], [0.2, 0.2], [0.16, 0.33], [0.07, 0.3], [0, 0.37], [-0.08, 0.31], [-0.17, 0.34], [-0.2, 0.2], [-0.13, 0.04]], 6), 0.035, 1.6, 0.012);
+  for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.rotation.z = i * Math.PI * 2 / 5 + 0.3; fl.add(g); part(g, PET, i % 2 ? RED : '#c92c26', { p: [0, 0.01, -0.02 * (i % 2)], r: [0.55 + (i % 2) * 0.25, 0, 0], s: [1.15, 1.1 + (i % 3) * 0.08, 1], ol: 0.03 }); }
+  part(fl, G.ball, '#8e1c18', { s: [0.11, 0.11, 0.07], ol: 0 });
+  const star = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = i % 2 ? 0.04 : 0.12; star.push([Math.sin(a) * r, Math.cos(a) * r]); }
+  part(fl, fslab(star, 0.025), YEL, { p: [0, 0, 0.08], ol: 0.03 });
+  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; spike(fl, [0, 0, 0.08], [Math.sin(a) * 0.6, Math.cos(a) * 0.6, 1], 0.16, 0.012, YEL, 0); part(fl, G.ballLo, '#f4b83a', { p: [Math.sin(a) * 0.1, Math.cos(a) * 0.1, 0.08 + 0.13], s: [0.022, 0.022, 0.022], ol: 0 }); }
   return { root, update(t, moving) {
     const s = Math.sin(t * Math.PI * (moving ? 2 : 0.8));
     body.rotation.z = s * (moving ? 0.08 : 0.05); body.position.y = moving ? Math.abs(s) * 0.05 : 0;
@@ -333,18 +335,28 @@ N.snapjaw = () => {
   }
   const big = new THREE.Group(); big.position.set(0.14, 0.82, 0.44); big.rotation.set(0, 0, 0.35); body.add(big);
   part(big, slab(leafPts(0.12, 0.62), 0.04), G2, { r: [Math.PI - 0.25, 0, 0], ol: 0.03 });
-  // the jaws
-  const head = new THREE.Group(); head.position.set(0, 0.84, -0.05); body.add(head);
-  part(head, G.ball, G1, { p: [0, 0.06, 0.2], s: [0.5, 0.15, 0.56], ol: 0.06 });
-  part(head, G.ball, DARK, { p: [0, 0.16, 0.22], s: [0.43, 0.03, 0.48], ol: 0, unlit: true });
-  for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4; spike(head, [Math.sin(a) * 0.4, 0.15, 0.22 + Math.cos(a) * 0.45], [0, 1, 0], 0.13, 0.05, '#ffffff', 0.4); }
+  // the jaws, a crocodile's: a long flat-topped upper jaw tapering to a snout with nostril bumps, a brow ridge and a
+  // heavy-lidded sly eye on each side up top, a thin lower lip on the pot rim, a dark mouth with big spaced fangs
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 0.84, -0.05); body.add(head);
+  const LOW = { w: 0.47, h: 0.12, d: 0.3, top: 0.45, under: 0.9, len: 0.18, mw: 0.72, mh: 0.8, pow: 1.0, z0: -0.2 };
+  part(head, skullGeo(LOW), G1, { p: [0, 0.07, 0.2], ol: 0.06 });
+  part(head, G.ball, DARK, { p: [0, 0.14, 0.24], s: [0.42, 0.05, 0.5], ol: 0, unlit: true });
+  for (let i = 0; i < 4; i++) { const a = -0.9 + i * 0.6; spike(head, [Math.sin(a) * 0.36, 0.11, 0.24 + Math.cos(a) * 0.46], [0, 1, 0.1], 0.15, 0.055, '#ffffff', 0.4); }
   const jaw = new THREE.Group(); jaw.position.set(0, 0.16, -0.25); head.add(jaw);
-  part(jaw, G.ball, G1, { p: [0, 0.16, 0.45], s: [0.55, 0.28, 0.62], ol: 0.06 });
-  part(jaw, G.ball, '#b9de7c', { p: [-0.12, 0.37, 0.52], s: [0.2, 0.06, 0.22], ol: 0 });
-  part(jaw, G.ball, DARK, { p: [0, 0.0, 0.47], s: [0.49, 0.05, 0.55], ol: 0, unlit: true });
-  for (let i = 0; i < 8; i++) { const a = -1.3 + i * 0.37; spike(jaw, [Math.sin(a) * 0.48, 0.02, 0.45 + Math.cos(a) * 0.55], [0, -1, 0.15], 0.17, 0.055, '#ffffff', 0.4); }
-  const eyes = [-1, 1].map((s) => sharpEye(jaw, s * 0.2, 0.36, 0.8, 0.11, s, { ry: s * 0.35, rz: 0, h: 0.7, tilt: 0.35, brow: '#3f7a2c' }));
-  for (const s of [-1, 1]) spike(jaw, [s * 0.24, 0.38, 0.3], [s * 0.6, 1, -0.4], 0.24, 0.06, G1, 0.3);
+  const UP = { w: 0.48, h: 0.36, d: 0.32, top: 0.85, under: 0.45, brow: 0.0, len: 0.34, mw: 0.52, mh: 0.7, drop: 0.06, pow: 1.3, z0: -0.15, flatNose: 0.3 };
+  const uj = part(jaw, skullGeo(UP), G1, { p: [0, 0.14, 0.32], ol: 0.06 }), udef = uj.geometry.userData.def;
+  part(jaw, G.ball, '#b9de7c', { p: [-0.1, 0.4, 0.55], r: [0, 0.3, 0], s: [0.14, 0.03, 0.2], ol: 0 });
+  part(jaw, G.ball, DARK, { p: [0, 0.07, 0.42], s: [0.45, 0.05, 0.55], ol: 0, unlit: true });
+  for (let i = 0; i < 5; i++) { const a = -1.05 + i * 0.525; spike(jaw, [Math.sin(a) * 0.38, 0.06, 0.36 + Math.cos(a) * 0.52], [0, -1, 0.15], 0.17 + (i % 2) * 0.05, 0.065, '#ffffff', 0.4); }
+  for (const s of [-1, 1]) {
+    // nostril bumps at the snout, a brow ridge, the eye on its bump
+    part(jaw, G.ball, G1, { p: [s * 0.07, 0.165, 0.9], s: [0.055, 0.04, 0.055], ol: 0.2 });
+    part(jaw, G.ballLo, DARK, { p: [s * 0.07, 0.2, 0.92], s: [0.02, 0.012, 0.02], ol: 0, unlit: true });
+    part(jaw, G.ball, G1, { p: [s * 0.22, 0.43, 0.3], s: [0.13, 0.09, 0.13], ol: 0.08 });
+  }
+  const eyes = [-1, 1].map((s) => { const l = sharpEye(jaw, s * 0.25, 0.46, 0.4, 0.085, s, { white: '#2a1a14', pupil: '#2a1a14', ry: s * 0.45, rz: 0, h: 0.38, tilt: 0.35, brow: null }); l.parent.rotation.x = -0.35; return l; });
+  for (const s of [-1, 1]) { const m = part(jaw, fslab([[-0.11, -0.01], [0.11, 0.03], [0.1, 0.06], [-0.12, 0.035]].map(([x, y]) => [x * s, y]), 0.05), G2, { p: [s * 0.25, 0.48, 0.39], r: [-0.5, s * 0.45, -s * 0.12], ol: 0.03 }); }
+  for (const s of [-1, 1]) spike(jaw, [s * 0.24, 0.44, 0.18], [s * 0.6, 1, -0.4], 0.24, 0.06, G1, 0.3);
   // two tall leaves behind
   for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.15, 0.95, -0.25); g.rotation.set(-0.5, 0, -s * 0.5); body.add(g); part(g, slab(leafPts(0.1, 0.65), 0.035), '#5cb545', { ol: 0.03 }); leaves.push(g); }
   const base = leaves.map((g) => g.rotation.z);
