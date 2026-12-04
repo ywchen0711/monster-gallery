@@ -101,7 +101,7 @@ O.lantern_imp = () => {
   for (const z of [-0.32, -0.08, 0.16]) { const f = Math.sqrt(1 - ((z + 0.05) / 0.52) ** 2) * 1.04; part(body, G.ball, RED, { p: [0, 0.62, z], s: [0.36 * f, 0.34 * f, 0.06], ol: 0.1 }); }
   // the neck and head
   taper(body, [[0, 0.75, 0.22], [0, 0.95, 0.36], [0, 1.08, 0.42]], 0.17, 0.14, MINT);
-  const head = new THREE.Group(); head.position.set(0, 1.12, 0.45); body.add(head);
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.12, 0.45); body.add(head);
   part(head, G.ball, MINT, { s: [0.27, 0.24, 0.27], ol: 0.08 });
   part(head, G.ball, MINT, { p: [0, -0.07, 0.2], s: [0.21, 0.14, 0.2], ol: 0.1 });
   for (const s of [-1, 1]) part(head, G.cone, MINT_D, { p: [s * 0.24, 0.08, -0.12], r: [-1.2, 0, s * -0.6], s: [0.08, 0.32, 0.04], ol: 0.2 });
@@ -335,7 +335,7 @@ O.pot_knight = () => {
   for (const s of [-1, 1]) part(fl, new THREE.TorusGeometry(0.07, 0.022, 8, 18), GOLD, { p: [s * 0.44, 0.9, 0], r: [0, Math.PI / 2, 0], ol: 0.2 });
   part(fl, G.ballLo, '#ffffff', { p: [-0.2, 0.75, 0.37], s: [0.05, 0.12, 0.02], r: [0, -0.5, 0.3], ol: 0, unlit: true });
   // the head under its golden helmet
-  const head = new THREE.Group(); head.position.set(0, 1.22, 0.04); fl.add(head);
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.22, 0.04); fl.add(head);
   part(head, G.ball, POT, { s: [0.29, 0.26, 0.27], ol: 0.08 });
   part(head, new THREE.SphereGeometry(1, 32, 14, 0, Math.PI * 2, 0, Math.PI * 0.46), GOLD, { p: [0, 0.04, -0.01], s: [0.31, 0.3, 0.3], ol: 0.08 });
   part(head, G.cyl, GOLD, { p: [0, 0.055, 0], s: [0.3, 0.035, 0.29], ol: 0.1 });
@@ -394,7 +394,7 @@ O.bell_golem = () => {
   limb(clap, [0, 0, 0], [0, -0.13, 0], 0.02, BD);
   part(clap, G.ball, BL, { p: [0, -0.17, 0], s: [0.07, 0.07, 0.07], ol: 0.2 });
   // the head: goggle eyes, cat ears, a long nose and a temple-bell hat
-  const head = new THREE.Group(); head.position.set(0, 1.4, 0.02); body.add(head);
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.4, 0.02); body.add(head);
   limb(body, [0, 1.12, 0], [0, 1.25, 0], 0.05, BD);
   part(head, G.ball, B, { s: [0.27, 0.21, 0.24], ol: 0.08 });
   for (const s of [-1, 1]) {
@@ -558,7 +558,7 @@ O.grimoire_mimic = () => {
   part(body, G.ball, GREEN, { p: [0, 0.45, -0.25], s: [0.36, 0.27, 0.55], ol: 0.06 });
   for (const z of [-0.6, -0.4, -0.2, 0]) { const f = Math.sqrt(1 - ((z + 0.25) / 0.55) ** 2) * 1.03; part(body, G.ball, BROWN, { p: [0, 0.47, z], s: [0.36 * f, 0.27 * f, 0.06], ol: 0 }); }
   // the head: big white eyes and a fanged grin
-  const head = new THREE.Group(); head.position.set(0, 0.6, 0.32); body.add(head);
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 0.6, 0.32); body.add(head);
   part(head, G.ball, GREEN, { s: [0.3, 0.24, 0.3], ol: 0.08 });
   part(head, G.ball, GREEN_L, { p: [0, -0.1, 0.1], s: [0.24, 0.12, 0.22], ol: 0 });
   const eyes = [sharpEye(head, -0.13, 0.05, 0.25, 0.1, '#f0b030', { tilt: 0.3 }), sharpEye(head, 0.13, 0.05, 0.25, 0.1, '#f0b030', { tilt: 0.3 })];
@@ -617,7 +617,7 @@ O.key_sprite = () => {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const GOLD = '#d8b86a', GOLD_L = '#f0dca0', GOLD_D = '#9a7a38';
   // the key: ring bow (the face), shaft (the body), toothed bit
-  const head = new THREE.Group(); head.position.set(0, 1.4, 0); body.add(head);
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.4, 0); body.add(head);
   part(head, new THREE.TorusGeometry(0.27, 0.065, 12, 40), GOLD, { ol: 0.06 });
   part(head, G.ball, GOLD_L, { s: [0.23, 0.23, 0.12], ol: 0 });
   for (const s of [-1, 1]) {
@@ -776,7 +776,7 @@ O.kite_phantom = () => {
   for (const z of [1, -1]) for (const [x, y, a, l] of [[-0.55, 0.12, 0.2, 0.22], [0.55, 0.12, -0.2, 0.22], [-0.25, 0.45, 0.3, 0.2], [0.25, 0.45, -0.3, 0.2], [-0.4, -0.05, -0.4, 0.14], [0.4, -0.05, 0.4, 0.14]]) part(kite, BOX, ORANGE, { p: [x, y, z * 0.056], r: [0, 0, a + Math.PI / 2], s: [0.04, l, 0.008], ol: 0 });
   for (const z of [1, -1]) { part(kite, BOX, '#9a7a52', { p: [0, 0.05, z * 0.058], s: [0.02, 0.9, 0.01], ol: 0 }); part(kite, BOX, '#9a7a52', { p: [0, 0.16, z * 0.058], s: [1.6, 0.02, 0.01], ol: 0 }); }
   // the fox-mask face and the orange bead
-  const head = new THREE.Group(); head.position.set(0, 0.0, 0.12); kite.add(head);
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 0.0, 0.12); kite.add(head);
   part(head, G.ball, CREAM, { s: [0.2, 0.18, 0.14], ol: 0.08 });
   for (const s of [-1, 1]) {
     part(head, G.cone, CREAM, { p: [s * 0.11, 0.22, 0], r: [0, 0, s * -0.3], s: [0.08, 0.22, 0.05], ol: 0.2 });

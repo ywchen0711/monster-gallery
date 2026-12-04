@@ -64,12 +64,12 @@ function sharpEye(parent, x, y, z, r, side, { iris = null, white = '#ffffff', pu
   const inner = [-r, -tilt * r], outer = [r, tilt * r], ct = [0.25 * r, 0.95 * r * h], cb = [-0.1 * r, -0.8 * r * h], pts = [];
   for (let i = 0; i < 10; i++) pts.push(qb(inner, ct, outer, i / 10));
   for (let i = 0; i < 10; i++) pts.push(qb(outer, cb, inner, i / 10));
-  const w = part(lid, slab(pts.map(([a, b]) => [a * side, b]), 0.02), white, { ol: 0, unlit: true }); outline(w, 0.012);
+  const w = part(lid, fslab(pts.map(([a, b]) => [a * side, b]), 0.02), white, { ol: 0, unlit: true }); outline(w, 0.012);
   const px = -0.1 * r * side;
   if (iris) part(lid, G.ballLo, iris, { p: [px, 0, 0.03], s: [0.34 * r * pr, 0.36 * r * h * pr, 0.01], ol: 0, unlit: true });
   part(lid, G.ballLo, pupil, { p: [px, 0, 0.036], s: slit ? [0.08 * r, 0.34 * r * h, 0.01] : [0.2 * r * pr, 0.26 * r * h * pr, 0.01], ol: 0, unlit: true });
   part(lid, G.ballLo, '#ffffff', { p: [px - 0.1 * r, 0.1 * r * h, 0.042], s: [0.07 * r, 0.07 * r, 0.005], ol: 0, unlit: true });
-  if (brow) part(g, slab([[-1.2, 0.3], [0.95, 0.72], [1.1, 0.98], [-1.05, 0.66]].map(([a, b]) => [a * r * side, (b + browUp) * r]), 0.02), brow, { p: [0, 0, 0.01], ol: 0, unlit: true });
+  if (brow) part(g, fslab([[-1.2, 0.3], [0.95, 0.72], [1.1, 0.98], [-1.05, 0.66]].map(([a, b]) => [a * r * side, (b + browUp) * r]), 0.02), brow, { p: [0, 0, 0.01], ol: 0, unlit: true });
   return lid;
 }
 // a grin: a crescent of teeth (lines between), or with zig a dark mouth with white fangs top and bottom
@@ -78,14 +78,14 @@ function grin(parent, [x, y, z], w, h, { n = 6, zig = false, rx = 0, ry = 0, ben
   const top = (u) => 0.25 * h - 0.3 * h * (1 - u * u), bot = (u) => 0.25 * h - h * (1 - u * u), K = 16, pts = [];
   for (let i = 0; i <= K; i++) { const u = -1 + 2 * i / K; pts.push([u * w, top(u)]); }
   for (let i = K - 1; i >= 1; i--) { const u = -1 + 2 * i / K; pts.push([u * w, bot(u)]); }
-  const m = part(g, slab(pts, 0.02, bend), zig ? mouth : teeth, { ol: 0, unlit: true }); outline(m, 0.012);
+  const m = part(g, fslab(pts, 0.02, bend), zig ? mouth : teeth, { ol: 0, unlit: true }); outline(m, 0.012);
   const zf = (xx) => 0.03 - bend * xx * xx;
   if (zig) {
     for (let i = 0; i < n; i++) {
       const u0 = -1 + 2 * i / n, u1 = -1 + 2 * (i + 1) / n, um = (u0 + u1) / 2;
       const a = [u0 * w, top(u0)], b = [u1 * w, top(u1)], c = [um * w, top(um) + (bot(um) - top(um)) * 0.62];
-      part(g, slab([a, c, b], 0.01), teeth, { p: [0, 0, zf(um * w)], ol: 0, unlit: true });
-      if (i > 0) { const ua = -1 + 2 * (i - 0.5) / n, ub = -1 + 2 * (i + 0.5) / n; part(g, slab([[ua * w, bot(ua)], [ub * w, bot(ub)], [u0 * w, bot(u0) + (top(u0) - bot(u0)) * 0.55]], 0.01), teeth, { p: [0, 0, zf(u0 * w)], ol: 0, unlit: true }); }
+      part(g, fslab([a, c, b], 0.01), teeth, { p: [0, 0, zf(um * w)], ol: 0, unlit: true });
+      if (i > 0) { const ua = -1 + 2 * (i - 0.5) / n, ub = -1 + 2 * (i + 0.5) / n; part(g, fslab([[ua * w, bot(ua)], [ub * w, bot(ub)], [u0 * w, bot(u0) + (top(u0) - bot(u0)) * 0.55]], 0.01), teeth, { p: [0, 0, zf(u0 * w)], ol: 0, unlit: true }); }
     }
   } else {
     for (let i = 1; i < n; i++) { const u = -1 + 2 * i / n, a = top(u), b = bot(u); part(g, G.cyl, INK, { p: [u * w, (a + b) / 2, zf(u * w)], s: [0.008, a - b, 0.004], ol: 0, unlit: true }); }
@@ -120,6 +120,138 @@ function bake(parent, tmp, ol = 0.024) {
   const by = new Map();
   tmp.traverse((o) => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.clone() : mergeVertices(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); });
   for (const [mat, list] of by) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = true; if (ol) outline(m, ol); parent.add(m); }
+}
+
+// ---- the face kit: heads from shaped geometry (not balls), so each face follows its painting ----
+// a thin extruded shape with a fine bevel (the kit's bevel is too fat for small face parts)
+function fslab(points, depth = 0.02, bend = 0, bev = Math.min(0.006, depth * 0.3)) {
+  const sh = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+  let g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 8 });
+  g.translate(0, 0, -depth / 2); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g, 1e-5);
+  if (bend) { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setZ(i, pa.getZ(i) - bend * x * x); } }
+  g.computeVertexNormals();
+  return g;
+}
+const c01 = (v) => Math.max(0, Math.min(1, v));
+// a skull: an ellipsoid (half sizes w, h, d) reshaped: top flattened, jaw pinched, cheeks puffed, a brow ridge pushed out,
+// the back stretched, and a muzzle drawn forward out of the front (len; tip width mw and height mh as fractions;
+// drop lowers the tip; pow sets how late the taper starts; z0 where it starts; flatNose flattens the muzzle's top)
+function skullDef({ w = 0.15, h = 0.14, d = 0.15, top = 1, under = 1, pinch = 0, cheek = 0, cheekY = -0.25, brow = 0, browY = 0.38, back = 1, len = 0, mw = 0.6, mh = 0.6, drop = 0, pow = 1.6, z0 = 0, flatNose = 0, wide = 0 } = {}) {
+  return (x, y, z, out) => {
+    let X = x * w, Y = y * h, Z = z * d;
+    if (z < 0) Z *= back;
+    if (y > 0) Y *= top; else Y *= under;
+    if (y < 0) X *= 1 - pinch * -y;
+    if (cheek) X *= 1 + cheek * Math.exp(-((y - cheekY) ** 2) / 0.06) * c01(1 - Math.abs(z) * 0.8);
+    if (wide) X *= 1 + wide * c01(z);
+    if (brow) Z += brow * Math.exp(-((y - browY) ** 2) / 0.02) * c01(z * 1.4) * (0.6 + 0.4 * Math.cos(x * 2.2));
+    if (len) {
+      const t = c01((z - z0) / (1 - z0)), s = Math.pow(t, pow);
+      Z += len * s; X *= 1 + (mw - 1) * s;
+      Y = Y * (1 + (mh - 1) * s) * (y > 0 ? 1 - flatNose * s : 1) - drop * s;
+    }
+    return out.set(X, Y, Z);
+  };
+}
+// paint (optional) colours it by place: paint(X, Y, Z, x, y, z) returns a colour, given the shaped point and the unit-sphere point
+function skullGeo(o, ws = 48, hs = 36, paint = null) {
+  const def = typeof o === 'function' ? o : skullDef(o), g = new THREE.SphereGeometry(1, ws, hs), pa = g.attributes.position, v = new THREE.Vector3();
+  if (paint) {
+    const col = new Float32Array(pa.count * 3), c = new THREE.Color();
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); def(x, y, z, v); c.set(paint(v.x, v.y, v.z, x, y, z)); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
+  for (let i = 0; i < pa.count; i++) { def(pa.getX(i), pa.getY(i), pa.getZ(i), v); pa.setXYZ(i, v.x, v.y, v.z); }
+  g.deleteAttribute('normal'); g.deleteAttribute('uv');
+  const m = mergeVertices(g, 1e-5); m.computeVertexNormals(); m.userData.def = def; return m;
+}
+// a point on a shaped skull (az 0 = straight ahead, + toward +x; el 0 = level) lifted along its outward normal
+function onSkull(def, az, el, lift = 0) {
+  const P = (a, e) => def(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a), new THREE.Vector3());
+  const p = P(az, el), da = P(az + 1e-3, el).sub(p), de = P(az, el + 1e-3).sub(p);
+  const n = new THREE.Vector3().crossVectors(da, de).normalize();
+  return { p: p.addScaledVector(n, lift).toArray(), n };
+}
+// the point on the front of a shaped skull seen at (x, y) from straight ahead, lifted along its normal
+function onFace(def, x, y, lift = 0) {
+  const v = new THREE.Vector3(); let best = 1e9, ba = 0, be = 0, bz = -1e9, ca = null, ce = 0;
+  for (let a = -1.5; a <= 1.5; a += 0.03) for (let e = -1.45; e <= 1.45; e += 0.03) {
+    def(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a), v); const d = (v.x - x) ** 2 + (v.y - y) ** 2;
+    if (d < best) { best = d; ba = a; be = e; }
+    if (d < 1e-4 && v.z > bz) { bz = v.z; ca = a; ce = e; }   // of the near hits, the frontmost
+  }
+  if (ca !== null) { ba = ca; be = ce; }
+  const a0 = ba, e0 = be; best = 1e9;
+  for (let a = a0 - 0.03; a <= a0 + 0.03; a += 0.003) for (let e = e0 - 0.03; e <= e0 + 0.03; e += 0.003) {
+    def(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a), v); const d = (v.x - x) ** 2 + (v.y - y) ** 2;
+    if (d < best) { best = d; ba = a; be = e; }
+  }
+  return onSkull(def, ba, be, lift);
+}
+// a shaped skull as a part; returns the mesh (its geometry carries def for placing features)
+let _vcMat = null;
+function skull(parent, o, color, { p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], ol = 0.06, paint = null, seg = paint ? [72, 54] : [48, 36] } = {}) {
+  const m = part(parent, skullGeo(o, seg[0], seg[1], paint), color, { p, r, s, ol });
+  if (paint) { if (!_vcMat) { _vcMat = toon('#ffffff').clone(); _vcMat.vertexColors = true; } m.material = _vcMat; }
+  return m;
+}
+// a line drawn on the face (a closed mouth, a lip line) at height el (seen from the front), x from -a to +a; bow lifts the corners
+function lineOn(parent, def, el, a, { r = 0.006, color = INK, lift = 0.003, bow = 0, n = 13, az0 = 0 } = {}) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const u = -1 + 2 * i / (n - 1); pts.push(onFace(def, az0 + u * a, el + bow * u * u, lift).p); }
+  return ttube(parent, pts, r, color, (u) => 0.5 + 0.5 * Math.sin(Math.PI * u), { ol: 0, unlit: true, rs: 6 });
+}
+// a heavy brow: a tapered wedge, thick at the inner end, laid on the face where it is seen at (side * az, el) from the front;
+// ang tilts it (+ = inner end down: angry), len and th its size, depth how far it stands out
+const _bq = new THREE.Quaternion();
+function browOn(parent, def, side, az, el, { len = 0.08, th = 0.025, ang = 0.35, color = INK, depth = 0.03, lift = 0.004, arch = 0.2, unlit = false, fwd = 0.6 } = {}) {
+  const q = onFace(def, side * az, el, lift), pts = [];
+  for (let i = 0; i <= 8; i++) { const u = i / 8, x = (u - 0.5) * len * side, y = arch * len * Math.sin(Math.PI * u) * 0.5 + th * 0.5 * (1 - 0.7 * u); pts.push([x, y]); }
+  for (let i = 8; i >= 0; i--) { const u = i / 8, x = (u - 0.5) * len * side, y = arch * len * Math.sin(Math.PI * u) * 0.5 - th * 0.5 * (1 - 0.7 * u); pts.push([x, y]); }
+  const m = part(parent, fslab(pts, depth), color, { p: q.p, ol: unlit ? 0 : 0.03, unlit });
+  orient(m, q.n.add(new THREE.Vector3(0, 0, fwd)).normalize()); m.rotateZ(-side * ang);
+  if (unlit) outline(m, 0.012);
+  return m;
+}
+// an ear outline: widest at the rounded base, tapering to a point at (0, h); round 0 = straight sides, 1 = full
+function earPts(w, h, round = 0.5, n = 10) {
+  const xr = (t) => w * (1 - t) * (1 + round * 0.8 * Math.sin(Math.PI * t) * (1 - 0.3 * t)), pts = [];
+  for (let i = 0; i <= n; i++) pts.push([xr(i / n), h * i / n]);
+  for (let i = n - 1; i >= 0; i--) pts.push([-xr(i / n), h * i / n]);
+  return pts.concat([[-w * 0.6, -w * 0.25], [0, -w * 0.35], [w * 0.6, -w * 0.25]]);
+}
+// a pointed ear: a thick slab with an inner colour, base at its origin, tip up; returns the group
+function earSlab(parent, at, { w = 0.08, h = 0.18, color, inner = null, depth = 0.035, round = 0.9, rx = 0, ry = 0, rz = 0, tipC = null, ol = 0.03 } = {}) {
+  const g = new THREE.Group(); g.position.set(...at); g.rotation.set(rx, ry, rz, 'YXZ'); parent.add(g);
+  const P = earPts(w, h, round);
+  part(g, fslab(P, depth), color, { ol });
+  if (inner) part(g, fslab(earPts(w * 0.58, h * 0.78, round), depth * 0.5), inner, { p: [0, h * 0.04, depth * 0.45], ol: 0 });
+  if (tipC) part(g, fslab(earPts(w * 0.3, h * 0.3, round).map(([x, y]) => [x, y + h * 0.7]), depth * 1.2), tipC, { p: [0, 0, 0], ol: 0 });
+  return g;
+}
+// a row of teeth (cones) between two points on a jaw, pointing along dir
+function teethRow(parent, a, b, n, dir, len, rad, color = '#ffffff', { fangs = 0, fangK = 1.8, ol = 0.012 } = {}) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const u = n === 1 ? 0.5 : i / (n - 1), big = fangs && (i < fangs || i >= n - fangs) ? fangK : 1;
+    const base = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    const m = spike(parent, base, dir, len * big, rad * Math.sqrt(big), color, 0); outline(m, ol); out.push(m);
+  }
+  return out;
+}
+// a tuft of fur or a feather: a pointed slab rooted at p, pointing along dir, its face toward fn
+function tuft(parent, p, dir, fn, { w = 0.05, len = 0.15, color, depth = 0.03, bulge = 1.2, ol = 0.03 } = {}) {
+  const m = part(parent, fslab(leafPts(w, len, 8, bulge), depth), color, { p, ol });
+  const d = V(dir).normalize(), f = V(fn).normalize(); f.addScaledVector(d, -f.dot(d)).normalize();
+  orient(m, f, d); return m;
+}
+// a lid group placed on a skull: the sharp eye laid onto the face where it is seen at (side * az, el) from the front,
+// facing its normal turned forward by fwd
+function eyeOn(parent, def, side, az, el, r, o = {}) {
+  const q = onFace(def, side * az, el, o.lift ?? 0.003);
+  const lid = sharpEye(parent, q.p[0], q.p[1], q.p[2], r, side, { ...o, ry: 0, rz: 0 });
+  orient(lid.parent, q.n.add(new THREE.Vector3(0, 0, o.fwd ?? 0.6)).normalize()); if (o.rz) lid.parent.rotateZ(o.rz);
+  return lid;
 }
 
 const N = {};

@@ -108,6 +108,156 @@ function batWing(parent, p, s, side, color, { ry = -0.4, rz = 0.2 } = {}) {
   return w;
 }
 
+// ---- face kit: heads sculpted from a sphere, eyes and brows cut from flat shapes, pointed ears ----
+const sm = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+const smoothGeo = (g) => { g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g); g.computeVertexNormals(); return g; };
+// a unit head: chin (0..1 how far the lower half narrows to a point), chinLen (longer jaw), chinFwd (chin juts forward),
+// jaw (0..1 square jaw), top (<1 flattens the skull), cheek (cheekbones wider at cheekY), brow (a ridge over the eyes at browY,
+// lower at the middle by browTilt), snout (muzzle pushed out at snoutY, snoutW wide), back (<1 flattens the back of the head)
+function skull(o = {}) {
+  const { chin = 0, chinLen = 0, chinFwd = 0, jaw = 0, top = 1, cheek = 0, cheekY = -0.15, brow = 0, browY = 0.3, browTilt = 0.35, snout = 0, snoutY = -0.35, snoutW = 0.5, back = 1, peak = 0 } = o;
+  const g = new THREE.SphereGeometry(1, 44, 32), pa = g.attributes.position;
+  for (let i = 0; i < pa.count; i++) {
+    let x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+    if (y < 0) {
+      const t = -y;
+      let f = 1 + chin * (Math.sqrt((1 + y) / (1 - y)) - 1);
+      if (jaw) { const r = Math.hypot(x, z), m = Math.max(Math.abs(x), Math.abs(z)); if (m > 1e-6) f *= 1 + jaw * 0.8 * (r / m - 1) * sm(0, 0.6, t); y = -Math.pow(t, 1 / (1 + jaw * 1.5)); }
+      x *= f; z *= f; y *= 1 + chinLen; z += chinFwd * t * t;
+    } else { y *= top; if (peak) y += peak * Math.max(0, 1 - Math.hypot(x, z) * 1.6) * y; }
+    x *= 1 + cheek * Math.exp(-(((y - cheekY) / 0.3) ** 2));
+    if (z > 0) {
+      const ax = Math.abs(x);
+      z += brow * Math.exp(-(((y - browY + browTilt * (0.5 - ax)) / 0.11) ** 2)) * sm(0.2, 0.8, z) * (1 - 0.6 * ax);
+      z += snout * Math.exp(-(((y - snoutY) / 0.33) ** 2)) * Math.exp(-((x / snoutW) ** 2)) * sm(0, 0.7, z);
+    } else z *= back;
+    pa.setXYZ(i, x, y, z);
+  }
+  return smoothGeo(g);
+}
+const headPart = (head, o, color, po) => { const m = part(head, skull(o), color, po); m.name = 'skull'; return m; };
+// where a point of the face lies on a head mesh (front surface at x, y in the head's space) and which way it faces
+const _rc = new THREE.Raycaster(), _n = new THREE.Vector3();
+function faceAt(mesh, x, y) {
+  const tmp = new THREE.Mesh(mesh.geometry); tmp.position.copy(mesh.position); tmp.rotation.copy(mesh.rotation); tmp.scale.copy(mesh.scale); tmp.updateMatrixWorld(true);
+  _rc.set(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1));
+  const hit = _rc.intersectObject(tmp)[0];
+  if (!hit) return { z: mesh.position.z, rx: 0, ry: 0 };
+  _n.copy(hit.face.normal).divide(tmp.scale).applyEuler(tmp.rotation).normalize();
+  return { z: hit.point.z, rx: -Math.atan2(_n.y, _n.z), ry: Math.atan2(_n.x, _n.z) };
+}
+// the front surface of a head mesh as a height field (z of the face at x, y in the head's space), for laying features on it
+function heightField(sk) {
+  if (sk.userData.hf) return sk.userData.hf;
+  sk.updateMatrix();
+  const pa = sk.geometry.attributes.position, idx = sk.geometry.index, v = new THREE.Vector3(), P = new Float32Array(pa.count * 3);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(sk.matrix); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+  const N = 72, dx = (x1 - x0) / (N - 1), dy = (y1 - y0) / (N - 1), Z = new Float32Array(N * N).fill(-1e9);
+  const n = idx ? idx.count : pa.count;
+  for (let t = 0; t < n; t += 3) {
+    const a = idx ? idx.getX(t) : t, b = idx ? idx.getX(t + 1) : t + 1, c = idx ? idx.getX(t + 2) : t + 2;
+    const ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2], bx = P[b * 3], by = P[b * 3 + 1], bz = P[b * 3 + 2], cx = P[c * 3], cy = P[c * 3 + 1], cz = P[c * 3 + 2];
+    const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(den) < 1e-12) continue;
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - x0) / dx)), i1 = Math.min(N - 1, Math.ceil((Math.max(ax, bx, cx) - x0) / dx));
+    const j0 = Math.max(0, Math.floor((Math.min(ay, by, cy) - y0) / dy)), j1 = Math.min(N - 1, Math.ceil((Math.max(ay, by, cy) - y0) / dy));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const px = x0 + i * dx, py = y0 + j * dy;
+      const w0 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / den, w1 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / den, w2 = 1 - w0 - w1;
+      if (w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4) continue;
+      const z = w0 * az + w1 * bz + w2 * cz, k = j * N + i; if (z > Z[k]) Z[k] = z;
+    }
+  }
+  for (let pass = 0; pass < N; pass++) {   // cells off the silhouette take their neighbours' height
+    let left = 0;
+    for (let k = 0; k < N * N; k++) if (Z[k] < -1e8) { const i = k % N, j = (k / N) | 0; let m = -1e9; if (i > 0) m = Math.max(m, Z[k - 1]); if (i < N - 1) m = Math.max(m, Z[k + 1]); if (j > 0) m = Math.max(m, Z[k - N]); if (j < N - 1) m = Math.max(m, Z[k + N]); if (m > -1e8) Z[k] = m - 0.002; else left++; }
+    if (!left) break;
+  }
+  const at = (x, y) => {
+    const fx = Math.min(N - 1.001, Math.max(0, (x - x0) / dx)), fy = Math.min(N - 1.001, Math.max(0, (y - y0) / dy)), i = fx | 0, j = fy | 0, u = fx - i, w = fy - j;
+    return (Z[j * N + i] * (1 - u) + Z[j * N + i + 1] * u) * (1 - w) + (Z[(j + 1) * N + i] * (1 - u) + Z[(j + 1) * N + i + 1] * u) * w;
+  };
+  return (sk.userData.hf = { at });
+}
+// lay every mesh of a feature group (built flat at the group's z) onto the head's surface, keeping each part's depth above it
+const _M = new THREE.Matrix4(), _Mi = new THREE.Matrix4(), _v = new THREE.Vector3();
+function conform(g, sk, lift) {
+  const hf = heightField(sk), base = g.parent, planeZ = g.position.z;
+  g.traverse((m) => {
+    if (!m.isMesh || m.material.side === THREE.BackSide) return;
+    _M.identity(); for (let o = m; o !== base; o = o.parent) { o.updateMatrix(); _M.premultiply(o.matrix); }
+    _Mi.copy(_M).invert();
+    const geo = m.geometry.clone(), pa = geo.attributes.position;
+    for (let i = 0; i < pa.count; i++) { _v.fromBufferAttribute(pa, i).applyMatrix4(_M); _v.z = hf.at(_v.x, _v.y) + lift + (_v.z - planeZ); _v.applyMatrix4(_Mi); pa.setXYZ(i, _v.x, _v.y, _v.z); }
+    geo.computeVertexNormals(); geo.computeBoundingSphere();
+    m.geometry = geo; for (const c of m.children) if (c.isMesh) c.geometry = geo;
+  });
+  return g;
+}
+// a flat extruded shape without a bevel (eye parts, brows, ears), bent to lie on a face of radius R
+function fslab(pts, depth = 0.02, R = 0, x0 = 0) {
+  const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+  let g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 4 }); g.translate(0, 0, -depth / 2);
+  if (R) { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i) + x0, y = pa.getY(i); pa.setZ(i, pa.getZ(i) - (x * x + y * y) / (2 * R)); } }
+  return smoothGeo(g);
+}
+// an eye: an almond (sharp 0 oval .. 1 lens) cut by a lid line (lid: how far down at the middle, slant: inner corner lower),
+// an iris (null for none) and a round or slit pupil, a glint. o.on = the head mesh to sit on. Returns the blinkable group.
+function eye2(parent, o) {
+  const { x, y, w, h, iris = null, white = '#ffffff', pupil = INK, sharp = 0.4, low = 1, lid = 0, slant = 0, ir = 0.5, pr = 0.5, slit = false, look = [0, 0], shine = true, R = 0.2, tilt = 0, ryAdd = 0, lw = 0.3, glow = false, lift = 0.016, lidLine = 0, lidColor = INK } = o;
+  const side = Math.sign(x) || 1;
+  let z = o.z || 0, rx = o.rx || 0, ry = o.ry || 0;
+  if (o.on) { z = heightField(o.on).at(x, y) + lift; rx = 0; ry = 0; }
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry + side * ryAdd, side * tilt, 'YXZ'); parent.add(g);
+  const Rb = o.on ? 0 : R;
+  const E = (lx) => Math.pow(Math.max(0, 1 - (lx / w) ** 2), (1 + sharp) / 2);
+  const top = (lx) => Math.max(-h * low * E(lx) + 0.002, Math.min(h * E(lx), h * (1 - lid) + slant * h * (lx / w))), bot = (lx) => -h * low * E(lx);
+  const N = 20, P = [];
+  for (let i = 0; i <= N; i++) { const lx = -w * Math.cos(Math.PI * i / N); P.push([lx, top(lx)]); }
+  for (let i = N - 1; i > 0; i--) { const lx = -w * Math.cos(Math.PI * i / N); P.push([lx, bot(lx)]); }
+  const mir = (pts) => pts.map(([a, b]) => [a * side, b]);
+  const clampIn = (pts) => pts.map(([a, b]) => { const c = Math.max(-w * 0.98, Math.min(w * 0.98, a)); return [c, Math.max(bot(c) + 0.002, Math.min(top(c) - 0.002, b))]; });
+  part(g, fslab(mir(P), 0.016, Rb), white, { ol: lw, unlit: glow });
+  const cx = look[0] * w, cy = look[1] * h, circ = (r, ry2 = r) => { const q = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; q.push([cx + Math.cos(a) * r, cy + Math.sin(a) * ry2]); } return q; };
+  const irR = ir * h;
+  if (iris) part(g, fslab(mir(clampIn(circ(irR))), 0.012, Rb), iris, { p: [0, 0, 0.006], ol: 0, unlit: true });
+  const pR = (iris ? irR : h) * pr;
+  if (pupil) part(g, fslab(mir(clampIn(slit ? circ(pR * 0.32, pR * 1.6) : circ(pR))), 0.012, Rb), pupil, { p: [0, 0, 0.011], ol: 0, unlit: true });
+  if (shine) part(g, G.ballLo, '#ffffff', { p: [side * (cx - pR * 0.45), cy + pR * 0.45, 0.02], s: [pR * 0.35, pR * 0.35, 0.004], ol: 0, unlit: true });
+  if (lidLine) {   // a heavy ink stroke along the upper lid, thickest at the middle, running past the outer corner
+    const L = [], M = 16, tt = (lx) => lidLine * (0.35 + 0.65 * Math.sin(Math.PI * (lx / w + 1) / 2));
+    for (let i = 0; i <= M; i++) { const lx = -w + 2.12 * w * i / M; L.push([lx, top(Math.min(lx, w)) + tt(Math.min(lx, w)) * 0.55 + (lx > w ? (lx - w) * slant * 0.4 : 0)]); }
+    for (let i = M; i >= 0; i--) { const lx = -w + 2.12 * w * i / M; L.push([lx, top(Math.min(lx, w)) - tt(Math.min(lx, w)) * 0.45 + (lx > w ? (lx - w) * slant * 0.4 : 0)]); }
+    part(g, fslab(mir(L), 0.012, Rb), lidColor, { p: [0, 0, 0.014], ol: 0, unlit: true });
+  }
+  if (o.on) conform(g, o.on, lift);
+  return g;
+}
+// a grin laid onto the head's surface
+const grinOn = (parent, sk, o) => { const lift = o.lift || 0.02, x = o.x || 0; return conform(grin(parent, { ...o, R: 0, rx: 0, p: [x, o.y, heightField(sk).at(x, o.y) + lift] }), sk, lift); };
+// a heavy wedge brow, thick at the inner end, tapering outward, tilted up (angry) by tilt
+function brow2(parent, o) {
+  const { x, y, len, th, color = INK, tilt = 0.4, arch = 0, depth = 0.035, R = 0.25, ryAdd = 0 } = o;
+  const side = Math.sign(x) || 1;
+  let z = o.z || 0, rx = o.rx || 0, ry = o.ry || 0;
+  if (o.on) { z = heightField(o.on).at(x, y) + depth * 0.4; rx = 0; ry = 0; }
+  const P = [], N = 10;
+  for (let i = 0; i <= N; i++) { const u = i / N; P.push([(-0.5 + u) * len * side, th * 0.5 * (1 - 0.75 * u) + arch * Math.sin(Math.PI * u)]); }
+  for (let i = N; i >= 0; i--) { const u = i / N; P.push([(-0.5 + u) * len * side, -th * 0.5 * (1 - 0.75 * u) + arch * Math.sin(Math.PI * u)]); }
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry + side * ryAdd, side * tilt, 'YXZ'); parent.add(g);
+  part(g, fslab(P, depth, o.on ? 0 : R), color, { ol: 0.3 });
+  if (o.on) conform(g, o.on, depth * 0.4);
+  return g;
+}
+// a long pointed ear (a leaf shape along +y), with a coloured inside; placed at p, turned by r
+function ear2(parent, p, len, w, color, inner, { r = [0, 0, 0], depth = 0.04, bend = 0 } = {}) {
+  const g = new THREE.Group(); g.position.set(...p); g.rotation.set(...r); parent.add(g);
+  const shape = (L, W) => smoothShape([[0, 0], [W * 0.55, L * 0.12], [W * 0.5, L * 0.45], [W * 0.18 + bend * L, L * 0.8], [bend * L * 1.3, L], [-W * 0.08 + bend * L, L * 0.75], [-W * 0.4, L * 0.4], [-W * 0.5, L * 0.1]], 5);
+  part(g, fslab(shape(len, w), depth), color, { ol: 0.1 });
+  if (inner) part(g, fslab(shape(len * 0.72, w * 0.5).map(([a, b]) => [a, b + len * 0.1]), 0.01), inner, { p: [0, 0, depth / 2 + 0.004], ol: 0 });
+  return g;
+}
+
 const D = {};
 
 // ---- Cinder Imp: a crimson floating imp with a blazing flame crest, bat wings, a pitchfork and a curling tail ----
@@ -117,17 +267,19 @@ D.cinder_imp = () => {
   const fl = new THREE.Group(); body.add(fl);
   part(fl, G.ball, RED, { p: [0, 0.85, 0], s: [0.26, 0.3, 0.23], ol: 0.06 });
   part(fl, G.ball, BELLY, { p: [0, 0.8, 0.09], s: [0.19, 0.22, 0.16], ol: 0 });
-  const head = new THREE.Group(); head.position.set(0, 1.25, 0.06); fl.add(head);
-  part(head, G.ball, RED, { s: [0.29, 0.26, 0.27], ol: 0.08 });
-  part(head, G.ball, RED, { p: [0, -0.08, 0.14], s: [0.18, 0.12, 0.14], ol: 0.12 });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.25, 0.06); fl.add(head);
+  // a wide, flat-topped imp head with cheekbones and a pointed chin, long ears swept out sideways, two stub horns
+  const sk = headPart(head, { chin: 0.85, chinLen: 0.3, chinFwd: 0.3, cheek: 0.18, cheekY: -0.1, top: 0.8, brow: 0.08, browY: 0.42 }, RED, { s: [0.31, 0.27, 0.27], ol: 0.08 });
   for (const s of [-1, 1]) {
-    part(head, G.cone, RED, { p: [s * 0.32, 0.06, -0.02], r: [0, 0, s * -1.15], s: [0.09, 0.3, 0.05], ol: 0.2 });
-    part(head, G.cone, RED_D, { p: [s * 0.31, 0.055, 0.015], r: [0, 0, s * -1.15], s: [0.05, 0.2, 0.02], ol: 0 });
-    part(head, G.cone, RED_D, { p: [s * 0.13, 0.25, 0.02], r: [0, 0, s * -0.3], s: [0.05, 0.14, 0.05], ol: 0.2 });
+    ear2(head, [s * 0.26, 0.04, -0.02], 0.34, 0.15, RED, RED_D, { r: [0.1, s * 0.35, s * -1.2], bend: s * -0.08 });
+    part(head, G.cone, RED_D, { p: [s * 0.12, 0.24, 0.02], r: [-0.1, 0, s * -0.35], s: [0.05, 0.15, 0.05], ol: 0.2 });
   }
-  const eyes = [sharpEye(head, -0.12, 0.04, 0.22, 0.11, '#f8f0c4', { white: '#f8f0c4', tilt: 0.35 }), sharpEye(head, 0.12, 0.04, 0.22, 0.11, '#f8f0c4', { white: '#f8f0c4', tilt: 0.35 })];
-  brow(head, -0.12, 0.13, 0.23, 0.15, { th: 0.04, color: RED_D }); brow(head, 0.12, 0.13, 0.23, 0.15, { th: 0.04, color: RED_D });
-  grin(head, { p: [0, -0.1, 0.27], w: 0.16, h: 0.08, R: 0.25, top: 8, bot: 7, inside: '#4a1018' });
+  // big round cream eyes cut flat by a scowling lid, tiny black pupils, heavy dark brows
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.105, y: 0.035, w: 0.095, h: 0.085, white: '#f8f0c4', sharp: 0.1, lid: 0.45, slant: 0.75, pr: 0.17, look: [-0.2, -0.2], lift: 0.014, lidLine: 0.022 }));
+  for (const s of [-1, 1]) brow2(head, { on: sk, x: s * 0.11, y: 0.125, len: 0.17, th: 0.04, color: RED_D, tilt: 0.5 });
+  part(head, G.ballLo, RED, { p: [0, -0.035, faceAt(sk, 0, -0.035).z - 0.01], s: [0.035, 0.028, 0.03], ol: 0.3 });
+  const mz = faceAt(sk, 0, -0.105);
+  grin(head, { p: [0.01, -0.105, mz.z + 0.004], rx: mz.rx, rz: -0.06, w: 0.17, h: 0.065, R: 0.2, top: 9, bot: 8, up: 0.55, inside: '#4a1018' });
   const crest = flame(head, [0, 0.18, -0.06], 0.62, { r: [-0.55, 0, 0] });
   // bat wings and the long curling tail
   const wings = [-1, 1].map((s) => batWing(fl, [s * 0.18, 0.95, -0.15], 0.85, s, WING));
@@ -167,19 +319,21 @@ D.murk_imp = () => {
   part(body, G.ball, NAVY, { p: [0, 0.66, 0], s: [0.24, 0.26, 0.2], ol: 0.06 });
   for (const [x, y, z, r] of [[0.1, 0.75, 0.16, 0.06], [-0.13, 0.6, 0.14, 0.05], [0.05, 0.52, 0.17, 0.04]]) part(body, G.ballLo, CYAN, { p: [x, y, z], s: [r, r, 0.03], ol: 0 });
   for (let i = 0; i < 3; i++) part(body, G.cone, CYAN, { p: [0, 0.82 - i * 0.12, -0.18 - i * 0.01], r: [-1.9, 0, 0], s: [0.05, 0.14, 0.03], ol: 0.2 });
-  const head = new THREE.Group(); head.position.set(0, 1.07, 0.04); body.add(head);
-  part(head, G.ball, NAVY, { s: [0.26, 0.24, 0.24], ol: 0.08 });
-  part(head, G.ballLo, CYAN, { p: [0.03, 0.13, 0.19], s: [0.07, 0.06, 0.03], ol: 0 });
-  for (const s of [-1, 1]) part(head, G.cone, CYAN, { p: [s * 0.27, -0.04, 0], r: [0, 0, s * -1.3], s: [0.07, 0.2, 0.04], ol: 0.2 });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.07, 0.04); body.add(head);
+  // a tall teardrop head peaking at the crown, narrowing to a sharp chin; a cyan spot on the brow, cyan fin ears
+  const sk = headPart(head, { top: 1.2, peak: 0.45, chin: 0.75, chinLen: 0.2, chinFwd: 0.25, cheek: 0.1, brow: 0.08 }, NAVY, { s: [0.25, 0.23, 0.23], ol: 0.08 });
+  { const f = faceAt(sk, 0.04, 0.14); part(head, G.ballLo, CYAN, { p: [0.04, 0.14, f.z - 0.012], r: [f.rx, f.ry, 0], s: [0.065, 0.06, 0.02], ol: 0 }); }
+  for (const s of [-1, 1]) ear2(head, [s * 0.2, -0.02, 0], 0.22, 0.11, CYAN, null, { r: [0, s * 0.3, s * -1.35], bend: s * 0.05 });
   // the fin hood arching over the head
   const hood = new THREE.Group(); hood.position.set(0, 0.06, -0.12); head.add(hood);
   part(hood, new THREE.TorusGeometry(0.31, 0.085, 10, 28, Math.PI * 1.2), CYAN, { r: [0, 0, -Math.PI * 0.1], s: [1, 1.08, 0.55], ol: 0.08 });
   part(hood, G.cone, CYAN, { p: [0.02, 0.45, -0.04], r: [-0.4, 0, -0.15], s: [0.09, 0.26, 0.04], ol: 0.2 });
   for (const a of [0.5, 1.2, 1.9, 2.6]) part(hood, G.cone, CYAN, { p: [Math.cos(a) * 0.4, Math.sin(a) * 0.42, 0], r: [0, 0, a - Math.PI / 2], s: [0.04, 0.1, 0.025], ol: 0.3 });
-  const eyes = [sharpEye(head, -0.1, 0.0, 0.21, 0.085, '#52c6d6', { tilt: 0.25 }), sharpEye(head, 0.1, 0.0, 0.21, 0.085, '#52c6d6', { tilt: 0.25 })];
-  for (const s of [-1, 1]) part(head, BOX, NAVY_D, { p: [s * 0.1, 0.035, 0.23], r: [0, s * 0.25, s * 0.25], s: [0.19, 0.04, 0.04], ol: 0 });
-  grin(head, { p: [0, -0.1, 0.22], w: 0.12, h: 0.06, R: 0.22, top: 6, bot: 4, inside: '#1a1840' });
-  part(head, G.cone, '#ffffff', { p: [0.05, -0.14, 0.235], r: [Math.PI, 0, 0], s: [0.02, 0.06, 0.015], ol: 0 });
+  // sly half-lidded almond eyes: a heavy flat lid over a small cyan iris; a lopsided smirk with one fang hanging out
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.085, y: 0.0, w: 0.075, h: 0.05, iris: CYAN, sharp: 0.7, lid: 0.5, slant: 0.35, ir: 0.75, pr: 0.45, look: [-0.25, -0.2], tilt: 0.12 }));
+  for (const s of [-1, 1]) brow2(head, { on: sk, x: s * 0.088, y: 0.02, len: 0.17, th: 0.03, color: NAVY_D, tilt: 0.3, arch: 0.004 });
+  grinOn(head, sk, { x: 0.025, y: -0.1, rz: 0.14, w: 0.1, h: 0.045, R: 0.18, top: 7, bot: 5, up: 0.6, inside: '#1a1840' });
+  { const f = faceAt(sk, 0.07, -0.1); part(head, G.cone, '#f4fbfc', { p: [0.075, -0.13, f.z + 0.004], r: [Math.PI, 0, 0], s: [0.022, 0.075, 0.014], ol: 0.3 }); }
   // arms and the trident
   const arms = new THREE.Group(); body.add(arms);
   chain(arms, [-0.2, 0.78, 0.02], [[-0.08, -0.12, 0.18]], 0.045, 0.045, CYAN);
@@ -218,12 +372,14 @@ D.thorn_imp = () => {
   });
   part(body, G.ball, GREEN, { p: [0, 0.58, 0], s: [0.34, 0.34, 0.3], ol: 0.06 });
   part(body, G.ball, GREEN_L, { p: [0, 0.54, 0.12], s: [0.24, 0.24, 0.2], ol: 0 });
-  const head = new THREE.Group(); head.position.set(0, 1.08, 0.02); body.add(head);
-  part(head, G.ball, GREEN, { s: [0.36, 0.33, 0.32], ol: 0.08 });
-  part(head, G.cone, GREEN, { p: [0.02, 0.38, -0.04], r: [-0.2, 0, -0.1], s: [0.18, 0.26, 0.16], ol: 0.1 });
-  for (const s of [-1, 1]) part(head, G.cone, GREEN, { p: [s * 0.36, 0.08, -0.02], r: [0, 0, s * -0.9], s: [0.1, 0.22, 0.06], ol: 0.2 });
-  const eyes = [sharpEye(head, -0.14, 0.02, 0.27, 0.13, '#f2a52a', { white: '#1a1a14', tilt: 0.4 }), sharpEye(head, 0.14, 0.02, 0.27, 0.13, '#f2a52a', { white: '#1a1a14', tilt: 0.4 })];
-  grin(head, { p: [0, -0.14, 0.29], w: 0.17, h: 0.075, R: 0.3, top: 8, bot: 7, inside: '#2a3a20' });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.08, 0.02); body.add(head);
+  // a big head swelling up to a leaning point, cheekbones, a pointed chin; little fin ears high on the sides
+  const sk = headPart(head, { top: 1.12, peak: 0.3, chin: 0.7, chinLen: 0.15, chinFwd: 0.2, cheek: 0.14, cheekY: -0.05, brow: 0.06, browY: 0.4 }, GREEN, { s: [0.36, 0.33, 0.32], ol: 0.08 });
+  sk.rotation.z = -0.12;
+  for (const s of [-1, 1]) ear2(head, [s * 0.3, 0.14, -0.04], 0.2, 0.13, GREEN, null, { r: [0, s * 0.3, s * -1.0] });
+  // black almond sockets slanting down to the nose, orange slit eyes glaring inward; a wide toothy grin
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.13, y: 0.02, w: 0.115, h: 0.085, white: '#141410', iris: '#f2a52a', sharp: 0.5, lid: 0.12, slant: 0.7, ir: 0.55, pr: 0.6, slit: true, look: [-0.35, -0.15], tilt: 0.28, lw: 0.1 }));
+  grinOn(head, sk, { y: -0.15, w: 0.19, h: 0.075, R: 0.26, top: 10, bot: 8, up: 0.5, inside: '#2a3a20' });
   for (const s of [-1, 1]) {
     taper(head, [[s * 0.08, 0.16, 0.26], [s * 0.15, 0.36, 0.2], [s * 0.26, 0.5, 0.02], [s * 0.34, 0.5, -0.15]], 0.04, 0.012, VINE);
     for (const [x, y, z, a] of [[0.14, 0.34, 0.21, -0.6], [0.24, 0.48, 0.06, -1.2]]) part(head, G.cone, VINE_D, { p: [s * x, y, z], r: [0.4, 0, s * a], s: [0.02, 0.07, 0.02], ol: 0.3 });
@@ -259,17 +415,17 @@ D.gargoyle = () => {
   part(gar, G.ball, STONE, { p: [0, 0.38, -0.02], s: [0.34, 0.3, 0.28], ol: 0.06 });
   for (const s of [-1, 1]) part(gar, G.ball, STONE_L, { p: [s * 0.13, 0.48, 0.18], s: [0.15, 0.11, 0.1], ol: 0.12 });
   for (const y of [0.3, 0.22]) for (const s of [-1, 1]) part(gar, G.ball, STONE_L, { p: [s * 0.06, y, 0.22], s: [0.06, 0.04, 0.04], ol: 0 });
-  const head = new THREE.Group(); head.position.set(0, 0.74, 0.1); gar.add(head);
-  part(head, G.ball, STONE, { s: [0.24, 0.21, 0.22], ol: 0.08 });
-  part(head, G.ball, STONE, { p: [0, -0.07, 0.13], s: [0.16, 0.11, 0.13], ol: 0.12 });
-  for (const s of [-1, 1]) {
-    part(head, G.cone, STONE, { p: [s * 0.24, 0.17, -0.04], r: [-0.1, 0, s * -0.75], s: [0.09, 0.32, 0.06], ol: 0.2 });
-    part(head, G.cone, STONE_D, { p: [s * 0.235, 0.165, -0.01], r: [-0.1, 0, s * -0.75], s: [0.05, 0.22, 0.02], ol: 0 });
-  }
-  for (const [x, a] of [[-0.08, 0.3], [0, 0], [0.08, -0.3]]) part(head, G.cone, STONE, { p: [x, 0.22, -0.02], r: [-0.4, 0, a], s: [0.05, 0.14, 0.05], ol: 0.2 });
-  const eyes = [sharpEye(head, -0.09, 0.02, 0.19, 0.075, '#e8402a', { tilt: 0.45 }), sharpEye(head, 0.09, 0.02, 0.19, 0.075, '#e8402a', { tilt: 0.45 })];
-  brow(head, -0.09, 0.08, 0.2, 0.13, { th: 0.04, color: STONE_D, tilt: 0.55 }); brow(head, 0.09, 0.08, 0.2, 0.13, { th: 0.04, color: STONE_D, tilt: 0.55 });
-  grin(head, { p: [0, -0.09, 0.245], w: 0.14, h: 0.075, R: 0.18, top: 7, bot: 6, inside: '#3a2a2a' });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 0.74, 0.1); gar.add(head);
+  // a beast's head: a heavy brow ridge, a broad snout pushed forward, a square jaw; tall bat ears and a spiky crest
+  const sk = headPart(head, { top: 0.85, brow: 0.2, browY: 0.32, browTilt: 0.5, snout: 0.42, snoutY: -0.32, snoutW: 0.6, jaw: 0.35, cheek: 0.12, cheekY: -0.05 }, STONE, { s: [0.24, 0.21, 0.22], ol: 0.08 });
+  for (const s of [-1, 1]) ear2(head, [s * 0.15, 0.12, -0.05], 0.38, 0.2, STONE, STONE_D, { r: [-0.15, s * 0.25, s * -0.62], bend: s * -0.05 });
+  for (const [x, a, l] of [[-0.09, 0.45, 0.13], [-0.03, 0.12, 0.17], [0.03, -0.12, 0.17], [0.09, -0.45, 0.13]]) part(head, G.cone, STONE, { p: [x, 0.19, 0.02], r: [-0.25, 0, a], s: [0.04, l, 0.035], ol: 0.2 });
+  for (const s of [-1, 1]) part(head, G.cone, STONE_L, { p: [s * 0.2, -0.08, 0.06], r: [0, 0, s * 1.9], s: [0.035, 0.1, 0.03], ol: 0.3 });
+  // narrow glowing red eyes under a scowl that meets over the nose, a wrinkled nose, a clenched grin of fangs
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.085, y: 0.035, w: 0.07, h: 0.04, white: '#f04a30', glow: true, pupil: '#3a0e0a', sharp: 0.9, lid: 0.25, slant: 0.9, pr: 0.45, slit: true, look: [-0.2, -0.1], tilt: 0.38, shine: false }));
+  for (const s of [-1, 1]) brow2(head, { on: sk, x: s * 0.08, y: 0.085, len: 0.15, th: 0.05, color: STONE_D, tilt: 0.6, depth: 0.045 });
+  { const f = faceAt(sk, 0, -0.03); part(head, G.ballLo, STONE_L, { p: [0, -0.03, f.z - 0.012], s: [0.05, 0.03, 0.035], ol: 0.3 }); for (const s of [-1, 1]) part(head, G.ballLo, '#3a3a3a', { p: [s * 0.02, -0.04, f.z + 0.012], s: [0.012, 0.008, 0.006], ol: 0, unlit: true }); }
+  grinOn(head, sk, { y: -0.11, w: 0.14, h: 0.045, R: 0.15, top: 9, bot: 8, up: 0.5, tl: 2.4, inside: '#3a2a2a' });
   // arms gripping the edge, crouched legs
   for (const s of [-1, 1]) {
     part(gar, G.ball, STONE, { p: [s * 0.3, 0.52, 0.04], s: [0.14, 0.14, 0.14], ol: 0.2 });
@@ -325,22 +481,21 @@ D.iron_fiend = () => {
     part(body, G.cone, GOLD_L, { p: [s * 0.4, 1.32, 0], r: [0, 0, s * -0.7], s: [0.05, 0.22, 0.05], ol: 0.2 });
     part(body, G.cone, GOLD_L, { p: [s * 0.3, 1.33, -0.02], r: [0, 0, s * -0.25], s: [0.04, 0.16, 0.04], ol: 0.2 });
   }
-  const head = new THREE.Group(); head.position.set(0, 1.42, 0.03); body.add(head);
-  part(head, G.ball, GOLD, { s: [0.2, 0.21, 0.21], ol: 0.08 });
-  part(head, G.ball, DARK, { p: [0, -0.05, 0.08], s: [0.15, 0.12, 0.15], ol: 0 });
-  part(head, G.cone, GOLD, { p: [0, 0.04, 0.2], r: [Math.PI + 0.25, 0, 0], s: [0.07, 0.22, 0.04], ol: 0.2 });
-  part(head, G.cone, GOLD_L, { p: [0, 0.2, 0.06], r: [-0.5, 0, 0], s: [0.06, 0.25, 0.05], ol: 0.2 });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.42, 0.03); body.add(head);
+  // a dark face narrowing to a sharp chin, under a pointed golden helm whose visor comes down in a beak between the eyes
+  const sk = headPart(head, { chin: 0.9, chinLen: 0.35, chinFwd: 0.3, cheek: 0.12, top: 1.0 }, DARK, { s: [0.18, 0.19, 0.19], ol: 0.08 });
+  part(head, skull({ top: 1.25, peak: 0.5, back: 1.1 }), GOLD, { p: [0, 0.035, -0.035], s: [0.205, 0.2, 0.2], ol: 0.08 });
+  { const f = faceAt(sk, 0, 0.04), V = [[-0.2, 0.12], [0.2, 0.12], [0.19, 0.02], [0.1, 0.01], [0.035, -0.02], [0, -0.1], [-0.035, -0.02], [-0.1, 0.01], [-0.19, 0.02]];
+    part(head, fslab(V, 0.05, 0.17), GOLD, { p: [0, 0.04, f.z + 0.02], r: [f.rx - 0.15, 0, 0], ol: 0.12 });
+    part(head, fslab([[-0.012, 0.11], [0.012, 0.11], [0.006, -0.06], [-0.006, -0.06]], 0.02, 0.17), GOLD_L, { p: [0, 0.04, f.z + 0.05], r: [f.rx - 0.15, 0, 0], ol: 0 }); }
+  part(head, G.cone, GOLD_L, { p: [0, 0.24, 0.05], r: [-0.45, 0, 0], s: [0.06, 0.26, 0.05], ol: 0.2 });
   for (const s of [-1, 1]) {
-    part(head, G.cone, GOLD, { p: [s * 0.2, 0.18, -0.02], r: [-0.2, 0, s * -0.55], s: [0.06, 0.36, 0.05], ol: 0.2 });
-    part(head, G.cone, GOLD_L, { p: [s * 0.28, 0.0, -0.02], r: [0, 0, s * -1.45], s: [0.05, 0.28, 0.04], ol: 0.2 });
+    part(head, G.cone, GOLD, { p: [s * 0.17, 0.2, -0.02], r: [-0.2, 0, s * -0.6], s: [0.06, 0.38, 0.05], ol: 0.2 });
+    part(head, G.cone, GOLD_L, { p: [s * 0.27, 0.03, -0.02], r: [0, 0, s * -1.35], s: [0.05, 0.3, 0.04], ol: 0.2 });
   }
-  const eyes = [];
-  for (const s of [-1, 1]) {
-    const e = new THREE.Group(); e.position.set(s * 0.07, -0.02, 0.2); e.rotation.set(0, s * 0.3, s * 0.4); head.add(e); eyes.push(e);
-    part(e, G.ballLo, '#3ce8b0', { s: [0.05, 0.022, 0.02], ol: 0, unlit: true });
-    part(e, G.ballLo, '#d8fff0', { s: [0.025, 0.01, 0.024], ol: 0, unlit: true });
-  }
-  grin(head, { p: [0, -0.1, 0.205], w: 0.1, h: 0.045, R: 0.18, top: 6, bot: 5, inside: '#120e14' });
+  // glowing green slit eyes slanting up under the visor's edge; a wide grin of white teeth in the dark jaw
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.062, y: -0.01, w: 0.048, h: 0.017, white: '#3ce8b0', glow: true, pupil: '#d8fff0', sharp: 1, pr: 0.5, slit: false, tilt: 0.42, shine: false, lw: 0.1, lift: 0.012 }));
+  grinOn(head, sk, { y: -0.085, w: 0.1, h: 0.05, R: 0.15, top: 8, bot: 7, up: 0.55, tl: 1.5, inside: '#120e14' });
   // arms: a fist, and the flail
   const armR = chain(body, [-0.33, 1.13, 0.02], [[-0.08, -0.25, 0.08], [-0.04, -0.48, 0.12]], 0.065, 0.06, GOLD, DARK);
   part(armR, G.ball, GOLD_D, { p: [-0.04, -0.5, 0.13], s: [0.08, 0.08, 0.08], ol: 0.2 });
@@ -385,10 +540,10 @@ D.gust_devil = () => {
   const coil = new THREE.Group(); coil.position.y = 0.42; body.add(coil);
   const hel = []; for (let i = 0; i <= 60; i++) { const u = i / 60, a = u * Math.PI * 5; hel.push([Math.sin(a) * (0.33 - u * 0.08), u * 0.5, Math.cos(a) * (0.3 - u * 0.07)]); }
   taper(coil, hel, 0.05, 0.065, TEAL, { segs: 120 });
-  const head = new THREE.Group(); head.position.set(0, 1.12, 0.04); body.add(head);
-  part(head, G.ball, PURPLE, { s: [0.25, 0.23, 0.23], ol: 0.08 });
-  part(head, G.ball, PURPLE, { p: [0, -0.08, 0.13], s: [0.15, 0.1, 0.12], ol: 0.12 });
-  for (const s of [-1, 1]) part(head, G.cone, TEAL, { p: [s * 0.22, -0.08, 0.04], r: [0, 0, s * -1.9], s: [0.06, 0.18, 0.04], ol: 0.2 });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.12, 0.04); body.add(head);
+  // a wide, cheeky devil's head with a pointed chin and a low brow ridge; teal fins flaring from the cheeks
+  const sk = headPart(head, { chin: 0.75, chinLen: 0.2, chinFwd: 0.3, cheek: 0.22, cheekY: -0.12, top: 0.85, brow: 0.08, browY: 0.4 }, PURPLE, { s: [0.25, 0.22, 0.23], ol: 0.08 });
+  for (const s of [-1, 1]) ear2(head, [s * 0.22, -0.07, 0.02], 0.2, 0.1, TEAL, null, { r: [0, s * 0.3, s * -2.0] });
   const EAR = smoothShape([[0, 0], [0.09, 0.22], [0.1, 0.55], [0.03, 0.85], [-0.04, 0.6], [-0.07, 0.25]], 6);
   const EARIN = smoothShape([[0, 0.05], [0.04, 0.3], [0.03, 0.6], [-0.02, 0.35]], 6);
   const ears = [-1, 1].map((s) => {
@@ -398,9 +553,10 @@ D.gust_devil = () => {
     return e;
   });
   for (const s of [-1, 1]) part(head, G.cone, PURPLE_D, { p: [s * 0.07, 0.22, 0.05], r: [0, 0, s * -0.3], s: [0.035, 0.1, 0.035], ol: 0.3 });
-  const eyes = [sharpEye(head, -0.1, 0.02, 0.2, 0.085, '#2fc6b2', { white: '#f8f2c0', tilt: 0.4 }), sharpEye(head, 0.1, 0.02, 0.2, 0.085, '#2fc6b2', { white: '#f8f2c0', tilt: 0.4 })];
-  brow(head, -0.1, 0.08, 0.21, 0.12, { th: 0.035, color: PURPLE_D }); brow(head, 0.1, 0.08, 0.21, 0.12, { th: 0.035, color: PURPLE_D });
-  grin(head, { p: [0, -0.1, 0.245], w: 0.11, h: 0.055, R: 0.16, top: 6, bot: 5, inside: '#3a1a40' });
+  // big pale almond eyes with small teal irises glaring inward under heavy slanted brows; a wide sly grin of teeth
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.09, y: 0.02, w: 0.08, h: 0.06, white: '#f8f2c0', iris: '#2fc6b2', sharp: 0.6, lid: 0.25, slant: 0.8, ir: 0.5, pr: 0.5, look: [-0.4, -0.1], tilt: 0.25 }));
+  for (const s of [-1, 1]) brow2(head, { on: sk, x: s * 0.09, y: 0.075, len: 0.16, th: 0.04, color: PURPLE_D, tilt: 0.55 });
+  grinOn(head, sk, { x: 0.01, y: -0.1, rz: -0.08, w: 0.13, h: 0.05, R: 0.17, top: 9, bot: 7, up: 0.6, inside: '#3a1a40' });
   // a long streamer, and a tail ending in a feather tuft
   const ribbon = new THREE.Group(); ribbon.position.set(-0.12, 0.1, -0.12); head.add(ribbon);
   taper(ribbon, [[0, 0, 0], [-0.3, 0.1, -0.15], [-0.5, -0.2, -0.2], [-0.5, -0.6, -0.1], [-0.35, -0.85, 0.05]], 0.035, 0.012, TEAL);
@@ -438,15 +594,18 @@ D.blaze_ogre = () => {
   // the mane of fire behind the head and shoulders
   const flames = [];
   for (let i = 0; i < 7; i++) { const a = -1.3 + i * (2.6 / 6); flames.push(flame(body, [Math.sin(a) * 0.4, 1.12 + Math.cos(a) * 0.12, -0.12 - Math.abs(Math.sin(a)) * 0.05], 0.48 + (i % 2) * 0.1, { r: [-0.25, 0, -a * 0.55] })); }
-  const head = new THREE.Group(); head.position.set(0, 1.2, 0.24); body.add(head);
-  part(head, G.ball, RED, { s: [0.25, 0.23, 0.23], ol: 0.08 });
-  part(head, G.ball, RED, { p: [0, -0.07, 0.12], s: [0.18, 0.12, 0.14], ol: 0.12 });
-  part(head, G.ballLo, RED_D, { p: [0, -0.02, 0.24], s: [0.05, 0.035, 0.03], ol: 0.3 });
-  for (const s of [-1, 1]) part(head, G.cone, RED, { p: [s * 0.25, 0.12, -0.04], r: [0, 0, s * -0.85], s: [0.08, 0.28, 0.05], ol: 0.2 });
-  part(head, G.cone, SPIKE, { p: [0.02, 0.27, 0.0], r: [-0.2, 0, -0.1], s: [0.045, 0.18, 0.045], ol: 0.2 });
-  const eyes = [sharpEye(head, -0.1, 0.05, 0.2, 0.08, '#f2b62a', { tilt: 0.4 }), sharpEye(head, 0.1, 0.05, 0.2, 0.08, '#f2b62a', { tilt: 0.4 })];
-  brow(head, -0.1, 0.11, 0.21, 0.13, { th: 0.045, color: RED_D, tilt: 0.5 }); brow(head, 0.1, 0.11, 0.21, 0.13, { th: 0.045, color: RED_D, tilt: 0.5 });
-  grin(head, { p: [0, -0.1, 0.25], w: 0.16, h: 0.08, R: 0.2, top: 8, bot: 7, inside: '#3a0e10' });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.2, 0.24); body.add(head);
+  // a brutish head: a heavy brow ridge, a broad muzzle with a black nose, a big square jaw; pointed ears and a horn spike
+  const sk = headPart(head, { top: 0.82, brow: 0.2, browY: 0.36, browTilt: 0.5, snout: 0.45, snoutY: -0.2, snoutW: 0.45, jaw: 0.5, cheek: 0.14, cheekY: -0.2 }, RED, { s: [0.26, 0.23, 0.23], ol: 0.08 });
+  { const f = faceAt(sk, 0, -0.02); part(head, G.ballLo, '#2a1414', { p: [0, -0.02, f.z - 0.006], s: [0.032, 0.022, 0.022], ol: 0.3 }); }
+  for (const s of [-1, 1]) ear2(head, [s * 0.18, 0.12, -0.04], 0.26, 0.14, RED, RED_D, { r: [-0.2, s * 0.2, s * -0.75] });
+  part(head, G.cone, SPIKE, { p: [0.02, 0.24, 0.02], r: [-0.25, 0, -0.1], s: [0.045, 0.2, 0.045], ol: 0.2 });
+  // narrow yellow eyes under a deep scowl; a huge jagged grin, two lower tusks jutting up at its corners
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.085, y: 0.065, w: 0.065, h: 0.04, white: '#f8eec8', iris: '#f2b62a', sharp: 0.7, lid: 0.2, slant: 0.9, ir: 0.85, pr: 0.35, look: [-0.25, 0], tilt: 0.3 }));
+  for (const s of [-1, 1]) brow2(head, { on: sk, x: s * 0.08, y: 0.115, len: 0.15, th: 0.05, color: RED_D, tilt: 0.55, depth: 0.045 });
+  const mz = faceAt(sk, 0, -0.12);
+  grinOn(head, sk, { y: -0.12, w: 0.17, h: 0.05, R: 0.16, top: 10, bot: 9, up: 0.55, tl: 2.3, inside: '#3a0e10' });
+  for (const s of [-1, 1]) part(head, G.cone, SPIKE, { p: [s * 0.12, -0.12, mz.z - 0.02], r: [0, 0, s * -0.3], s: [0.025, 0.08, 0.02], ol: 0.3 });
   // the raised fist and the club arm
   const armR = chain(body, [-0.42, 1.0, 0.05], [[-0.2, 0.18, 0.2], [0.05, 0.38, 0.12]], 0.1, 0.09, RED);
   part(armR, G.ball, RED, { p: [0.05, 0.4, 0.12], s: [0.13, 0.13, 0.13], ol: 0.12 });
@@ -480,18 +639,22 @@ D.snow_demon = () => {
   for (const [x, y, z, rz] of [[0.44, 0.75, -0.2, -0.4], [0.42, 0.62, 0.0, -0.6], [-0.44, 0.75, -0.2, 0.4], [-0.42, 0.62, 0.0, 0.6], [0.3, 0.95, -0.45, -0.3], [-0.3, 0.95, -0.45, 0.3]]) part(body, G.ball, CYAN, { p: [x, y, z], r: [0, Math.sign(x) * 1.3, rz], s: [0.14, 0.03, 0.02], ol: 0 });
   for (const [z, h] of [[0.0, 0.32], [-0.25, 0.26], [-0.5, 0.2]]) part(body, ICEG, ICE, { p: [0, 1.06 - z * 0.1, z], r: [-0.3, 0, 0], s: [0.06, h, 0.06], ol: 0.2 });
   // the head with mane, curled horns and ice horns
-  const head = new THREE.Group(); head.position.set(0, 1.02, 0.45); body.add(head);
-  part(head, G.ball, WHITE, { s: [0.24, 0.22, 0.24], ol: 0.08 });
-  part(head, G.ball, WHITE, { p: [0, -0.07, 0.19], s: [0.15, 0.11, 0.13], ol: 0.12 });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.02, 0.45); body.add(head);
+  // a long beast head: a heavy brow, a long muzzle with a nose ridge, a strong jaw; fur tufts flaring off the cheeks
+  const sk = headPart(head, { top: 0.85, brow: 0.12, browY: 0.4, browTilt: 0.45, snout: 0.5, snoutY: -0.35, snoutW: 0.5, jaw: 0.25, cheek: 0.1, chinFwd: 0.2 }, WHITE, { s: [0.22, 0.21, 0.24], ol: 0.08 });
+  { const f = faceAt(sk, 0, -0.045); part(head, G.ballLo, '#2a3a48', { p: [0, -0.045, f.z - 0.004], s: [0.026, 0.016, 0.02], ol: 0 }); }
+  for (const s of [-1, 1]) for (const [y, a, l] of [[-0.04, 1.7, 0.16], [-0.12, 2.1, 0.14]]) part(head, G.cone, WHITE, { p: [s * 0.2, y, 0.04], r: [0, 0, s * a], s: [0.05, l, 0.035], ol: 0.2 });
   for (let i = 0; i < 7; i++) { const a = -1.4 + i * 0.47; part(head, G.cone, WHITE, { p: [Math.sin(a) * 0.24, Math.cos(a) * 0.18 - 0.04, -0.1], r: [-1.2, 0, -a * 0.9], s: [0.07, 0.2, 0.06], ol: 0.12 }); }
   for (const s of [-1, 1]) {
     taper(head, [[s * 0.15, 0.12, -0.02], [s * 0.28, 0.18, -0.1], [s * 0.33, 0.02, -0.14], [s * 0.26, -0.08, -0.04], [s * 0.22, -0.02, 0.04]], 0.05, 0.015, HORN);
     part(head, ICEG, ICE, { p: [s * 0.1, 0.32, -0.04], r: [-0.25, 0, s * -0.35], s: [0.05, 0.32, 0.05], ol: 0.2 });
     part(head, ICEG, ICE, { p: [s * 0.2, 0.22, -0.06], r: [-0.3, 0, s * -0.8], s: [0.035, 0.2, 0.035], ol: 0.2 });
   }
-  const eyes = [sharpEye(head, -0.1, 0.04, 0.2, 0.075, CYAN, { tilt: 0.45 }), sharpEye(head, 0.1, 0.04, 0.2, 0.075, CYAN, { tilt: 0.45 })];
-  brow(head, -0.1, 0.1, 0.21, 0.12, { th: 0.035, color: SHADE, tilt: 0.55 }); brow(head, 0.1, 0.1, 0.21, 0.12, { th: 0.035, color: SHADE, tilt: 0.55 });
-  grin(head, { p: [0, -0.1, 0.31], w: 0.13, h: 0.065, R: 0.16, top: 7, bot: 6, inside: '#2a3a48' });
+  // narrow slanted cyan eyes deep under the brow; a snarl full of fangs along the muzzle, long canines top and bottom
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.08, y: 0.06, w: 0.055, h: 0.03, white: '#e8fbfc', iris: CYAN, sharp: 0.9, lid: 0.3, slant: 1.1, ir: 0.9, pr: 0.4, slit: true, look: [-0.2, 0], tilt: 0.42, ryAdd: 0.15 }));
+  const mz = faceAt(sk, 0, -0.11);
+  grinOn(head, sk, { y: -0.11, w: 0.11, h: 0.032, R: 0.1, top: 8, bot: 7, up: 0.7, tl: 2.6, inside: '#2a3a48' });
+  for (const s of [-1, 1]) { part(head, G.cone, '#ffffff', { p: [s * 0.06, -0.12, mz.z + 0.0], r: [Math.PI, 0, 0], s: [0.016, 0.06, 0.014], ol: 0.3 }); part(head, G.cone, '#ffffff', { p: [s * 0.075, -0.13, mz.z - 0.012], s: [0.012, 0.045, 0.01], ol: 0.3 }); }
   // four thick legs with ice claws
   const legs = [];
   for (const [x, z] of [[-1, 0.28], [1, 0.28], [-1, -0.5], [1, -0.5]]) {
@@ -527,13 +690,15 @@ D.dream_imp = () => {
     return L;
   });
   part(body, G.ball, PURPLE, { p: [0, 0.58, 0], s: [0.37, 0.38, 0.33], ol: 0.06 });
-  const head = new THREE.Group(); head.position.set(0, 1.08, 0.04); body.add(head);
-  part(head, G.ball, PURPLE, { s: [0.33, 0.29, 0.3], ol: 0.08 });
-  // star eyes and a toothy grin
-  const STARP = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.045 : 0.1; STARP.push([Math.cos(a) * r, Math.sin(a) * r]); }
-  const starG = sslab(STARP, 0.02);
-  const eyes = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.13, 0.04, 0.27); e.rotation.set(-0.1, s * 0.4, s * -0.15); head.add(e); part(e, starG, STAR, { ol: 0.3 }); return e; });
-  grin(head, { p: [0, -0.1, 0.285], w: 0.15, h: 0.08, R: 0.3, top: 6, bot: 5, inside: '#3a1a40' });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.08, 0.04); body.add(head);
+  // a soft bean of a head, squarer and wider at the jaw than at the crown
+  const sk = headPart(head, { jaw: 0.45, top: 0.88, cheek: 0.1, cheekY: -0.35, back: 0.9 }, PURPLE, { s: [0.31, 0.29, 0.29], ol: 0.08 });
+  sk.rotation.z = 0.08;
+  // big five-point star eyes and a lopsided grin of big triangle teeth
+  const STARP = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.05 : 0.115; STARP.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  const starG = fslab(STARP, 0.025, 0.3);
+  const eyes = [-1, 1].map((s) => { const f = faceAt(sk, s * 0.12, 0.07); const e = new THREE.Group(); e.position.set(s * 0.12, 0.07, f.z + 0.008); e.rotation.set(f.rx, f.ry, s * -0.15, 'YXZ'); head.add(e); part(e, starG, STAR, { ol: 0.3 }); return e; });
+  grinOn(head, sk, { x: 0.02, y: -0.08, rz: 0.1, w: 0.15, h: 0.07, R: 0.28, top: 5, bot: 3, up: 0.5, tl: 2.2, inside: '#3a1a40' });
   // the nightcap with its brim and pompom
   const cap = new THREE.Group(); cap.position.set(0, 0.16, -0.02); cap.rotation.z = 0.2; head.add(cap);
   part(cap, new THREE.TorusGeometry(0.27, 0.075, 12, 32), WHITE, { r: [Math.PI / 2 - 0.15, 0, 0], ol: 0.08 });
@@ -577,23 +742,19 @@ D.chain_wraith = () => {
   const tcv = new THREE.CatmullRomCurve3(tailPts.map(V3));
   for (let i = 1; i < 7; i++) { const u = i / 8, m = part(tail, G.cone, i % 2 ? GOLD : RED, { p: tcv.getPointAt(u).toArray(), s: [0.035, 0.1, 0.035], ol: 0.3 }); m.position.y += 0.15 - u * 0.13; }
   // the armoured head
-  const head = new THREE.Group(); head.position.set(0, 1.4, 0.08); fl.add(head);
-  part(head, G.ball, GOLD, { s: [0.18, 0.18, 0.21], ol: 0.08 });
-  part(head, G.cone, GOLD, { p: [0, -0.08, 0.19], r: [Math.PI / 2 + 0.6, 0, 0], s: [0.1, 0.2, 0.07], ol: 0.12 });
-  part(head, G.ball, DARK, { p: [0, -0.12, 0.13], s: [0.1, 0.06, 0.1], ol: 0 });
-  part(head, new THREE.OctahedronGeometry(1, 0), RED, { p: [0, 0.07, 0.19], s: [0.03, 0.05, 0.02], ol: 0.3 });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.4, 0.08); fl.add(head);
+  // a long arrowhead helm: a skull drawn down and forward into a sharp beak, a ridge down the middle, a red gem on the brow
+  const sk = headPart(head, { chin: 1, chinLen: 0.55, chinFwd: 0.7, cheek: 0.18, cheekY: 0.0, top: 1.05, peak: 0.25, brow: 0.12, browY: 0.25 }, GOLD, { s: [0.17, 0.17, 0.2], ol: 0.08 });
+  { const f = faceAt(sk, 0, 0.07); part(head, new THREE.OctahedronGeometry(1, 0), RED, { p: [0, 0.07, f.z + 0.004], r: [f.rx, 0, 0], s: [0.028, 0.05, 0.018], ol: 0.3 }); }
+  part(head, skull({ chin: 0.8, chinLen: 0.3 }), DARK, { p: [0, -0.1, 0.06], s: [0.1, 0.08, 0.12], ol: 0.1 });
+  for (const s of [-1, 1]) part(head, G.cone, '#f4f0e0', { p: [s * 0.04, -0.14, 0.16], r: [Math.PI - 0.2, 0, s * 0.15], s: [0.012, 0.05, 0.01], ol: 0.3 });
   for (const s of [-1, 1]) {
     part(head, G.cone, GOLD, { p: [s * 0.12, 0.22, -0.04], r: [-0.3, 0, s * -0.35], s: [0.05, 0.36, 0.05], ol: 0.2 });
     part(head, G.cone, GOLD_D, { p: [s * 0.22, 0.05, -0.04], r: [-0.2, 0, s * -1.2], s: [0.04, 0.26, 0.04], ol: 0.2 });
   }
   part(head, G.cone, GOLD_D, { p: [0, 0.12, -0.2], r: [-1.9, 0, 0], s: [0.05, 0.25, 0.05], ol: 0.2 });
-  const eyes = [];
-  for (const s of [-1, 1]) {
-    const e = new THREE.Group(); e.position.set(s * 0.075, 0.0, 0.18); e.rotation.set(0, s * 0.4, s * 0.45); head.add(e); eyes.push(e);
-    part(e, G.ballLo, '#4af06a', { s: [0.045, 0.02, 0.02], ol: 0, unlit: true });
-    part(e, G.ballLo, '#e0ffe0', { s: [0.02, 0.01, 0.024], ol: 0, unlit: true });
-  }
-  for (let i = 0; i < 5; i++) part(head, G.cone, '#ffffff', { p: [-0.05 + i * 0.025, -0.11, 0.2], r: [Math.PI, 0, 0], s: [0.008, 0.025, 0.008], ol: 0, unlit: true });
+  // glowing green slits slanting up along the helm's sides
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.07, y: 0.0, w: 0.045, h: 0.016, white: '#4af06a', glow: true, pupil: '#e0ffe0', sharp: 1, pr: 0.55, tilt: 0.45, shine: false, lw: 0.1, lift: 0.01 }));
   // shoulders and thin armoured arms
   for (const s of [-1, 1]) {
     part(fl, G.ball, GOLD, { p: [s * 0.22, 1.18, 0], s: [0.11, 0.08, 0.11], ol: 0.2 });
@@ -641,16 +802,17 @@ D.spider_demon = () => {
   for (let i = 0; i < 5; i++) part(body, BOX, PURPLE_D, { p: [0, 0.94 - i * 0.07, 0.235 - i * 0.004], r: [0, 0, 0], s: [0.22 - i * 0.02, 0.018, 0.02], ol: 0 });
   part(body, G.cone, LIME, { p: [0, 1.02, 0.2], r: [Math.PI + 0.3, 0, 0], s: [0.12, 0.18, 0.03], ol: 0.2 });
   // the head with its lime helmet, flaps and horns
-  const head = new THREE.Group(); head.position.set(0, 1.2, 0.14); body.add(head);
-  part(head, G.ball, PURPLE, { s: [0.16, 0.16, 0.16], ol: 0.08 });
-  part(head, new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), LIME, { p: [0, 0.03, -0.02], r: [-0.25, 0, 0], s: [0.19, 0.17, 0.2], ol: 0.08 });
-  part(head, G.cone, LIME, { p: [0, 0.06, 0.15], r: [Math.PI + 0.35, 0, 0], s: [0.06, 0.16, 0.04], ol: 0.2 });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.2, 0.14); body.add(head);
+  // a narrow insect face drawn down to a needle chin, under a lime helm that comes down to a point between the eyes
+  const sk = headPart(head, { chin: 1, chinLen: 0.6, chinFwd: 0.35, cheek: 0.2, cheekY: 0.0, top: 0.95 }, PURPLE, { s: [0.15, 0.15, 0.15], ol: 0.08 });
+  part(head, new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), LIME, { p: [0, 0.03, -0.02], r: [-0.25, 0, 0], s: [0.18, 0.17, 0.2], ol: 0.08 });
+  { const f = faceAt(sk, 0, 0.05); part(head, fslab([[-0.06, 0.07], [0.06, 0.07], [0.012, -0.04], [0, -0.06], [-0.012, -0.04]], 0.03, 0.15), LIME, { p: [0, 0.05, f.z + 0.008], r: [f.rx, 0, 0], ol: 0.2 }); }
   const FLAP = smoothShape([[0, 0], [0.18, 0.1], [0.4, 0.06], [0.28, -0.04], [0.12, -0.08]], 6);
   for (const s of [-1, 1]) part(head, sslab(FLAP, 0.04), LIME, { p: [s * 0.13, 0.06, -0.02], r: [0, s * 0.5, s * 0.35], s: [s, 1, 1], ol: 0.1 });
   for (const s of [-1, 1]) taper(head, [[s * 0.06, 0.15, 0.04], [s * 0.1, 0.36, 0.0], [s * 0.18, 0.52, -0.12], [s * 0.3, 0.56, -0.2]], 0.04, 0.008, HORN);
-  const eyes = [sharpEye(head, -0.07, -0.02, 0.135, 0.06, '#f2d24a', { white: '#f2d24a', tilt: 0.45 }), sharpEye(head, 0.07, -0.02, 0.135, 0.06, '#f2d24a', { white: '#f2d24a', tilt: 0.45 })];
-  for (const s of [-1, 1]) part(head, G.ballLo, '#f2d24a', { p: [s * 0.035, 0.05, 0.15], s: [0.015, 0.015, 0.01], ol: 0, unlit: true });
-  grin(head, { p: [0, -0.09, 0.145], w: 0.08, h: 0.035, R: 0.15, top: 5, bot: 4, inside: '#2a0e30' });
+  // narrow yellow eyes slanting up from the helm's point, slit pupils; a thin fanged grin low on the chin
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.06, y: -0.005, w: 0.05, h: 0.024, white: '#f2d24a', glow: true, pupil: '#3a1a10', sharp: 0.9, lid: 0.15, slant: 0.8, pr: 0.5, slit: true, look: [-0.2, 0], tilt: 0.45, shine: false, lift: 0.012 }));
+  grinOn(head, sk, { y: -0.09, w: 0.05, h: 0.018, R: 0.08, top: 6, bot: 5, up: 0.6, tl: 2.4, inside: '#2a0e30' });
   // eight long jointed legs, purple at the claws
   const legs = [];
   [0.18, 0.04, -0.12, -0.3].forEach((z, i) => {
@@ -700,13 +862,15 @@ D.sand_djinn = () => {
   part(body, G.cyl, SAND_D, { p: [0, 0.88, 0], s: [0.35, 0.05, 0.26], ol: 0.1 });
   part(body, new THREE.TorusGeometry(0.2, 0.07, 10, 24), SAND_L, { p: [0, 1.32, 0], r: [Math.PI / 2 + 0.2, 0, 0], s: [1.2, 1, 1], ol: 0.1 });
   // the head with one swept horn
-  const head = new THREE.Group(); head.position.set(0, 1.45, 0.06); body.add(head);
-  part(head, G.ball, PURP, { s: [0.18, 0.17, 0.18], ol: 0.08 });
-  part(head, G.ball, PURP, { p: [0, -0.07, 0.08], s: [0.14, 0.09, 0.12], ol: 0.12 });
-  taper(head, [[0, 0.12, 0.0], [0.03, 0.3, -0.05], [0.12, 0.44, -0.18], [0.24, 0.5, -0.3]], 0.08, 0.008, PURP);
-  const eyes = [sharpEye(head, -0.07, 0.03, 0.155, 0.055, '#f2d24a', { white: '#f2d24a', tilt: 0.45 }), sharpEye(head, 0.07, 0.03, 0.155, 0.055, '#f2d24a', { white: '#f2d24a', tilt: 0.45 })];
-  brow(head, -0.07, 0.07, 0.16, 0.1, { th: 0.035, color: PURP_D, tilt: 0.55 }); brow(head, 0.07, 0.07, 0.16, 0.1, { th: 0.035, color: PURP_D, tilt: 0.55 });
-  grin(head, { p: [0, -0.08, 0.195], w: 0.11, h: 0.06, R: 0.14, top: 6, bot: 5, inside: '#3a1a2a' });
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 1.45, 0.06); body.add(head);
+  // a shark's head: a blunt pointed snout, a deep jaw, a heavy brow; one long fin-horn swept back off the crown
+  const sk = headPart(head, { snout: 0.55, snoutY: -0.15, snoutW: 0.7, chin: 0.35, chinLen: 0.1, chinFwd: 0.35, top: 0.95, brow: 0.14, browY: 0.3, browTilt: 0.5, cheek: 0.08 }, PURP, { s: [0.17, 0.17, 0.19], ol: 0.08 });
+  sk.rotation.x = 0.2;
+  taper(head, [[0, 0.1, 0.0], [0.02, 0.3, -0.05], [0.1, 0.46, -0.18], [0.22, 0.54, -0.32]], 0.08, 0.006, PURP);
+  // small mean yellow eyes under a low brow; a wide grin of triangle teeth along the jaw
+  const eyes = [-1, 1].map((s) => eye2(head, { on: sk, x: s * 0.065, y: 0.035, w: 0.042, h: 0.028, white: '#f2d24a', pupil: INK, sharp: 0.8, lid: 0.15, slant: 0.9, pr: 0.35, look: [-0.25, 0], tilt: 0.38, shine: false, lift: 0.012 }));
+  for (const s of [-1, 1]) brow2(head, { on: sk, x: s * 0.065, y: 0.07, len: 0.1, th: 0.032, color: PURP_D, tilt: 0.55 });
+  grinOn(head, sk, { y: -0.065, w: 0.11, h: 0.03, R: 0.1, top: 9, bot: 8, up: 0.55, tl: 2.6, inside: '#3a1a2a' });
   // big shoulders and crossed arms
   const arms = new THREE.Group(); body.add(arms);
   for (const s of [-1, 1]) {

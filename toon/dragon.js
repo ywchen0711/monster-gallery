@@ -119,28 +119,80 @@ const flamePts = smoothShape([[-0.09, 0], [0.09, 0], [0.13, 0.16], [0.05, 0.3], 
 const fib = (n) => { const out = []; for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996; out.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return out; };
 
 // ---- dragon parts: a head with jaw, teeth, sharp eyes and horns; legs; wings; spikes ----
-// a dragon head facing +z: skull, snout, an opening lower jaw, rows of teeth, sharp eyes (slit pupils), horns
-function head(parent, o) {
-  const { p = [0, 1, 0.4], r = [0, 0, 0], col, w = 0.2, h = 0.18, l = 0.2, sl = 0.2, sw = 0.62, sh = 0.5, snoutCol = col, jawCol = col,
-    eyeCol = '#f2c230', ew = 0.07, eh = 0.05, ex = 0.5, ey = 0.32, slope = 0.9, teeth = 4, mouth = '#5a1a22', horns = [], hornCol = '#efe4c8', toothCol = '#ffffff', nose = true, hornSides = [-1, 1] } = o;
-  const g = new THREE.Group(); g.position.set(...p); g.rotation.set(...r); parent.add(g);
-  const skull = part(g, G.ball, col, { s: [w, h, l], ol: 0.06 });
-  const zc = l * 0.5 + sl * 0.55, b = h * sh, a = w * sw;
-  const sn = part(g, G.ball, snoutCol, { p: [0, -h * 0.18, zc], s: [a, b, sl], ol: 0.07 });
-  part(g, G.ball, mouth, { p: [0, -h * 0.18 - b * 0.7, zc - sl * 0.08], s: [a * 0.85, b * 0.3, sl * 0.88], ol: 0 });
-  const jaw = new THREE.Group(); jaw.position.set(0, -h * 0.3, l * 0.2); g.add(jaw);
-  const jz = zc - l * 0.2 - sl * 0.06;
-  part(jaw, G.ball, jawCol, { p: [0, -b * 0.75, jz], s: [a * 0.86, b * 0.5, sl * 0.9], ol: 0.07 });
-  // teeth round the rim of the snout (pointing down) and the jaw (pointing up)
-  for (let i = 0; i < teeth * 2; i++) {
-    const f = -1.25 + (2.5 * i) / (teeth * 2 - 1), x = a * 0.93 * Math.sin(f), z = zc + sl * 0.93 * Math.cos(f);
-    part(g, G.cone, toothCol, { p: [x, -h * 0.18 - b * 0.62, z], r: [Math.PI, 0, 0], s: [0.017, 0.055, 0.017], ol: 0.3 });
-    if (i % 2) part(jaw, G.cone, toothCol, { p: [x * 0.84, -b * 0.42, jz + sl * 0.82 * Math.cos(f)], s: [0.015, 0.045, 0.015], ol: 0.3 });
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// a long shape along z from -back to +front: a sphere whose cross-section at each z is set by prof(z) -> { W, T, B }
+// (half width, top, bottom); sq < 1 squares the section off, nose < 1 blunts the front end
+function along(back, front, prof, { sq = 0.8, nose = 0.5, tail = 1 } = {}) {
+  let g = new THREE.SphereGeometry(1, 44, 30); g.rotateX(Math.PI / 2); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g);
+  const pa = g.attributes.position, pw = (c) => Math.sign(c) * Math.pow(Math.abs(c), sq);
+  for (let i = 0; i < pa.count; i++) {
+    const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), rho = Math.hypot(x, y);
+    const cx = rho > 1e-6 ? x / rho : 0, cy = rho > 1e-6 ? y / rho : 0;
+    const s = z < 0 ? z * back : z * front, P = prof(s), e = Math.pow(rho, z < 0 ? tail : nose), M = (P.T + P.B) / 2;
+    pa.setXYZ(i, pw(cx) * P.W * e, M + pw(cy) * (cy > 0 ? P.T - M : M - P.B) * e, s);
   }
-  if (nose) for (const s of [-1, 1]) part(g, G.ballLo, INK, { p: [s * a * 0.32, -h * 0.18 + b * 0.55, zc + sl * 0.82], s: [0.016, 0.012, 0.01], ol: 0, unlit: true });
-  const eyes = [-1, 1].map((s) => sharpEye(g, skull, s * w * ex, h * ey, s, { w: ew, h: eh, slope, cut: 0.5, white: '#ffffff', iris: eyeCol, irisR: 0.8, pr: 0.3, slit: true, lx: -s * 0.15, browW: 0.022 }));
+  g.computeVertexNormals(); return g;
+}
+// a dragon head facing +z, built like the paintings: a wedge skull that runs forward into a long tapering snout with a
+// flat mouth line, a separate lower jaw that opens, a dark mouth inside, teeth along both rims with longer fangs,
+// nostrils on the snout tip, slanted eyes (slit pupils) set where the snout meets the skull under heavy brow ridges
+// that sweep back into points, cheek spikes, and horns placed on the skull
+function head(parent, o) {
+  const { p = [0, 1, 0.4], r = [0, 0, 0], col, w = 0.2, h = 0.18, l = 0.2, sl = 0.2, sw = 0.62, jawCol = col,
+    eyeCol = '#f2c230', ew = 0.07, eh = 0.05, ex = 0.5, ey = 0.32, slope = 0.9, teeth = 4, mouth = '#5a1a22', horns = [], hornCol = '#efe4c8', toothCol = '#ffffff', nose = true, hornSides = [-1, 1],
+    snout = 1, tipW = 0.42, tipT = 0.05, mouthY = -0.32, jawD = 0.34, jawLen = 0.92, fang = 1.6, brow = 0.03, browCol = col, browUp = 1, cheeks = 0, cheekCol = col, cheekLen = 0.16,
+    eyeYaw = 0.42, lid = 0.5, irisR = 0.8, white = '#ffffff', slit = true, nostril = INK } = o;
+  const g = new THREE.Group(); g.name = 'head'; g.position.set(...p); g.rotation.set(...r); parent.add(g);
+  const F = (l * 0.35 + sl * 1.55) * snout, ym = h * mouthY;
+  // upper head: skull and snout in one piece
+  const up = (s) => {
+    if (s <= 0) return { W: w, T: h, B: -h * 0.55 };
+    const u = s / F;
+    return { W: w * (1 - (1 - tipW) * sstep(0.08, 1, u)) * (1 - 0.12 * sstep(0, 0.25, u) * (1 - u)), T: h - (h - h * tipT) * sstep(0.0, 0.62, u) + h * 0.1 * sstep(0.75, 1, u) * (1 - sstep(0.95, 1.1, u)), B: -h * 0.55 + (ym + h * 0.55) * sstep(0, 0.32, u) };
+  };
+  const skull = part(g, along(l, F, up, { sq: 0.78, nose: 0.42 }), col, { ol: 0.06 });
+  // the lower jaw: flat on top, deepest at the back, a slight chin
+  const pz = -l * 0.35, jd = h * jawD, JF = F * jawLen;
+  const lowP = (s) => {
+    const W = s <= 0 ? w * 0.78 : up(s).W * 0.9, u = Math.max(0, s / JF);
+    return { W, T: ym - 0.003, B: ym - jd * (1 - 0.5 * sstep(0, 1, u)) - jd * 0.12 * sstep(0.7, 0.9, u) };
+  };
+  const jg = along(l * 0.6, JF, lowP, { sq: 0.78, nose: 0.45 }); jg.translate(0, -ym, -pz);
+  const jaw = new THREE.Group(); jaw.position.set(0, ym, pz); g.add(jaw);
+  part(jaw, jg, jawCol, { ol: 0.06 });
+  // the inside of the mouth: one dark wedge under the mouth line (fixed) and one above it on the jaw, both hidden when shut
+  const inner = part(g, jg, mouth, { p: [0, ym, pz], s: [0.84, 0.8, 0.95], ol: 0 });
+  part(jaw, jg, mouth, { s: [0.84, -0.9, 0.95], ol: 0 });
+  // teeth along both rims, a longer fang near the front
+  for (let i = 0; i < teeth; i++) {
+    const u = 0.32 + (0.6 * i) / Math.max(1, teeth - 1), s = F * u, W = up(s).W * 0.8, k = i === teeth - 2 ? fang : 1;
+    for (const sd of [-1, 1]) {
+      part(g, G.cone, toothCol, { p: [sd * W, ym - 0.022 * k, s], r: [Math.PI, 0, 0], s: [0.017 * Math.min(k, 1.3), 0.05 * k, 0.017 * Math.min(k, 1.3)], ol: 0.3 });
+      const ju = (u * F) / JF; if (ju < 0.97) { const k2 = i === 1 ? fang * 0.85 : 0.85; part(jaw, G.cone, toothCol, { p: [sd * lowP(s).W * 0.8, 0.02 * k2, s - pz - 0.025], s: [0.015 * Math.min(k2, 1.3), 0.042 * k2, 0.015 * Math.min(k2, 1.3)], ol: 0.3 }); }
+    }
+  }
+  // nostrils on the tip of the snout
+  if (nose) for (const sd of [-1, 1]) { const s = F * 0.9, P = up(s); part(g, G.ballLo, nostril, { p: [sd * P.W * 0.42, P.T - 0.004, s], r: [0.3, sd * 0.5, 0], s: [0.013, 0.007, 0.02], ol: 0, unlit: true }); }
+  // eyes on the slope where the snout meets the skull, turned outward
+  const eyes = [], tmp = new THREE.Vector3();
+  for (const sd of [-1, 1]) {
+    const fr = frame(g, sd * eyeYaw);
+    const pv = sharpEye(fr, skull, sd * w * ex, h * ey, sd, { w: ew, h: eh, slope, cut: lid, white, iris: eyeCol, irisR, pr: 0.3, slit, lx: -sd * 0.15, browW: 0.022 });
+    eyes.push(pv);
+    // the brow ridge: from low over the inner corner, up over the eye, sweeping back into a point
+    if (brow) {
+      g.updateWorldMatrix(true, true); pv.getWorldPosition(tmp); g.worldToLocal(tmp);
+      const E = [tmp.x, tmp.y, tmp.z];
+      tube(g, [[E[0] - sd * ew * 1.15, E[1] + eh * 0.55 * browUp, E[2] + 0.012], [E[0] + sd * ew * 0.4, E[1] + eh * 1.25 * browUp, E[2] - 0.0], [E[0] + sd * ew * 1.4, E[1] + eh * 2.0 * browUp, E[2] - 0.06], [E[0] + sd * ew * 1.9, E[1] + eh * 2.8 * browUp, E[2] - 0.16]], brow, browCol, { r1: 0.004, seg: 20 });
+    }
+  }
+  // cheek spikes swept back from the corner of the jaw
+  for (let k = 0; k < cheeks; k++) for (const sd of [-1, 1]) {
+    const c = part(g, G.cone, cheekCol, { p: [sd * w * (0.92 - k * 0.08), ym + h * (0.05 - k * 0.32), -l * (0.15 + k * 0.12)], s: [0.035 * (1 - k * 0.2), cheekLen * (1 - k * 0.25), 0.022], ol: 0.15 });
+    c.rotation.set(-1.75 - k * 0.15, 0, -sd * (0.95 + k * 0.25), 'YXZ'); c.rotation.y = sd * 0.5;
+  }
   for (const [pts, rr] of horns) for (const s of hornSides) tube(g, pts.map(([x, y, z]) => [x * s, y, z]), rr, hornCol, { r1: 0.006 });
-  return { g, jaw, eyes, skull, sn };
+  return { g, jaw, eyes, skull, F, up };
 }
 // a leg hanging from the hip at p: thigh, shin, foot and claws; the foot reaches the ground when the hip is at len + 0.7r
 function leg(parent, p, { len = 0.4, r = 0.075, col, claw = '#f2ead6', toes = 3, thigh = 1.5, foot = col } = {}) {
@@ -192,7 +244,7 @@ B.cinder_drakelet = () => {
   part(body, G.ball, RED, { p: [0, 0.6, -0.08], s: [0.3, 0.29, 0.45], ol: 0.06 });
   part(body, G.ball, CREAM, { p: [0, 0.54, 0.1], s: [0.22, 0.23, 0.34], ol: 0.08 });
   tube(body, [[0, 0.7, 0.22], [0, 0.85, 0.36], [0, 0.95, 0.42]], 0.13, RED, { r1: 0.11 });
-  const H = head(body, { p: [0, 1.0, 0.48], col: RED, w: 0.2, h: 0.18, l: 0.19, sl: 0.17, eyeCol: '#f6d23a', ew: 0.08, eh: 0.055, ex: 0.55, ey: 0.28, hornCol: CREAM,
+  const H = head(body, { p: [0, 1.0, 0.48], col: RED, w: 0.2, h: 0.18, l: 0.19, sl: 0.17, eyeCol: '#f6d23a', ew: 0.08, eh: 0.055, ex: 0.55, ey: 0.28, hornCol: CREAM, snout: 1.05, teeth: 5, brow: 0.034,
     horns: [[[[0.08, 0.12, -0.04], [0.15, 0.38, -0.1], [0.2, 0.6, -0.28], [0.18, 0.72, -0.45]], 0.065], [[[0.15, 0.04, -0.06], [0.3, 0.14, -0.16], [0.4, 0.2, -0.34]], 0.045]] });
   for (const s of [-1, 1]) for (const [y, z, k] of [[-0.02, -0.02, 1], [-0.1, 0.04, 0.8]]) part(H.g, G.cone, '#d84a30', { p: [s * 0.2, y, z], r: [-1.3, 0, -s * 1.1], s: [0.045 * k, 0.18 * k, 0.03], ol: 0.15 });
   // the spiky red mane down the neck and back
@@ -230,7 +282,7 @@ B.tide_serpentling = () => {
     m.rotation.set(0, Math.atan2(tg.x, tg.z) - Math.PI / 2, 0);
   }
   const tailFin = part(sway, slab2(smoothShape([[0, 0], [0.1, 0.25], [0.02, 0.35], [-0.05, 0.12], [-0.2, 0.25], [-0.12, 0.04]], 5), 0.03), FIN, { p: [0.78, 0.6, -0.42], r: [0, 0.6, -0.4], ol: 0.05 });
-  const H = head(sway, { p: [0, 1.32, 0.32], col: TEAL, w: 0.18, h: 0.15, l: 0.18, sl: 0.19, sw: 0.58, eyeCol: '#f0c030', ew: 0.07, eh: 0.045, ex: 0.55, ey: 0.3 });
+  const H = head(sway, { p: [0, 1.32, 0.32], col: TEAL, w: 0.18, h: 0.15, l: 0.18, sl: 0.19, sw: 0.58, eyeCol: '#f0c030', ew: 0.07, eh: 0.045, ex: 0.55, ey: 0.3, snout: 1.2, tipW: 0.35, teeth: 5 });
   // white antlers and frilled fins on the head
   for (const s of [-1, 1]) {
     tube(H.g, [[s * 0.06, 0.1, -0.06], [s * 0.1, 0.3, -0.12], [s * 0.14, 0.48, -0.22]], 0.025, '#f4f6f6', { r1: 0.006 });
@@ -265,7 +317,7 @@ B.grove_drake = () => {
   part(body, G.ball, GRN, { p: [0, 0.58, -0.12], s: [0.32, 0.3, 0.55], ol: 0.06 });
   part(body, G.ball, TAN, { p: [0, 0.5, 0.1], s: [0.24, 0.24, 0.42], ol: 0.08 });
   tube(body, [[0, 0.7, 0.25], [0, 0.85, 0.42], [0, 0.92, 0.5]], 0.14, GRN, { r1: 0.12 });
-  const H = head(body, { p: [0, 0.98, 0.56], col: GRN, w: 0.19, h: 0.16, l: 0.19, sl: 0.22, sw: 0.58, sh: 0.45, eyeCol: '#e86a5a', ew: 0.065, eh: 0.042, ex: 0.55, ey: 0.3, slope: 1.0 });
+  const H = head(body, { p: [0, 0.98, 0.56], col: GRN, w: 0.19, h: 0.16, l: 0.19, sl: 0.22, sw: 0.58, sh: 0.45, eyeCol: '#e86a5a', ew: 0.065, eh: 0.042, ex: 0.55, ey: 0.3, slope: 1.0, snout: 1.2, tipW: 0.38, brow: 0.034, teeth: 5 });
   // branching antlers of bark
   for (const s of [-1, 1]) {
     tube(H.g, [[s * 0.08, 0.1, -0.08], [s * 0.22, 0.38, -0.2], [s * 0.36, 0.62, -0.32], [s * 0.42, 0.8, -0.36]], 0.055, BARK, { r1: 0.012 });
@@ -304,7 +356,7 @@ B.boulder_drake = () => {
   for (const s of [-1, 1]) part(body, chunk(s + 9, 0.15), ROCK, { p: [s * 0.13, 0.6, 0.36], s: [0.13, 0.15, 0.08], ol: 0.1 });
   tube(body, [[0, 0.72, 0.25], [0, 0.95, 0.32], [0, 1.12, 0.38]], 0.13, HIDE, { r1: 0.1 });
   spines(body, [[0, 1.2, 0.3], [0, 1.02, 0.2], [0, 0.86, 0.12]], 4, { col: HORN, s0: 0.035, s1: 0.03, h0: 0.1, h1: 0.08, lean: -0.8 });
-  const H = head(body, { p: [0, 1.2, 0.47], r: [0.15, 0, 0], col: HIDE, w: 0.18, h: 0.16, l: 0.18, sl: 0.18, sw: 0.6, eyeCol: '#e03a2a', ew: 0.065, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.1, hornCol: HORN,
+  const H = head(body, { p: [0, 1.2, 0.47], r: [0.15, 0, 0], col: HIDE, w: 0.18, h: 0.16, l: 0.18, sl: 0.18, sw: 0.6, eyeCol: '#e03a2a', ew: 0.065, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.1, hornCol: HORN, tipW: 0.48, brow: 0.042, teeth: 5, fang: 1.8, cheeks: 1, cheekCol: HORN,
     horns: [[[[0.1, 0.1, -0.06], [0.2, 0.3, -0.25], [0.22, 0.42, -0.52]], 0.06], [[[0.12, 0.0, 0.05], [0.2, 0.15, 0.08], [0.22, 0.3, 0.02]], 0.035]] });
   for (const s of [-1, 1]) part(H.g, slab2(smoothShape([[0, 0], [0.14, 0.08], [0.18, -0.02], [0.1, -0.06]], 4), 0.025), PALE, { p: [s * 0.16, 0.04, -0.08], r: [0, s * -0.8, s * 0.3], s: [s, 1, 1], ol: 0.1 });
   const legs = [[-0.22, 0.42, 0.2], [0.22, 0.42, 0.2], [-0.24, 0.42, -0.4], [0.24, 0.42, -0.4]].map((p) => leg(body, p, { len: 0.36, r: 0.09, col: HIDE, claw: HORN }));
@@ -334,7 +386,7 @@ B.steelwing = () => {
     part(arm, G.cap, STEEL, { p: [s * 0.04, -0.15, 0.05], r: [0.4, 0, s * 0.2], s: [0.12, 0.16, 0.12], ol: 0.12 });
     for (const k of [-1, 0, 1]) part(arm, G.cone, GOLD, { p: [s * 0.08 + k * 0.03, -0.3, 0.16], r: [2.2, 0, 0], s: [0.018, 0.07, 0.018], ol: 0.3 });
   }
-  const H = head(fly, { p: [0, 1.34, 0.08], col: STEEL, w: 0.15, h: 0.14, l: 0.15, sl: 0.13, sw: 0.6, eyeCol: '#46d8b8', ew: 0.055, eh: 0.035, ex: 0.55, ey: 0.28, slope: 1.2, teeth: 3 });
+  const H = head(fly, { p: [0, 1.34, 0.08], col: STEEL, w: 0.15, h: 0.14, l: 0.15, sl: 0.13, sw: 0.6, eyeCol: '#46d8b8', ew: 0.055, eh: 0.035, ex: 0.55, ey: 0.28, slope: 1.2, teeth: 3, snout: 1.35, tipW: 0.28, tipT: 0, brow: 0.026, browCol: GOLD });
   // the spiked crown
   for (const [x, y, z, rz, rx, hh, col] of [[0, 0.17, -0.02, 0, -0.2, 0.3, GOLD], [-0.08, 0.13, -0.04, 0.4, -0.3, 0.22, STEEL], [0.08, 0.13, -0.04, -0.4, -0.3, 0.22, STEEL], [-0.13, 0.06, -0.06, 0.9, -0.3, 0.2, GOLD], [0.13, 0.06, -0.06, -0.9, -0.3, 0.2, GOLD], [0, 0.12, -0.12, 0, -0.9, 0.2, STEEL]])
     part(H.g, G.cone, col, { p: [x, y + hh * 0.4, z], r: [rx, 0, rz], s: [0.035, hh, 0.035], ol: 0.2 });
@@ -369,7 +421,9 @@ B.gale_wyrm = () => {
   const fly = new THREE.Group(); fly.position.y = 0.15; body.add(fly);
   part(fly, G.ball, WHITE, { p: [0, 0.82, -0.02], s: [0.28, 0.28, 0.4], ol: 0.06 });
   tube(fly, [[0, 0.9, 0.2], [0, 1.08, 0.3], [0, 1.18, 0.34]], 0.13, WHITE, { r1: 0.11 });
-  const H = head(fly, { p: [0, 1.22, 0.4], col: WHITE, w: 0.16, h: 0.15, l: 0.16, sl: 0.15, sw: 0.5, sh: 0.45, eyeCol: '#2cc4b4', ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.3, slope: 1.1, teeth: 3 });
+  const H = head(fly, { p: [0, 1.22, 0.4], col: WHITE, w: 0.16, h: 0.15, l: 0.16, sl: 0.15, sw: 0.5, sh: 0.45, eyeCol: '#2cc4b4', ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.3, slope: 1.1, teeth: 0, snout: 0.72, tipW: 0.22, tipT: -0.1, nose: false, mouth: '#4a3a48', brow: 0.03 });
+  // the hooked tip of the beak
+  { const s = H.F * 0.9, P = H.up(s); part(H.g, G.cone, '#d6dee2', { p: [0, P.T * 0.5 + (P.T + P.B) * 0.25 - 0.02, s + 0.02], r: [Math.PI - 0.5, 0, 0], s: [0.03, 0.09, 0.025], ol: 0.2 }); }
   // the feather crest swept back from the head
   const feather = smoothShape([[0, 0], [0.05, 0.1], [0.04, 0.3], [0, 0.4], [-0.04, 0.3], [-0.05, 0.1]], 4);
   for (let i = 0; i < 9; i++) { const a = -1.2 + (2.4 * i) / 8; part(H.g, slab2(feather, 0.02), i % 3 === 1 ? '#d8e8ea' : WHITE, { p: [Math.sin(a) * 0.12, 0.08 + Math.cos(a) * 0.06, -0.1], r: [-1.1 + Math.abs(a) * 0.2, 0, -a * 0.8], s: [1.1, 1.2 - Math.abs(a) * 0.2, 1], ol: 0.1 }); }
@@ -410,7 +464,7 @@ B.blaze_wyvern = () => {
   part(torso, G.ball, CREAM, { p: [0, 0.02, 0.1], s: [0.15, 0.22, 0.18], ol: 0.08 });
   tube(body, [[0, 0.98, 0.08], [0, 1.18, 0.16], [0, 1.36, 0.22]], 0.1, RED, { r1: 0.085 });
   tube(body, [[0, 0.96, 0.15], [0, 1.16, 0.23], [0, 1.32, 0.28]], 0.07, CREAM, { r1: 0.06, ol: 0 });
-  const H = head(body, { p: [0, 1.45, 0.3], r: [-0.45, 0, 0], col: RED, w: 0.15, h: 0.13, l: 0.15, sl: 0.18, sw: 0.55, eyeCol: '#f8d040', ew: 0.055, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.1, mouth: '#c84a5a', hornCol: '#e8a040',
+  const H = head(body, { p: [0, 1.45, 0.3], r: [-0.45, 0, 0], col: RED, w: 0.15, h: 0.13, l: 0.15, sl: 0.18, sw: 0.55, eyeCol: '#f8d040', ew: 0.055, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.1, mouth: '#c84a5a', hornCol: '#e8a040', snout: 1.3, tipW: 0.32, teeth: 6, brow: 0.026,
     horns: [[[[0.07, 0.08, -0.05], [0.12, 0.2, -0.2], [0.14, 0.3, -0.4]], 0.04]] });
   spines(body, [[0, 1.5, 0.15], [0, 1.25, 0.08], [0, 1.0, -0.12]], 5, { col: '#d85a30', s0: 0.04, s1: 0.03, h0: 0.12, h1: 0.08, lean: -0.8 });
   // ragged burning wings
@@ -446,7 +500,7 @@ B.frost_drake = () => {
   const torso = new THREE.Group(); torso.position.set(0, 0.8, 0); torso.rotation.x = 0.35; body.add(torso);
   part(torso, G.ball, BLUE, { s: [0.32, 0.36, 0.28], ol: 0.06 });
   part(torso, G.ball, BELLY, { p: [0, -0.04, 0.14], s: [0.21, 0.3, 0.17], ol: 0.08 });
-  const H = head(body, { p: [0, 1.17, 0.36], r: [0.25, 0, 0], col: BLUE, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.6, eyeCol: '#f0f6ff', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.2, toothCol: CLAW });
+  const H = head(body, { p: [0, 1.17, 0.36], r: [0.25, 0, 0], col: BLUE, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.6, eyeCol: '#f0f6ff', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.2, toothCol: CLAW, snout: 1.2, tipW: 0.38, teeth: 6, brow: 0.034 });
   // ice spikes: a crown on the head and a ridge down the back and tail
   for (const [x, y, z, rx, rz, hh] of [[0, 0.16, -0.05, -0.5, 0, 0.32], [-0.08, 0.13, -0.08, -0.6, 0.35, 0.26], [0.08, 0.13, -0.08, -0.6, -0.35, 0.26], [-0.14, 0.05, -0.08, -0.4, 0.9, 0.2], [0.14, 0.05, -0.08, -0.4, -0.9, 0.2], [0, 0.1, -0.16, -1.1, 0, 0.22]])
     part(H.g, G.cone, ICE, { p: [x, y + hh * 0.35, z], r: [rx, 0, rz], s: [0.04, hh, 0.04], ol: 0.15 });
@@ -485,8 +539,12 @@ B.dune_lizard = () => {
   part(body, G.ball, CREAM, { p: [0, 0.38, 0.05], s: [0.25, 0.18, 0.42], ol: 0.08 });
   tube(body, [[0, 0.5, 0.25], [0, 0.7, 0.38], [0, 0.85, 0.44]], 0.12, SAND, { r1: 0.1 });
   tube(body, [[0, 0.46, 0.33], [0, 0.66, 0.46], [0, 0.8, 0.5]], 0.085, CREAM, { r1: 0.07, ol: 0 });
-  const H = head(body, { p: [0, 0.92, 0.5], col: SAND, w: 0.16, h: 0.14, l: 0.16, sl: 0.22, sw: 0.5, sh: 0.45, eyeCol: '#f2c430', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.2, mouth: '#c8506a', hornCol: SPIKE,
+  const H = head(body, { p: [0, 0.92, 0.5], col: SAND, w: 0.16, h: 0.14, l: 0.16, sl: 0.22, sw: 0.5, sh: 0.45, eyeCol: '#f2c430', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.2, mouth: '#c8506a', hornCol: SPIKE, snout: 1.45, tipW: 0.28, tipT: -0.05, teeth: 5, brow: 0.03, browCol: CREAM,
     horns: [[[[0.05, 0.1, -0.04], [0.09, 0.28, -0.14], [0.1, 0.42, -0.28]], 0.035]] });
+  // the pale bony mask over the top of the snout
+  { const top = new THREE.Group(); top.rotation.x = -Math.PI / 2; H.g.add(top); const L = [], R = [];
+    for (let i = 0; i <= 10; i++) { const s = H.F * (0.12 + 0.82 * i / 10), W = H.up(s).W * (0.7 - 0.25 * i / 10); L.push([-W, -s]); R.push([W, -s]); }
+    dec(top, H.skull, L.concat(R.reverse()), CREAM, { ol: 0.2, unlit: false }); }
   // the great neck frill: a spiked fan behind the head
   const frill = new THREE.Group(); frill.position.set(0, 0.92, 0.38); frill.rotation.x = -0.25; body.add(frill);
   const fan = []; for (let i = 0; i <= 14; i++) { const a = -Math.PI * 0.9 + (Math.PI * 1.8 * i) / 14, r = i % 2 ? 0.34 : 0.46; fan.push([Math.sin(a) * r, Math.cos(a) * r * 0.9]); }
@@ -516,11 +574,11 @@ B.goldscale = () => {
   spines(fly, path, 12, { col: DEEP, s0: 0.035, s1: 0.07, h0: 0.1, h1: 0.2, lean: -0.6, t0: 0.08, t1: 0.92, up: 0.08, flatZ: 0.5 });
   part(fly, G.ball, '#3c4cb4', { p: [-0.6, 0.22, 0.36], s: [0.08, 0.08, 0.08], ol: 0.15 });
   for (const s of [-1, 1]) part(fly, G.cone, GOLD, { p: [-0.6, 0.22 + s * 0.08, 0.36], r: [0, 0, s > 0 ? 0 : Math.PI], s: [0.03, 0.1, 0.03], ol: 0.2 });
-  const H = head(fly, { p: [0, 1.38, 0.28], col: GOLD, w: 0.16, h: 0.14, l: 0.16, sl: 0.16, sw: 0.56, eyeCol: '#f2f0f8', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.1, hornCol: PALE,
+  const H = head(fly, { p: [0, 1.38, 0.28], col: GOLD, w: 0.16, h: 0.14, l: 0.16, sl: 0.16, sw: 0.56, eyeCol: '#f2f0f8', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.1, hornCol: PALE, snout: 1.2, tipW: 0.38, teeth: 5,
     horns: [[[[0.07, 0.1, -0.06], [0.14, 0.3, -0.15], [0.18, 0.45, -0.32]], 0.035]] });
   // a mane of gold spikes and long whiskers
   for (let i = 0; i < 7; i++) { const a = -1.2 + (2.4 * i) / 6; part(H.g, G.cone, i % 2 ? DEEP : GOLD, { p: [Math.sin(a) * 0.15, 0.04 + Math.cos(a) * 0.08, -0.12], r: [-1.0, 0, -a * 1.1], s: [0.05, 0.34, 0.03], ol: 0.15 }); }
-  const whisk = [-1, 1].map((s) => { const w = new THREE.Group(); w.position.set(s * 0.08, -0.04, 0.3); H.g.add(w); tube(w, [[0, 0, 0], [s * 0.15, -0.02, 0.05], [s * 0.35, -0.08, 0.0], [s * 0.5, -0.2, -0.1]], 0.012, '#f4f0e4', { r1: 0.004, ol: 0.015 }); return w; });
+  const whisk = [-1, 1].map((s) => { const w = new THREE.Group(); { const z = H.F * 0.72, P = H.up(z); w.position.set(s * P.W * 0.95, P.B + (P.T - P.B) * 0.45, z); } H.g.add(w); tube(w, [[0, 0, 0], [s * 0.15, -0.02, 0.05], [s * 0.35, -0.08, 0.0], [s * 0.5, -0.2, -0.1]], 0.012, '#f4f0e4', { r1: 0.004, ol: 0.015 }); return w; });
   // the pearl, held in a claw
   const arm = new THREE.Group(); arm.position.set(0.0, 1.05, 0.2); fly.add(arm);
   tube(arm, [[0, 0, 0], [0.05, -0.05, 0.15], [0.05, -0.1, 0.28]], 0.05, GOLD, { r1: 0.04 });
@@ -543,7 +601,7 @@ B.thornwyrm = () => {
   const torso = new THREE.Group(); torso.position.set(0, 0.85, 0); torso.rotation.x = 0.3; body.add(torso);
   part(torso, G.ball, GRN, { s: [0.26, 0.33, 0.25], ol: 0.06 });
   part(torso, G.ball, CHEST, { p: [0, 0.02, 0.12], s: [0.16, 0.24, 0.16], ol: 0.08 });
-  const H = head(body, { p: [0, 1.3, 0.26], r: [0.2, 0, 0], col: GRN, w: 0.16, h: 0.14, l: 0.16, sl: 0.18, sw: 0.55, sh: 0.45, eyeCol: '#f2c430', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: HORN,
+  const H = head(body, { p: [0, 1.3, 0.26], r: [0.2, 0, 0], col: GRN, w: 0.16, h: 0.14, l: 0.16, sl: 0.18, sw: 0.55, sh: 0.45, eyeCol: '#f2c430', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: HORN, snout: 1.25, tipW: 0.3, teeth: 6, fang: 1.7,
     horns: [[[[0.08, 0.06, -0.08], [0.2, 0.16, -0.22], [0.32, 0.22, -0.36]], 0.04]] });
   const leaf = [[0, 0], [0.07, 0.08], [0.075, 0.18], [0.045, 0.3], [0, 0.42], [-0.045, 0.3], [-0.075, 0.18], [-0.07, 0.08]];
   for (let i = 0; i < 5; i++) { const a = -0.9 + (1.8 * i) / 4; part(H.g, slab2(leaf, 0.02), i % 2 ? LEAF : GRN, { p: [Math.sin(a) * 0.1, 0.1, -0.1], r: [-0.9, 0, -a * 0.8], s: [0.9, 1.2 - Math.abs(a) * 0.3, 1], ol: 0.1 }); }
@@ -584,7 +642,7 @@ B.stormhorn = () => {
   part(body, G.ball, NAVY, { p: [0, 0.55, -0.1], s: [0.34, 0.3, 0.5], ol: 0.06 });
   part(body, G.ball, BELLY, { p: [0, 0.48, 0.1], s: [0.24, 0.22, 0.36], ol: 0.08 });
   tube(body, [[0, 0.68, 0.25], [0, 0.82, 0.38], [0, 0.88, 0.44]], 0.14, NAVY, { r1: 0.12 });
-  const H = head(body, { p: [0, 0.94, 0.52], r: [0.2, 0, 0], col: NAVY, w: 0.19, h: 0.16, l: 0.18, sl: 0.19, sw: 0.6, eyeCol: '#e8e4c4', ew: 0.065, eh: 0.04, ex: 0.55, ey: 0.3, slope: 1.2 });
+  const H = head(body, { p: [0, 0.94, 0.52], r: [0.2, 0, 0], col: NAVY, w: 0.19, h: 0.16, l: 0.18, sl: 0.19, sw: 0.6, eyeCol: '#e8e4c4', ew: 0.065, eh: 0.04, ex: 0.55, ey: 0.3, slope: 1.2, snout: 1.1, teeth: 5, brow: 0.036 });
   // curled ram horns and zigzag lightning horns
   for (const s of [-1, 1]) {
     const pts = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI * 1.6, r = 0.14 - i * 0.006; pts.push([s * (0.14 + i * 0.008), 0.08 + Math.sin(a) * r, -0.06 - (1 - Math.cos(a)) * r]); }
@@ -622,7 +680,8 @@ B.twinhead_drake = () => {
   const heads = [[-1, RED, '#f2d040'], [1, ORANGE, '#f2f0e0']].map(([s, col, eyeCol]) => {
     const neck = new THREE.Group(); neck.position.set(s * 0.34, 0.8, 0.16); body.add(neck);
     tube(neck, [[0, 0, 0], [s * 0.05, 0.16, 0.08], [s * 0.06, 0.32, 0.16]], 0.13, col, { r1: 0.11 });
-    const H = head(neck, { p: [s * 0.06, 0.4, 0.2], r: [0, -s * 0.6, 0], col, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.58, eyeCol, ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: col, teeth: 3,
+    const H = head(neck, { p: [s * 0.06, 0.4, 0.2], r: [0, -s * 0.6, 0], col, w: 0.19, h: 0.165, l: 0.17, sl: 0.19, sw: 0.58, eyeCol, ew: 0.065, eh: 0.042, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: col, teeth: s < 0 ? 4 : 6,
+      snout: s < 0 ? 1.35 : 1.1, tipW: s < 0 ? 0.26 : 0.42, tipT: s < 0 ? -0.05 : 0.05, brow: 0.032,
       hornSides: s < 0 ? [-1] : [-1, 1], horns: s < 0 ? [[[[0.03, 0.1, -0.05], [0.1, 0.38, -0.18], [0.16, 0.7, -0.34]], 0.065]] : [[[[0.0, 0.1, -0.05], [0.04, 0.4, -0.1], [0.02, 0.62, 0.05]], 0.05]] });
     return { neck, H, s };
   });
@@ -634,7 +693,7 @@ B.twinhead_drake = () => {
     heads.forEach(({ neck, H, s }, i) => {
       const ph = (t + i * 1.1) % 2.2, snap = ph < 0.5 ? Math.sin((ph / 0.5) * Math.PI) : 0;
       neck.rotation.z = s * -0.15 * snap; neck.rotation.y = s * -0.2 * snap;
-      H.jaw.rotation.x = 0.15 + snap * 0.45;
+      H.jaw.rotation.x = (s < 0 ? 0.15 : 0.5) + snap * 0.4;
       blink(t, H.eyes, 3 + i * 0.4, i);
     });
     tail.rotation.y = Math.sin(t * 2.5) * 0.25;
