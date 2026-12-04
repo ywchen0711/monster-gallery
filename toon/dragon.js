@@ -192,10 +192,11 @@ B.cinder_drakelet = () => {
   part(body, G.ball, RED, { p: [0, 0.6, -0.08], s: [0.3, 0.29, 0.45], ol: 0.06 });
   part(body, G.ball, CREAM, { p: [0, 0.54, 0.1], s: [0.22, 0.23, 0.34], ol: 0.08 });
   tube(body, [[0, 0.7, 0.22], [0, 0.85, 0.36], [0, 0.95, 0.42]], 0.13, RED, { r1: 0.11 });
-  const H = head(body, { p: [0, 1.0, 0.48], col: RED, w: 0.2, h: 0.18, l: 0.19, sl: 0.17, eyeCol: '#f6d23a', ew: 0.07, eh: 0.05, ex: 0.55, ey: 0.28, hornCol: CREAM,
-    horns: [[[[0.08, 0.12, -0.04], [0.14, 0.34, -0.12], [0.16, 0.52, -0.3]], 0.05], [[[0.15, 0.04, -0.06], [0.27, 0.13, -0.16], [0.34, 0.18, -0.32]], 0.035]] });
+  const H = head(body, { p: [0, 1.0, 0.48], col: RED, w: 0.2, h: 0.18, l: 0.19, sl: 0.17, eyeCol: '#f6d23a', ew: 0.08, eh: 0.055, ex: 0.55, ey: 0.28, hornCol: CREAM,
+    horns: [[[[0.08, 0.12, -0.04], [0.15, 0.38, -0.1], [0.2, 0.6, -0.28], [0.18, 0.72, -0.45]], 0.065], [[[0.15, 0.04, -0.06], [0.3, 0.14, -0.16], [0.4, 0.2, -0.34]], 0.045]] });
+  for (const s of [-1, 1]) for (const [y, z, k] of [[-0.02, -0.02, 1], [-0.1, 0.04, 0.8]]) part(H.g, G.cone, '#d84a30', { p: [s * 0.2, y, z], r: [-1.3, 0, -s * 1.1], s: [0.045 * k, 0.18 * k, 0.03], ol: 0.15 });
   // the spiky red mane down the neck and back
-  spines(body, [[0, 1.12, 0.38], [0, 1.0, 0.18], [0, 0.88, -0.05], [0, 0.78, -0.35]], 7, { col: '#d84a30', s0: 0.07, s1: 0.04, h0: 0.22, h1: 0.1, lean: -0.7 });
+  spines(body, [[0, 1.12, 0.38], [0, 1.0, 0.18], [0, 0.88, -0.05], [0, 0.78, -0.35]], 7, { col: '#d84a30', s0: 0.09, s1: 0.05, h0: 0.32, h1: 0.14, lean: -0.7, flatZ: 0.5 });
   const fl = [flame(H.g, [-0.06, 0.15, -0.1], 0.55, { r: [0, 0, 0.2] }), flame(H.g, [0.08, 0.16, -0.12], 0.65, { r: [0, 0, -0.15] })];
   const wPts = smoothShape([[0, 0], [0.2, 0.35], [0.45, 0.7], [0.5, 0.62], [0.42, 0.4], [0.5, 0.28], [0.36, 0.18], [0.36, 0.05], [0.18, 0.02]], 5);
   const wings = [-1, 1].map((s) => wing(body, [s * 0.18, 0.82, -0.12], s, { pts: wPts, col: ORANGE, bone: RED, bones: [[[0, 0], [0.2, 0.35], [0.45, 0.7]], [[0.2, 0.35], [0.42, 0.4]]], ry: 0.5, tilt: -0.1 }));
@@ -219,8 +220,8 @@ B.tide_serpentling = () => {
   const TEAL = '#48b0c8', NAVY = '#2c2c74', FIN = '#9adce4', FOAM = '#e6f8fa', WAVE = '#7fd0dc';
   const path = [[0.78, 0.6, -0.42], [0.6, 0.22, -0.25], [0.25, 0.13, -0.45], [-0.3, 0.14, -0.38], [-0.52, 0.16, 0.02], [-0.3, 0.2, 0.38], [0.15, 0.28, 0.36], [0.32, 0.5, 0.02], [0.18, 0.82, -0.2], [-0.12, 1.05, -0.12], [-0.08, 1.24, 0.12], [0, 1.3, 0.26]];
   const sway = new THREE.Group(); body.add(sway);
-  tube(sway, path, 0.04, TEAL, { r1: 0.13, seg: 90 });
-  tube(sway, path.map(([x, y, z]) => [x * 0.93, y - 0.05, z * 0.93]), 0.03, NAVY, { r1: 0.1, seg: 90, ol: 0 });
+  tube(sway, path, 0.05, TEAL, { r1: 0.16, seg: 90 });
+  tube(sway, path.map(([x, y, z]) => [x * 0.93, y - 0.06, z * 0.93]), 0.04, NAVY, { r1: 0.125, seg: 90, ol: 0 });
   // fins along its back
   const c = pointsOf(path), finPts = smoothShape([[0, 0], [0.14, 0], [0.04, 0.14]], 3);
   for (let i = 0; i < 11; i++) {
@@ -229,12 +230,12 @@ B.tide_serpentling = () => {
     m.rotation.set(0, Math.atan2(tg.x, tg.z) - Math.PI / 2, 0);
   }
   const tailFin = part(sway, slab2(smoothShape([[0, 0], [0.1, 0.25], [0.02, 0.35], [-0.05, 0.12], [-0.2, 0.25], [-0.12, 0.04]], 5), 0.03), FIN, { p: [0.78, 0.6, -0.42], r: [0, 0.6, -0.4], ol: 0.05 });
-  const H = head(sway, { p: [0, 1.32, 0.32], col: TEAL, w: 0.15, h: 0.13, l: 0.16, sl: 0.17, sw: 0.58, eyeCol: '#f0c030', ew: 0.06, eh: 0.042, ex: 0.55, ey: 0.3 });
+  const H = head(sway, { p: [0, 1.32, 0.32], col: TEAL, w: 0.18, h: 0.15, l: 0.18, sl: 0.19, sw: 0.58, eyeCol: '#f0c030', ew: 0.07, eh: 0.045, ex: 0.55, ey: 0.3 });
   // white antlers and frilled fins on the head
   for (const s of [-1, 1]) {
     tube(H.g, [[s * 0.06, 0.1, -0.06], [s * 0.1, 0.3, -0.12], [s * 0.14, 0.48, -0.22]], 0.025, '#f4f6f6', { r1: 0.006 });
     tube(H.g, [[s * 0.1, 0.28, -0.12], [s * 0.2, 0.36, -0.08]], 0.016, '#f4f6f6', { r1: 0.005 });
-    part(H.g, slab2(smoothShape([[0, 0], [0.18, 0.1], [0.24, -0.02], [0.14, -0.08]], 4), 0.025), FIN, { p: [s * 0.13, 0.0, -0.08], r: [0, s * -0.6, s * 0.2], s: [s, 1, 1], ol: 0.1 });
+    part(H.g, slab2([[0, 0.04], [0.12, 0.1], [0.26, 0.16], [0.2, 0.06], [0.3, 0.02], [0.18, -0.03], [0.24, -0.1], [0.08, -0.06]], 0.025), FIN, { p: [s * 0.14, 0.0, -0.1], r: [0, s * -1.1, s * 0.15], s: [s, 1, 1], ol: 0.1 });
   }
   // the splash it rises from
   const splash = new THREE.Group(); body.add(splash);
@@ -272,10 +273,10 @@ B.grove_drake = () => {
     tube(H.g, [[s * 0.33, 0.56, -0.3], [s * 0.5, 0.6, -0.22], [s * 0.6, 0.66, -0.14]], 0.03, BARK, { r1: 0.008 });
   }
   // a mane of leaves behind the head, leaf spines down the back
-  const leaf = smoothShape([[0, 0], [0.06, 0.08], [0.05, 0.22], [0, 0.3], [-0.05, 0.22], [-0.06, 0.08]], 4);
+  const leaf = [[0, 0], [0.06, 0.08], [0.065, 0.18], [0.04, 0.3], [0, 0.42], [-0.04, 0.3], [-0.065, 0.18], [-0.06, 0.08]];
   const mane = [];
   for (let i = 0; i < 9; i++) {
-    const a = -1.3 + (2.6 * i) / 8, m = part(H.g, slab2(leaf, 0.02), i % 2 ? LEAF : '#6ab048', { p: [Math.sin(a) * 0.17, 0.08 + Math.cos(a) * 0.1, -0.12], r: [-1.0, Math.sin(a) * 0.4, -a * 0.9], s: [1.1, 1.1, 1], ol: 0.1 });
+    const a = -1.3 + (2.6 * i) / 8, m = part(H.g, slab2(leaf, 0.02), i % 2 ? LEAF : '#6ab048', { p: [Math.sin(a) * 0.15, 0.1 + Math.cos(a) * 0.06, -0.14], r: [-0.75, Math.sin(a) * 0.3, -a * 0.75], s: [1.2, 1.3, 1], ol: 0.1 });
     mane.push(m);
   }
   spines(body, [[0, 0.88, 0.25], [0, 0.88, -0.1], [0, 0.8, -0.4], [0, 0.66, -0.62]], 7, { col: LEAF, geom: slab2(leaf, 0.02), s0: 1, s1: 0.8, h0: 1, h1: 0.8, lean: -0.6, up: -0.05, turn: Math.PI / 2 });
@@ -286,7 +287,7 @@ B.grove_drake = () => {
   return { root, update(t, moving) {
     const s = trot(legs, t, moving, 2, 0.45); body.position.y = Math.abs(s) * 0.03;
     tail.rotation.y = Math.sin(t * 2) * 0.2;
-    mane.forEach((m, i) => { m.rotation.z = (-1.3 + (2.6 * i) / 8) * -0.9 + Math.sin(t * 3 + i) * 0.08; });
+    mane.forEach((m, i) => { m.rotation.z = (-1.3 + (2.6 * i) / 8) * -0.75 + Math.sin(t * 3 + i) * 0.08; });
     H.jaw.rotation.x = jawCycle(t, 4, 0.35, 0.1);
     blink(t, H.eyes, 3.6, 1.2);
   } };
@@ -341,8 +342,8 @@ B.steelwing = () => {
   const blade = smoothShape([[0, -0.04], [0.5, 0.0], [0.82, 0.06], [0.5, 0.1], [0, 0.06]], 3);
   const wings = [-1, 1].map((s) => {
     const w = new THREE.Group(); w.position.set(s * 0.2, 1.05, -0.15); fly.add(w);
-    [[0.75, 1.1], [0.35, 1.0], [-0.05, 0.85]].forEach(([a, k], i) => {
-      const b = new THREE.Group(); b.rotation.set(0, s * 0.45, s * a); w.add(b);
+    [[0.85, 1.55], [0.45, 1.6], [0.05, 1.45], [-0.35, 1.2]].forEach(([a, k], i) => {
+      const b = new THREE.Group(); b.rotation.set(0, s * 0.35, s * a); w.add(b);
       part(b, slab2(blade.map(([x, y]) => [x * s * k, y * 1.4]), 0.03), STEEL, { ol: 0.05 });
       part(b, slab2(blade.map(([x, y]) => [x * s * k * 0.8 + s * 0.08, y * 0.5 + 0.02]), 0.02), GOLD, { p: [0, 0, 0.025], ol: 0 });
     });
@@ -375,7 +376,7 @@ B.gale_wyrm = () => {
   // feathered wings
   const wings = [-1, 1].map((s) => {
     const w = new THREE.Group(); w.position.set(s * 0.2, 1.0, -0.1); fly.add(w);
-    for (let i = 0; i < 5; i++) { const b = new THREE.Group(); b.rotation.set(0, s * 0.5, s * (1.0 - i * 0.28)); w.add(b); part(b, slab2(feather.map(([x, y]) => [y * s * (2.0 - i * 0.15), x * 1.6]), 0.025), i % 2 ? '#dfeaec' : WHITE, { ol: 0.05 }); }
+    for (let i = 0; i < 5; i++) { const b = new THREE.Group(); b.rotation.set(0, s * 0.5, s * (1.0 - i * 0.28)); w.add(b); part(b, slab2(feather.map(([x, y]) => [y * s * (2.7 - i * 0.25), x * 2]), 0.025), i % 2 ? '#dfeaec' : WHITE, { ol: 0.05 }); }
     return w;
   });
   for (const s of [-1, 1]) { const a = leg(fly, [s * 0.18, 0.72, 0.18], { len: 0.2, r: 0.06, col: WHITE, claw: CLAW }); a.rotation.x = -0.6; }
@@ -389,8 +390,8 @@ B.gale_wyrm = () => {
   // wind ribbons swirling round it
   const winds = new THREE.Group(); winds.position.y = 0.85; body.add(winds);
   for (let k = 0; k < 3; k++) {
-    const pts = []; for (let i = 0; i <= 20; i++) { const a = (i / 20) * Math.PI * 1.2 + k * 2.1, r = 0.8 + 0.12 * k; pts.push([Math.cos(a) * r, (i / 20 - 0.5) * 0.4 + (k - 1) * 0.35, Math.sin(a) * r]); }
-    tube(winds, pts, 0.04, TEAL, { r1: 0.012, seg: 40 });
+    const pts = []; for (let i = 0; i <= 20; i++) { const a = (i / 20) * Math.PI * 0.8 + k * 2.1, r = 0.95 + 0.1 * k; pts.push([Math.cos(a) * r, (i / 20 - 0.5) * 0.3 + (k - 1) * 0.4, Math.sin(a) * r]); }
+    tube(winds, pts, 0.028, TEAL, { r1: 0.006, seg: 30 });
   }
   return { root, update(t, moving) {
     fly.position.y = 0.15 + Math.sin(t * 2) * 0.07;
@@ -472,7 +473,7 @@ B.frost_drake = () => {
     arms[0].rotation.x = -s * 0.3 + Math.sin(t * 1.5) * 0.04; arms[1].rotation.x = s * 0.3 - Math.sin(t * 1.5) * 0.04;
     tail.rotation.y = Math.sin(t * 1.8) * 0.2;
     const ph = t % 3.5; H.jaw.rotation.x = ph < 1.4 ? 0.35 : 0.1;
-    breath.forEach((m, i) => { const q = ph - i * 0.15; m.visible = q > 0 && q < 1.3; if (m.visible) { m.position.set(Math.sin(q * 7 + i) * 0.05, 1.08 - q * 0.2, 0.65 + q * 0.6); m.scale.setScalar(0.04 + q * 0.08); } });
+    breath.forEach((m, i) => { const q = ph - i * 0.15; m.visible = q > 0 && q < 1.3; if (m.visible) { m.position.set(Math.sin(q * 7 + i) * 0.05, 1.1 - q * 0.15, 0.78 + q * 0.6); m.scale.setScalar(0.025 + q * 0.05); } });
     blink(t, H.eyes, 3.7, 0.4);
   } };
 };
@@ -510,15 +511,15 @@ B.goldscale = () => {
   const GOLD = '#dcaa34', DEEP = '#b07e22', PALE = '#f2d484';
   const fly = new THREE.Group(); body.add(fly);
   const path = [[-0.55, 0.22, 0.35], [-0.1, 0.18, 0.5], [0.42, 0.26, 0.28], [0.6, 0.48, -0.18], [0.22, 0.64, -0.42], [-0.32, 0.78, -0.28], [-0.42, 1.0, 0.02], [-0.18, 1.18, 0.14], [0, 1.3, 0.2]];
-  tube(fly, path, 0.03, GOLD, { r1: 0.13, seg: 80 });
-  tube(fly, path.map(([x, y, z]) => [x * 0.95, y - 0.05, z * 0.95 + 0.02]), 0.022, PALE, { r1: 0.1, seg: 80, ol: 0 });
-  spines(fly, path, 12, { col: DEEP, s0: 0.03, s1: 0.06, h0: 0.08, h1: 0.16, lean: -0.6, t0: 0.08, t1: 0.92, up: 0.06 });
+  tube(fly, path, 0.04, GOLD, { r1: 0.16, seg: 80 });
+  tube(fly, path.map(([x, y, z]) => [x * 0.95, y - 0.06, z * 0.95 + 0.02]), 0.03, PALE, { r1: 0.125, seg: 80, ol: 0 });
+  spines(fly, path, 12, { col: DEEP, s0: 0.035, s1: 0.07, h0: 0.1, h1: 0.2, lean: -0.6, t0: 0.08, t1: 0.92, up: 0.08, flatZ: 0.5 });
   part(fly, G.ball, '#3c4cb4', { p: [-0.6, 0.22, 0.36], s: [0.08, 0.08, 0.08], ol: 0.15 });
   for (const s of [-1, 1]) part(fly, G.cone, GOLD, { p: [-0.6, 0.22 + s * 0.08, 0.36], r: [0, 0, s > 0 ? 0 : Math.PI], s: [0.03, 0.1, 0.03], ol: 0.2 });
   const H = head(fly, { p: [0, 1.38, 0.28], col: GOLD, w: 0.16, h: 0.14, l: 0.16, sl: 0.16, sw: 0.56, eyeCol: '#f2f0f8', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.1, hornCol: PALE,
     horns: [[[[0.07, 0.1, -0.06], [0.14, 0.3, -0.15], [0.18, 0.45, -0.32]], 0.035]] });
   // a mane of gold spikes and long whiskers
-  for (let i = 0; i < 7; i++) { const a = -1.2 + (2.4 * i) / 6; part(H.g, G.cone, i % 2 ? DEEP : GOLD, { p: [Math.sin(a) * 0.15, 0.04 + Math.cos(a) * 0.08, -0.12], r: [-1.2, 0, -a * 1.1], s: [0.04, 0.24, 0.03], ol: 0.15 }); }
+  for (let i = 0; i < 7; i++) { const a = -1.2 + (2.4 * i) / 6; part(H.g, G.cone, i % 2 ? DEEP : GOLD, { p: [Math.sin(a) * 0.15, 0.04 + Math.cos(a) * 0.08, -0.12], r: [-1.0, 0, -a * 1.1], s: [0.05, 0.34, 0.03], ol: 0.15 }); }
   const whisk = [-1, 1].map((s) => { const w = new THREE.Group(); w.position.set(s * 0.08, -0.04, 0.3); H.g.add(w); tube(w, [[0, 0, 0], [s * 0.15, -0.02, 0.05], [s * 0.35, -0.08, 0.0], [s * 0.5, -0.2, -0.1]], 0.012, '#f4f0e4', { r1: 0.004, ol: 0.015 }); return w; });
   // the pearl, held in a claw
   const arm = new THREE.Group(); arm.position.set(0.0, 1.05, 0.2); fly.add(arm);
@@ -544,8 +545,8 @@ B.thornwyrm = () => {
   part(torso, G.ball, CHEST, { p: [0, 0.02, 0.12], s: [0.16, 0.24, 0.16], ol: 0.08 });
   const H = head(body, { p: [0, 1.3, 0.26], r: [0.2, 0, 0], col: GRN, w: 0.16, h: 0.14, l: 0.16, sl: 0.18, sw: 0.55, sh: 0.45, eyeCol: '#f2c430', ew: 0.06, eh: 0.036, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: HORN,
     horns: [[[[0.08, 0.06, -0.08], [0.2, 0.16, -0.22], [0.32, 0.22, -0.36]], 0.04]] });
-  const leaf = smoothShape([[0, 0], [0.07, 0.08], [0.06, 0.22], [0, 0.3], [-0.06, 0.22], [-0.07, 0.08]], 4);
-  for (let i = 0; i < 6; i++) { const a = -1 + (2 * i) / 5; part(H.g, slab2(leaf, 0.02), i % 2 ? LEAF : GRN, { p: [Math.sin(a) * 0.1, 0.1, -0.06], r: [-0.7, 0, -a * 0.7], s: [1.2, 1.3, 1], ol: 0.1 }); }
+  const leaf = [[0, 0], [0.07, 0.08], [0.075, 0.18], [0.045, 0.3], [0, 0.42], [-0.045, 0.3], [-0.075, 0.18], [-0.07, 0.08]];
+  for (let i = 0; i < 5; i++) { const a = -0.9 + (1.8 * i) / 4; part(H.g, slab2(leaf, 0.02), i % 2 ? LEAF : GRN, { p: [Math.sin(a) * 0.1, 0.1, -0.1], r: [-0.9, 0, -a * 0.8], s: [0.9, 1.2 - Math.abs(a) * 0.3, 1], ol: 0.1 }); }
   // vines wound round the body and trailing out, with leaves and poison flowers
   const vines = new THREE.Group(); body.add(vines);
   const vineA = [[-0.25, 1.05, 0.15], [0.2, 0.95, 0.24], [0.26, 0.72, 0.0], [-0.24, 0.62, 0.15], [-0.6, 0.75, 0.1], [-0.8, 1.0, -0.05], [-0.7, 1.2, -0.1]];
@@ -553,7 +554,7 @@ B.thornwyrm = () => {
   for (const vp of [vineA, vineB]) {
     tube(vines, vp, 0.035, VINE, { r1: 0.02, seg: 40 });
     const c = pointsOf(vp);
-    for (let i = 0; i < 6; i++) { const q = c.getPointAt(0.15 + i * 0.15); part(vines, slab2(leaf, 0.02), i % 2 ? LEAF : GRN, { p: [q.x, q.y, q.z], r: [i, i * 1.3, i * 0.7], ol: 0.1 }); }
+    for (let i = 0; i < 6; i++) { const q = c.getPointAt(0.15 + i * 0.15); part(vines, slab2(leaf, 0.02), i % 2 ? LEAF : GRN, { p: [q.x, q.y, q.z], r: [0.3 * i, i * 1.3, i * 1.1], s: [1.3, 1.1, 1], ol: 0.1 }); }
     for (const u of [0.55, 1]) { const q = c.getPointAt(u); const f = new THREE.Group(); f.position.copy(q); vines.add(f); for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; part(f, G.ballLo, '#9a48c0', { p: [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.02], s: [0.045, 0.045, 0.02], ol: 0.2 }); } part(f, G.ballLo, '#f0d050', { p: [0, 0, 0.035], s: [0.025, 0.025, 0.02], ol: 0 }); }
   }
   spines(body, [[0, 1.2, 0.05], [0, 1.0, -0.15], [0, 0.75, -0.25]], 4, { col: LEAF, geom: slab2(leaf, 0.02), s0: 1, s1: 0.9, h0: 1, h1: 0.9, lean: -0.7, turn: Math.PI / 2 });
@@ -619,9 +620,9 @@ B.twinhead_drake = () => {
   for (let i = 0; i < 4; i++) part(body, G.cone, TEAL, { p: [0, 0.98 - i * 0.12, -0.15 - i * 0.12], r: [-0.6 - i * 0.25, 0, 0], s: [0.08, 0.2, 0.06], ol: 0.12 });
   // two necks and two heads that glare at each other
   const heads = [[-1, RED, '#f2d040'], [1, ORANGE, '#f2f0e0']].map(([s, col, eyeCol]) => {
-    const neck = new THREE.Group(); neck.position.set(s * 0.3, 0.8, 0.18); body.add(neck);
-    tube(neck, [[0, 0, 0], [s * 0.04, 0.16, 0.08], [s * -0.02, 0.3, 0.16]], 0.13, col, { r1: 0.11 });
-    const H = head(neck, { p: [s * -0.06, 0.38, 0.22], r: [0, -s * 0.85, 0], col, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.58, eyeCol, ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: col,
+    const neck = new THREE.Group(); neck.position.set(s * 0.34, 0.8, 0.16); body.add(neck);
+    tube(neck, [[0, 0, 0], [s * 0.05, 0.16, 0.08], [s * 0.06, 0.32, 0.16]], 0.13, col, { r1: 0.11 });
+    const H = head(neck, { p: [s * 0.06, 0.4, 0.2], r: [0, -s * 0.6, 0], col, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.58, eyeCol, ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: col,
       horns: s < 0 ? [[[[0.0, 0.1, -0.05], [0.06, 0.35, -0.2], [0.1, 0.62, -0.36]], 0.05]] : [[[[0.0, 0.1, -0.05], [0.04, 0.4, -0.1], [0.02, 0.62, 0.05]], 0.05]] });
     return { neck, H, s };
   });
@@ -639,5 +640,12 @@ B.twinhead_drake = () => {
     tail.rotation.y = Math.sin(t * 2.5) * 0.25;
   } };
 };
+
+// sizes: each dragon scaled so it stands about 1.4-1.9 tall
+const SIZE = { cinder_drakelet: 1.3, tide_serpentling: 1.2, grove_drake: 1.3, boulder_drake: 1.25, steelwing: 1.2, gale_wyrm: 1.2, blaze_wyvern: 1.15, frost_drake: 1.3, dune_lizard: 1.35, goldscale: 1.2, thornwyrm: 1.25, stormhorn: 1.3, twinhead_drake: 1.2 };
+for (const [id, k] of Object.entries(SIZE)) {
+  const make = B[id];
+  B[id] = () => { const m = make(), outer = new THREE.Group(); m.root.scale.setScalar(k); outer.add(m.root); return { root: outer, update: m.update }; };
+}
 
 export default B;
