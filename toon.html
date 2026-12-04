@@ -43,19 +43,42 @@ const sun = new THREE.DirectionalLight('#ffffff', 2.2); sun.position.set(-4, 9, 
 Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); scene.add(sun);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 48), toon('#8fd06a')); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-const list = await (await fetch('monsters.json')).json();
-const names = Object.fromEntries(list.map((m) => [m.id, m.zh]));
-// two rows of five (or ?only=<id>: one monster, close up)
-const only = new URLSearchParams(location.search).get('only');
-if (only) { cam.position.set(1.2, 1.8, 4.6); ctl.target.set(0, 0.7, 0); }
-else cam.position.set(0, 7, 17);
-const mons = TOON_IDS.filter((id) => !only || id === only).map((id, i) => {
-  const m = build(id); const row = Math.floor(i / 5), col = i % 5;
-  if (!only) m.root.position.set((col - 2) * 3.3, 0, row * -3.8 + 1.6);
-  scene.add(m.root);
-  const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = names[id] || id; document.body.append(tag);
-  return { ...m, tag };
-});
+const list = await (await fetch('monsters.json?v=' + Date.now())).json();
+const info = Object.fromEntries(list.map((m) => [m.id, m]));
+const FAM = { first: '初代', slime: '史萊姆系', dragon: '龍系', nature: '自然系', beast: '魔獸系', object: '物質系', demon: '惡魔系', undead: '殭屍系', lord: '魔王' };
+const famOf = (id) => (info[id] && info[id].family) || 'first';
+const q = new URLSearchParams(location.search), only = q.get('only');
+// ?check=1: build every monster once and report which fail (for the publishing script)
+if (q.get('check')) {
+  const fail = [];
+  for (const id of TOON_IDS) { try { const m = build(id); m.update(1, true); m.update(2, false); } catch (e) { fail.push(id + ': ' + e.message); } }
+  window.CHECK = { ids: TOON_IDS, fail };
+}
+// one family at a time in rows of five (or ?only=<id>: one monster, close up)
+let mons = [];
+function show(fam) {
+  for (const m of mons) { scene.remove(m.root); m.tag.remove(); }
+  const ids = TOON_IDS.filter((id) => only ? id === only : famOf(id) === fam);
+  mons = ids.map((id, i) => {
+    const m = build(id); const row = Math.floor(i / 5), col = i % 5;
+    if (!only) m.root.position.set((col - 2) * 3.3, 0, row * -3.8 + 1.6);
+    scene.add(m.root);
+    const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = info[id] ? info[id].zh : id; document.body.append(tag);
+    return { ...m, tag };
+  });
+  const rows = Math.ceil(ids.length / 5);
+  if (only) { cam.position.set(1.2, 1.8, 4.6); ctl.target.set(0, 0.7, 0); }
+  else { ctl.target.set(0, 0.6, -(rows - 1) * 1.9 + 1.6); cam.position.set(0, 7 + rows, 15 + rows * 2.2); }
+  document.querySelectorAll('[data-fam]').forEach((b) => b.classList.toggle('on', b.dataset.fam === fam));
+}
+// a button for each family that has 3D monsters
+const famBar = document.createElement('span'); famBar.style.display = 'contents';
+for (const [k, v] of Object.entries(FAM)) {
+  const n = TOON_IDS.filter((id) => famOf(id) === k).length; if (!n) continue;
+  const b = document.createElement('button'); b.dataset.fam = k; b.textContent = `${v} ${n}`; b.onclick = () => show(k); famBar.append(b);
+}
+document.querySelector('.top').append(famBar);
+show(q.get('fam') || 'first');
 
 let moving = true;
 document.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { moving = b.dataset.a === 'walk'; document.querySelectorAll('[data-a]').forEach((x) => x.classList.toggle('on', x === b)); });
