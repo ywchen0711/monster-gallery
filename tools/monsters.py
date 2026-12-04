@@ -13,6 +13,13 @@ STYLE = {
                    'flat cel shading, clean bright colors, masterpiece, high score'),
         'neg': 'multiple monsters, group, realistic, dark, gloomy, gore, painterly, 3d',
     },
+    # cooler (稍微帥): still the cartoon line and flat colour, with sharp eyes, a fierce look and a bold pose
+    'hero3': {
+        'prompt': ('solo, white background, simple background, monster, game creature, full body, standing, confident, '
+                   'sharp eyes, thick black outlines, flat cel shading, clean colors, masterpiece, high score'),
+        'neg': ('multiple monsters, group, realistic, gore, painterly, 3d, kawaii, baby, blush, '
+                'abstract, swirls, motion lines, effects, splash, cropped'),
+    },
     'myth': {
         'prompt': ('solo, white background, simple background, fantasy monster, full body, menacing, intricate details, '
                    'painterly, dark fantasy, masterpiece, high score, absurdres'),
