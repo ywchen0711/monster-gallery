@@ -112,7 +112,7 @@ const D = {};
 
 // ---- Cinder Imp: a crimson floating imp with a blazing flame crest, bat wings, a pitchfork and a curling tail ----
 D.cinder_imp = () => {
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); root.scale.setScalar(0.87);
   const RED = '#b8344a', RED_D = '#8e2639', BELLY = '#ece4e2', WING = '#a8402e', FORK = '#e0642a';
   const fl = new THREE.Group(); body.add(fl);
   part(fl, G.ball, RED, { p: [0, 0.85, 0], s: [0.26, 0.3, 0.23], ol: 0.06 });
@@ -675,6 +675,64 @@ D.spider_demon = () => {
     }
     head.rotation.y = Math.sin(t * 0.8) * 0.15;
     blink(t, eyes, 3.5, 0.6);
+  } };
+};
+
+
+// ---- Sand Djinn: a hulking purple djinn with one swept horn and a toothy grin, arms crossed, in a sand robe, a swirl of sand for a tail ----
+D.sand_djinn = () => {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const PURP = '#9a8aa0', PURP_L = '#b2a4b8', PURP_D = '#76687e', SAND = '#cdb07a', SAND_L = '#e2c894', SAND_D = '#a88a58';
+  // the sand puddle
+  for (const [x, z, r] of [[0, 0.05, 0.6], [-0.55, 0.3, 0.18], [0.45, -0.3, 0.3]]) part(root, G.ball, SAND_L, { p: [x, 0, z], s: [r, 0.03, r * 0.7], ol: 0.1 });
+  // baggy trousers and purple feet
+  const legs = [-1, 1].map((s) => {
+    const L = new THREE.Group(); L.position.set(s * 0.2, 0.62, 0); body.add(L);
+    part(L, G.ball, SAND, { p: [s * 0.04, -0.2, 0.02], s: [0.16, 0.24, 0.16], ol: 0.12 });
+    part(L, G.cyl, SAND_D, { p: [s * 0.05, -0.44, 0.03], s: [0.11, 0.06, 0.11], ol: 0.2 });
+    part(L, G.ball, PURP, { p: [s * 0.06, -0.55, 0.1], s: [0.13, 0.07, 0.19], ol: 0.12 });
+    return L;
+  });
+  // the robe
+  part(body, G.cyl, SAND, { p: [0, 0.75, 0], s: [0.3, 0.3, 0.24], ol: 0.08 });
+  part(body, G.cone, SAND, { p: [0, 0.6, 0.18], r: [Math.PI, 0, 0], s: [0.22, 0.32, 0.05], ol: 0.12 });
+  part(body, G.ball, SAND, { p: [0, 1.08, 0], s: [0.4, 0.34, 0.28], ol: 0.06 });
+  part(body, G.cyl, SAND_D, { p: [0, 0.88, 0], s: [0.35, 0.05, 0.26], ol: 0.1 });
+  part(body, new THREE.TorusGeometry(0.2, 0.07, 10, 24), SAND_L, { p: [0, 1.32, 0], r: [Math.PI / 2 + 0.2, 0, 0], s: [1.2, 1, 1], ol: 0.1 });
+  // the head with one swept horn
+  const head = new THREE.Group(); head.position.set(0, 1.45, 0.06); body.add(head);
+  part(head, G.ball, PURP, { s: [0.18, 0.17, 0.18], ol: 0.08 });
+  part(head, G.ball, PURP, { p: [0, -0.07, 0.08], s: [0.14, 0.09, 0.12], ol: 0.12 });
+  taper(head, [[0, 0.12, 0.0], [0.03, 0.3, -0.05], [0.12, 0.44, -0.18], [0.24, 0.5, -0.3]], 0.08, 0.008, PURP);
+  const eyes = [sharpEye(head, -0.07, 0.03, 0.155, 0.055, '#f2d24a', { white: '#f2d24a', tilt: 0.45 }), sharpEye(head, 0.07, 0.03, 0.155, 0.055, '#f2d24a', { white: '#f2d24a', tilt: 0.45 })];
+  brow(head, -0.07, 0.07, 0.16, 0.1, { th: 0.035, color: PURP_D, tilt: 0.55 }); brow(head, 0.07, 0.07, 0.16, 0.1, { th: 0.035, color: PURP_D, tilt: 0.55 });
+  grin(head, { p: [0, -0.08, 0.195], w: 0.11, h: 0.06, R: 0.14, top: 6, bot: 5, inside: '#3a1a2a' });
+  // big shoulders and crossed arms
+  const arms = new THREE.Group(); body.add(arms);
+  for (const s of [-1, 1]) {
+    part(arms, G.ball, PURP, { p: [s * 0.4, 1.18, 0.02], s: [0.2, 0.19, 0.2], ol: 0.1 });
+    part(arms, G.ball, PURP, { p: [s * 0.44, 0.98, 0.14], s: [0.16, 0.2, 0.16], ol: 0.1 });
+    part(arms, G.ball, PURP_L, { p: [s * 0.44, 1.18, 0.15], s: [0.1, 0.07, 0.06], ol: 0 });
+  }
+  part(arms, G.cap, PURP, { p: [0, 0.98, 0.3], r: [0, 0, Math.PI / 2 - 0.12], s: [0.24, 0.34, 0.22], ol: 0.1 });
+  part(arms, G.cap, PURP, { p: [0, 1.05, 0.36], r: [0, 0, Math.PI / 2 + 0.12], s: [0.22, 0.32, 0.2], ol: 0.1 });
+  for (const s of [-1, 1]) part(arms, G.ball, PURP_D, { p: [s * 0.36, s > 0 ? 0.96 : 1.08, 0.38], s: [0.1, 0.1, 0.09], ol: 0.12 });
+  // the swirl of sand for a tail
+  const tail = new THREE.Group(); tail.position.set(0.15, 0.8, -0.2); body.add(tail);
+  taper(tail, [[0, 0, 0], [0.35, 0.15, -0.25], [0.55, 0.55, -0.3], [0.4, 0.85, -0.3], [0.1, 0.75, -0.35]], 0.2, 0.05, SAND, { segs: 40 });
+  part(tail, G.ballLo, SAND, { p: [0.1, 0.75, -0.35], s: [0.05, 0.05, 0.05], ol: 0 });
+  taper(tail, [[0, 0, 0], [-0.3, -0.25, -0.2], [-0.55, -0.6, -0.1], [-0.75, -0.78, 0.15]], 0.15, 0.03, SAND, { segs: 30 });
+  const grains = [0, 1, 2, 3, 4].map(() => part(root, G.ballLo, SAND_L, { s: [0.03, 0.03, 0.03], ol: 0.3 }));
+  return { root, update(t, moving) {
+    const s = moving ? Math.sin(t * Math.PI * 1.8) : 0;
+    body.position.y = moving ? Math.abs(s) * 0.04 : 0;
+    body.rotation.z = moving ? s * 0.04 : 0;
+    legs[0].rotation.x = s * 0.4; legs[1].rotation.x = -s * 0.4;
+    arms.position.y = Math.sin(t * 2) * 0.01;
+    head.rotation.y = Math.sin(t * 0.8) * 0.15; head.rotation.x = -0.05 + Math.sin(t * 1.6) * 0.03;
+    tail.rotation.y = Math.sin(t * 1.5) * 0.15; tail.rotation.z = Math.sin(t * 2) * 0.05;
+    for (let i = 0; i < 5; i++) { const ph = (t * 0.5 + i / 5) % 1, a = i * 1.26 + t; grains[i].position.set(0.7 + Math.cos(a) * 0.2, 0.1 + ph * 1.2, -0.4 + Math.sin(a) * 0.2); grains[i].scale.setScalar(0.03 * (1 - ph)); }
+    blink(t, eyes, 3.7, 0.2);
   } };
 };
 

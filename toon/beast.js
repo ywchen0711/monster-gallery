@@ -1,7 +1,7 @@
 // The beast family in cartoon 3D, built from the paintings in the hero style (cut/<id>.png).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, outline, flat, INK, part, G, eye, arc, slab as rawSlab, smoothShape, hop, waddle, blink } from '../toonkit.js';
 
 // ---- helpers ----
@@ -114,6 +114,14 @@ function lumpy(detail, amp, sx, sy, sz, f = 4) {
 }
 function lathe(pts, seg = 36) { return new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg); }
 
+// merge the meshes of a scratch group (built with ol 0) into one mesh per material, each with one outline
+function bake(parent, tmp, ol = 0.024) {
+  tmp.updateMatrixWorld(true);
+  const by = new Map();
+  tmp.traverse((o) => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.clone() : mergeVertices(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); });
+  for (const [mat, list] of by) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = true; if (ol) outline(m, ol); parent.add(m); }
+}
+
 // a limb: a tube from the hip, a paw at its end and claws
 function limb(parent, at, pts, r, color, { f = (u) => 1 - 0.25 * u, paw = null, ps = [0.1, 0.06, 0.13], claw = null, cl = 0.1, cr = 0.03, n = 3, spread = 0.045 } = {}) {
   const g = new THREE.Group(); g.position.set(...at); parent.add(g);
@@ -131,7 +139,7 @@ function trot(legs, t, moving, rate = 2.4, amp = 0.5) {
   return s;
 }
 // scale slabs along a curve, fanned round its top
-function scalesAlong(parent, pts, n, color2, SC, { from = 0.05, to = 0.95, sides = [-0.9, 0, 0.9], k = 1, lift = 0.5 } = {}) {
+function scalesAlong(parent, pts, n, color2, SC, { from = 0.05, to = 0.95, sides = [-0.9, 0, 0.9], k = 1, lift = 0.5, ol = 0.03 } = {}) {
   const curve = new THREE.CatmullRomCurve3(pts.map(V)), p = new THREE.Vector3(), tn = new THREE.Vector3(), up = new THREE.Vector3(), sd = new THREE.Vector3(), nn = new THREE.Vector3();
   const out = [];
   for (let i = 0; i < n; i++) {
@@ -140,7 +148,7 @@ function scalesAlong(parent, pts, n, color2, SC, { from = 0.05, to = 0.95, sides
     sides.forEach((a, j) => {
       nn.copy(up).multiplyScalar(Math.cos(a)).addScaledVector(sd, Math.sin(a)).normalize();
       const sc = k * (1 - 0.5 * u);
-      const m = part(parent, SC, color2[(i + j) % color2.length], { p: [p.x + nn.x * 0.06 * sc, p.y + nn.y * 0.06 * sc, p.z + nn.z * 0.06 * sc], s: [sc, sc, sc], ol: 0.03 });
+      const m = part(parent, SC, color2[(i + j) % color2.length], { p: [p.x + nn.x * 0.06 * sc, p.y + nn.y * 0.06 * sc, p.z + nn.z * 0.06 * sc], s: [sc, sc, sc], ol });
       orient(m, nn.clone(), tn.clone()); m.rotateX(lift); out.push(m);
     });
   }
@@ -257,12 +265,13 @@ B.moss_bear = () => {
   const bush = new THREE.Group(); body.add(bush);
   for (const [x, y, z, r] of [[0, 1.02, -0.15, 0.34], [-0.26, 0.97, -0.35, 0.25], [0.26, 0.97, -0.3, 0.25], [0, 0.97, -0.55, 0.25], [0.0, 1.0, 0.12, 0.24], [-0.3, 0.95, 0.0, 0.2], [0.3, 0.95, 0.02, 0.2]]) part(bush, lumpy(2, 0.08, r, r * 0.7, r, 7), '#6aa83a', { p: [x, y, z], ol: 0.05 });
   const LV = slab(leafPts(0.13, 0.28, 8, 0.7), 0.03), LC = ['#8cc84a', '#c8e070', '#6fae3a', '#a6d65a'];
-  const leaves = [];
+  const tl = new THREE.Group();
   for (let i = 0; i < 40; i++) {
     const q = ellZ([0, 0.7, -0.15], [0.52, 0.52, 0.72], 0.5 + ((i * 0.37) % 1) * 1.9, ((i * 0.618) % 1 - 0.5) * 2.6);
-    const m = part(bush, LV, LC[i % 4], { p: [q.p[0], q.p[1] + 0.1, q.p[2]], ol: 0.03 });
-    orient(m, q.n, V([Math.sin(i * 2.1), 0.3, Math.cos(i * 2.1)]).normalize()); m.rotateX(0.35 + (i % 3) * 0.2); leaves.push(m);
+    const m = part(tl, LV, LC[i % 4], { p: [q.p[0], q.p[1] + 0.1, q.p[2]], ol: 0 });
+    orient(m, q.n, V([Math.sin(i * 2.1), 0.3, Math.cos(i * 2.1)]).normalize()); m.rotateX(0.35 + (i % 3) * 0.2);
   }
+  bake(bush, tl);
   // the head
   const head = new THREE.Group(); head.position.set(0, 0.86, 0.6); body.add(head);
   part(head, G.ball, BR, { s: [0.3, 0.26, 0.26], ol: 0.06 });
@@ -290,16 +299,18 @@ B.rock_pangolin = () => {
   for (const s of [-1, 1]) { const m = part(legs[(s + 1) / 2], SC, SC1, { p: [s * 0.06, -0.12, 0.12], s: [1.1, 1.1, 1.1], ol: 0.03 }); orient(m, V([s * 0.4, 0.2, 1]).normalize(), V([0, -1, 0])); }
   ttube(body, [[0, 0.68, -0.05], [0, 0.95, 0], [0, 1.2, 0.05]], 0.17, SK, (u) => 1.1 - 0.15 * u);
   // belly plates
-  for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.08, y = 1.12 - r * 0.12, m = part(body, SC, r % 2 ? CR : '#e8c890', { p: [x, y, 0.17 + 0.02 * (1 - Math.abs(i - 1))], s: [0.8, 0.7, 0.8], ol: 0.03 }); orient(m, V([x * 2, 0.2, 1]).normalize(), V([0, -1, 0.1])); m.rotateX(0.2); }
+  const tb = new THREE.Group(), tm = new THREE.Group(), tt = new THREE.Group();
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.08, y = 1.12 - r * 0.12, m = part(tb, SC, r % 2 ? CR : '#e8c890', { p: [x, y, 0.17 + 0.02 * (1 - Math.abs(i - 1))], s: [0.8, 0.7, 0.8], ol: 0 }); orient(m, V([x * 2, 0.2, 1]).normalize(), V([0, -1, 0.1])); m.rotateX(0.2); }
   // back scales and the mane
   const mane = new THREE.Group(); mane.position.set(0, 1.22, -0.02); body.add(mane);
   const PT = slab(leafPts(0.1, 0.34, 8, 0.75), 0.035);
   for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 11; i++) {
-    const th = -2.5 + i * 0.5 + ring * 0.25, g = new THREE.Group(); g.position.set(0, 0.12 - ring * 0.04, -0.06 - ring * 0.05); g.rotation.set(-0.35 - ring * 0.25, 0, th); mane.add(g);
-    part(g, PT, (i + ring) % 3 ? SC1 : SC2, { p: [0, 0.05, 0], s: [1, 1.1 - ring * 0.15 + (i % 2) * 0.15, 1], ol: 0.03 });
+    const th = -2.5 + i * 0.5 + ring * 0.25, g = new THREE.Group(); g.position.set(0, 0.12 - ring * 0.04, -0.06 - ring * 0.05); g.rotation.set(-0.35 - ring * 0.25, 0, th); tm.add(g);
+    part(g, PT, (i + ring) % 3 ? SC1 : SC2, { p: [0, 0.05, 0], s: [1, 1.1 - ring * 0.15 + (i % 2) * 0.15, 1], ol: 0 });
   }
-  for (let i = 0; i < 6; i++) { const a = Math.PI + (i - 2.5) * 0.45, m = part(mane, SC, i % 2 ? SC1 : SC2, { p: [Math.sin(a) * 0.14, 0.05, Math.cos(a) * 0.14], s: [1.7, 1.7, 1.7], ol: 0.03 }); orient(m, V([Math.sin(a), 0, Math.cos(a)]), UP); m.rotateX(0.3); }
-  scalesAlong(body, [[0, 1.15, -0.15], [0, 0.95, -0.2], [0, 0.75, -0.2]], 3, [SC1, SC2], SC, { sides: [-0.8, 0, 0.8], k: 1.4, lift: 0.4 });
+  for (let i = 0; i < 6; i++) { const a = Math.PI + (i - 2.5) * 0.45, m = part(tm, SC, i % 2 ? SC1 : SC2, { p: [Math.sin(a) * 0.14, 0.05, Math.cos(a) * 0.14], s: [1.7, 1.7, 1.7], ol: 0 }); orient(m, V([Math.sin(a), 0, Math.cos(a)]), UP); m.rotateX(0.3); }
+  bake(mane, tm);
+  scalesAlong(tb, [[0, 1.15, -0.15], [0, 0.95, -0.2], [0, 0.75, -0.2]], 3, [SC1, SC2], SC, { sides: [-0.8, 0, 0.8], k: 1.4, lift: 0.4, ol: 0 });
   // arms
   const arms = [-1, 1].map((s) => limb(body, [s * 0.2, 1.12, 0.05], [[0, 0, 0], [s * 0.1, -0.2, 0.08], [s * 0.12, -0.36, 0.16]], 0.055, SK, { paw: SK, ps: [0.06, 0.05, 0.07], claw: CL, cl: 0.1, cr: 0.022, spread: 0.03 }));
   // the head: pointed snout, little horns, red eyes, a grin
@@ -314,7 +325,8 @@ B.rock_pangolin = () => {
   const tail = new THREE.Group(); tail.position.set(0, 0.68, -0.18); body.add(tail);
   const TP = [[0, 0, 0], [0.15, -0.25, -0.3], [0.4, -0.5, -0.45], [0.7, -0.5, -0.4], [0.9, -0.3, -0.3]];
   ttube(tail, TP, 0.12, SK, (u) => 1 - 0.7 * u, { seg: 30 });
-  scalesAlong(tail, TP, 7, [SC1, SC2, SC1], SC, { sides: [-1.1, -0.35, 0.35, 1.1], k: 1.35 });
+  scalesAlong(tt, TP, 7, [SC1, SC2, SC1], SC, { sides: [-1.1, -0.35, 0.35, 1.1], k: 1.35, ol: 0 });
+  bake(tail, tt); bake(body, tb);
   return { root, update(t, moving) {
     const s = moving ? Math.sin(t * Math.PI * 2.2) : 0;
     legs[0].rotation.x = s * 0.45; legs[1].rotation.x = -s * 0.45; arms[0].rotation.x = -s * 0.35; arms[1].rotation.x = s * 0.35;
@@ -437,7 +449,7 @@ B.lava_boar = () => {
   for (let i = 0; i < 6; i++) spike(body, [0, 1.0 - i * 0.02, 0.4 - i * 0.12], [0, 1, -0.7], 0.14, 0.05, SLD);
   const fire = [];
   for (let i = 0; i < 6; i++) { const z = 0.25 - i * 0.16, k = Math.sqrt(Math.max(0.15, 1 - ((z + 0.12) / 0.62) ** 2)); fire.push(flame(body, [0, 0.7 + 0.4 * k - 0.05, z], 0.38 + (i % 2) * 0.12 - i * 0.02, { ...fl, rz: 0, ry: 0.4 })); fire[i].rotation.x = -0.5; }
-  const smoke = [0, 1, 2].map(() => part(root, G.ball, '#8a8a90', { s: [0.05, 0.05, 0.05], ol: 0.3 }));
+  const smoke = [0, 1, 2].map(() => part(root, G.ballLo, '#a6a6ae', { s: [0.05, 0.05, 0.05], ol: 0 }));
   return { root, update(t, moving) {
     const s = trot(legs, t, moving, 2.4, 0.45);
     body.position.y = moving ? Math.abs(s) * 0.05 : Math.sin(t * 2) * 0.01;
@@ -454,11 +466,11 @@ B.frost_wolf = () => {
   const WH = '#eef2f6', SH = '#b9c4d6', TE = '#3fc8c8', DK = '#2a3040';
   part(body, G.ball, WH, { p: [0, 0.84, -0.12], s: [0.3, 0.3, 0.58], ol: 0.06 });
   part(body, lumpy(3, 0.08, 0.32, 0.34, 0.28, 6), WH, { p: [0, 0.98, 0.26], ol: 0.06 });
-  const FUR = slab(leafPts(0.08, 0.32, 8, 0.8), 0.04), furs = [];
-  for (let i = 0; i < 14; i++) {
-    const a = -2.2 + i * (4.4 / 13), el = (i % 2) * 0.3 - 0.1, n = V([Math.sin(a) * Math.cos(el), Math.sin(el) - 0.2, Math.cos(a) * Math.cos(el) * 0.6]).normalize();
+  const FUR = slab(leafPts(0.06, 0.34, 8, 1.3), 0.04), furs = [];
+  for (let i = 0; i < 18; i++) {
+    const a = -2.3 + i * (4.6 / 17), el = (i % 2) * 0.3 - 0.1, n = V([Math.sin(a) * Math.cos(el), Math.sin(el) - 0.2, Math.cos(a) * Math.cos(el) * 0.6]).normalize();
     const m = part(body, FUR, i % 3 === 1 ? TE : (i % 3 ? WH : SH), { p: [n.x * 0.3, 0.95 + n.y * 0.3, 0.3 + n.z * 0.2], ol: 0.03 });
-    orient(m, n, V([n.x * 0.6, -0.2, -1]).normalize()); m.rotateX(0.45); furs.push(m);
+    orient(m, n, V([n.x * 0.4, -0.6, -1]).normalize()); m.rotateX(0.35); m.scale.setScalar(0.8 + (i % 3) * 0.2); furs.push(m);
   }
   const legs = [[-1, 0.25], [1, 0.25], [-1, -0.45], [1, -0.45]].map(([s, z]) => {
     const g = limb(body, [s * 0.17, 0.66, z], [[0, 0, 0], [0, -0.3, 0.02], [0, -0.58, 0.05]], 0.075, WH, { f: (u) => 1.25 - 0.5 * u, paw: WH, ps: [0.07, 0.045, 0.1], claw: DK, cl: 0.06, cr: 0.02, spread: 0.035 });

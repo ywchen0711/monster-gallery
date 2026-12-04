@@ -551,4 +551,91 @@ B.jelly_tower = () => {
   } };
 };
 
+B.mud_jelly = () => {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const MUD = '#9c8470', DEEP = '#7a6452';
+  // a drippy trunk spreading at the base, under a great overhanging dome
+  const tg = blob({ ax: 0.6, ay: 0.72, az: 0.5, flat: 0.4, spread: 0.7, noise: 0.05, seed: 9 }), tc = tg.userData.base;
+  const trunk = part(body, tg, MUD, { p: [0, tc, 0.02], ol: 0.05 });
+  const hg = blob({ ax: 0.8, ay: 0.48, az: 0.6, flat: 0.75, spread: 0.05, noise: 0.05, seed: 10 });
+  const dome = part(body, hg, MUD, { p: [0.05, 1.12, -0.14], ol: 0.05 });
+  dec(body, dome, smoothShape([[-0.05, 1.5], [0.25, 1.54], [0.35, 1.46], [0.1, 1.44]], 5), DEEP, { lift: 0.002 });
+  for (const [x, y, w, h] of [[-0.35, 1.38, 0.07, 0.035], [0.42, 1.22, 0.04, 0.03]]) dec(body, dome, ell(w, h, x, y, 14), '#e8dcc8', { lift: 0.002 });
+  // sly half-lidded eyes in the shadow of the dome, glancing aside, and a sharp grin on the trunk
+  const eyes = [-1, 1].map((s) => sharpEye(body, trunk, s * 0.22 + 0.03, 0.8, s, { w: 0.17, h: 0.09, slope: 0.6, cut: 0.25, white: '#f4f4f0', pr: 0.22, lx: 0.45, ly: -0.1, browW: 0.04 }));
+  grin(body, trunk, 0.02, 0.6, 0.32, { up: 0.1, dn: 0.11, teeth: 'sharp', n: 6, mouth: '#3a2620', tl: 0.6 });
+  // drips hanging off the rim and the trunk
+  const drips = [[-0.72, 0.95, 0.1], [0.74, 1.0, -0.05], [-0.45, 0.88, 0.35], [0.5, 0.88, 0.3], [0.2, 0.45, 0.48]].map(([x, y, z], i) => {
+    const d = new THREE.Group(); d.position.set(x, y, z); body.add(d);
+    part(d, G.ball, MUD, { p: [0, -0.06, 0], s: [0.045, 0.1, 0.045], ol: 0.15 });
+    part(d, G.ball, MUD, { p: [0, -0.15, 0], s: [0.04, 0.04, 0.04], ol: 0.15 });
+    return d;
+  });
+  for (const [x, z, s] of [[-0.75, 0.35, 0.09], [0.8, 0.25, 0.08], [0.55, -0.6, 0.07]]) part(root, G.ballLo, DEEP, { p: [x, 0.02, z], s: [s * 1.6, s * 0.3, s], ol: 0.15 });
+  return { root, update(t, moving) {
+    waddle(body, t, moving, { rate: 1.3, roll: 0.07, bob: 0.03 });
+    const s = Math.sin(t * Math.PI * 1.3); body.scale.set(1 + s * 0.03, 1 - s * 0.03, 1 + s * 0.03);
+    drips.forEach((d, i) => { d.scale.y = 1 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + i * 1.7)); });
+    for (const e of eyes) e.scale.y = ((t + 0.6) % 4.2) < 0.18 ? 0.15 : 1;
+  } };
+};
+
+B.cloud_jelly = () => {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const WHITE = '#eef3f1', SHADE = '#8ec6c2', PINK = '#dc8a96';
+  const fly = new THREE.Group(); fly.position.y = 0.22; body.add(fly);
+  // a big puff with the face, surrounded by smaller puffs; teal shade under them, pink at the edges
+  const core = part(fly, G.ball, WHITE, { p: [0, 0.68, 0], s: [0.58, 0.52, 0.52], ol: 0.05 });
+  const puffs = [[-0.5, 0.45, 0.05, 0.3, WHITE], [0.55, 0.5, -0.05, 0.33, WHITE], [0.3, 1.0, -0.1, 0.32, WHITE], [-0.32, 1.0, -0.05, 0.3, WHITE], [0.0, 0.25, 0.05, 0.3, SHADE], [-0.35, 0.28, -0.2, 0.26, SHADE], [0.42, 0.25, -0.15, 0.27, SHADE], [0.0, 0.72, -0.4, 0.42, WHITE], [0.72, 0.75, -0.2, 0.24, WHITE], [-0.7, 0.7, -0.15, 0.22, WHITE]].map(([x, y, z, r, col], i) => [part(fly, G.ball, col, { p: [x, y, z], s: [r, r * 0.9, r], ol: 0.07 }), r, i]);
+  const eyes = [-1, 1].map((s) => sharpEye(fly, core, s * 0.22, 0.72, s, { w: 0.15, h: 0.11, slope: 1.0, cut: 0.55, white: '#f0e4dc', iris: '#2cc4a8', irisR: 0.7, pr: 0.32, lx: -s * 0.2, ly: -0.1, browW: 0.055 }));
+  grin(fly, core, 0, 0.5, 0.25, { up: 0.09, dn: 0.09, teeth: 'sharp', n: 7, mouth: '#4a2a30', tl: 0.55 });
+  // pink tufts on top and wind wisps curling off behind
+  for (const s of [-1, 1]) part(fly, G.cone, PINK, { p: [s * 0.32, 1.25, 0.05], r: [-0.2, 0, -s * 0.5], s: [0.06, 0.18, 0.05], ol: 0.15 });
+  for (const [x, y, rz] of [[-0.9, 0.62, 1.9], [0.92, 0.7, -1.9], [-0.62, 0.22, 2.5], [0.66, 0.2, -2.5]]) part(fly, G.cone, PINK, { p: [x, y, -0.1], r: [0, 0, rz], s: [0.05, 0.16, 0.04], ol: 0.15 });
+  const wisps = [[1, 1.1, '#a8d8d4'], [-1, 0.95, WHITE], [1, 0.4, SHADE]].map(([s, y, col], i) => {
+    const w = new THREE.Group(); w.position.set(s * 0.45, y, -0.35); fly.add(w);
+    tube(w, [[0, 0, 0], [s * 0.25, 0.12, -0.15], [s * 0.5, 0.1, -0.2], [s * 0.6, 0.25, -0.1]], 0.07, col, { r1: 0.012 });
+    return w;
+  });
+  return { root, update(t, moving) {
+    fly.position.y = 0.22 + Math.sin(t * 1.8) * 0.08; fly.rotation.z = moving ? Math.sin(t * 3) * 0.08 : Math.sin(t * 1.2) * 0.03;
+    fly.position.x = moving ? Math.sin(t * 1.5) * 0.05 : 0;
+    for (const [m, r, i] of puffs) { const k = r * (1 + 0.06 * Math.sin(t * 2.5 + i)); m.scale.set(k, k * 0.9, k); }
+    wisps.forEach((w, i) => { w.rotation.y = Math.sin(t * 2 + i) * 0.3; });
+    blink(t, eyes, 3.5, 0.9);
+  } };
+};
+
+B.bubble_jelly = () => {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const BLUE = '#5cb8d4';
+  const fly = new THREE.Group(); body.add(fly);
+  // a round bubble head with rainbow bands, its tail of colours curling down to two drips
+  const hg = blob({ ax: 0.52, ay: 0.48, az: 0.48, flat: 1, spread: 0, noise: 0.01 });
+  const head = part(fly, hg, BLUE, { p: [-0.05, 1.08, 0], ol: 0.05 });
+  dec(fly, head, smoothShape([[-0.5, 1.2], [-0.2, 1.42], [0.2, 1.4], [0.38, 1.22], [0.1, 1.3], [-0.25, 1.28]], 6), '#d86a9a');
+  dec(fly, head, smoothShape([[-0.48, 1.12], [-0.25, 1.26], [0.1, 1.28], [0.3, 1.12], [0.05, 1.18], [-0.3, 1.14]], 6), '#9a6ad0', { lift: 0.006 });
+  dec(fly, head, ell(0.32, 0.22, -0.05, 0.92, 28), '#9ab4c8', { lift: 0.006 });
+  for (const [x, y, w, h] of [[-0.38, 1.38, 0.09, 0.05], [0.25, 1.45, 0.05, 0.03]]) dec(fly, head, ell(w, h, x, y, 14), '#ffffff', { lift: 0.012 });
+  const eyes = [[-0.22, 1.08, -1], [0.12, 1.1, 1]].map(([x, y, s]) => sharpEye(fly, head, x, y, s, { w: 0.1, h: 0.13, slope: 0, cut: 2, white: '#ffffff', iris: '#2a7a88', irisR: 0.8, pupil: '#123a48', pr: 0.42, lx: 0.1, ly: -0.1, brow: false }));
+  grin(fly, head, -0.04, 0.93, 0.2, { up: 0.07, dn: 0.1, n: 5, lift: 0.012 });
+  const tail = new THREE.Group(); tail.position.set(0.15, 0.75, 0); fly.add(tail);
+  [[0.05, 0, 0.36, '#56b8c8'], [0.2, -0.2, 0.31, '#5cc890'], [0.26, -0.4, 0.25, '#a8d060'], [0.2, -0.56, 0.18, '#f0c84a'], [0.08, -0.65, 0.12, '#f0904a']].forEach(([x, y, r, col]) => part(tail, G.ball, col, { p: [x, y, -0.05], s: [r, r, r * 0.9], ol: 0.07 }));
+  const feet = [[-0.08, -0.7, 0.05, '#5cc8a8'], [0.12, -0.7, -0.05, '#f0804a']].map(([x, y, r, col]) => { tube(tail, [[x * 0.5 + 0.05, y + 0.1, 0], [x, y - 0.02, 0.02]], 0.03, col, { r1: 0.025 }); return part(tail, G.ball, col, { p: [x, y - 0.04, 0.02], s: [0.05, 0.04, 0.05], ol: 0.15 }); });
+  // little bubbles clinging and drifting
+  const bub = [[0.42, 1.2, 0.25, 0.08], [-0.55, 0.85, 0.2, 0.07], [0.5, 0.6, 0.1, 0.05]].map(([x, y, z, r], i) => {
+    const b = part(root, G.ball, '#d4eef6', { p: [x, y, z], s: [r, r, r], ol: 0.15 });
+    part(b, G.ballLo, '#ffffff', { p: [-0.35, 0.4, 0.6], s: [0.3, 0.3, 0.2], ol: 0, unlit: true });
+    return [b, x, y, z, i];
+  });
+  return { root, update(t, moving) {
+    fly.position.y = (moving ? Math.abs(Math.sin(t * 3)) * 0.1 : 0) + Math.sin(t * 1.6) * 0.04;
+    fly.rotation.z = Math.sin(t * 1.4) * 0.06;
+    tail.rotation.z = Math.sin(t * 2.2) * 0.12;
+    const sq = Math.sin(t * 2.4) * 0.03; head.scale.set(1 + sq, 1 - sq, 1 + sq);
+    for (const [b, x, y, z, i] of bub) { b.position.set(x + Math.sin(t + i) * 0.05, y + Math.sin(t * 1.3 + i * 2) * 0.08, z); }
+    blink(t, eyes, 3.4, 0.3);
+  } };
+};
+
 export default B;

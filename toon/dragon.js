@@ -122,7 +122,7 @@ const fib = (n) => { const out = []; for (let i = 0; i < n; i++) { const y = 1 -
 // a dragon head facing +z: skull, snout, an opening lower jaw, rows of teeth, sharp eyes (slit pupils), horns
 function head(parent, o) {
   const { p = [0, 1, 0.4], r = [0, 0, 0], col, w = 0.2, h = 0.18, l = 0.2, sl = 0.2, sw = 0.62, sh = 0.5, snoutCol = col, jawCol = col,
-    eyeCol = '#f2c230', ew = 0.07, eh = 0.05, ex = 0.5, ey = 0.32, slope = 0.9, teeth = 4, mouth = '#5a1a22', horns = [], hornCol = '#efe4c8', toothCol = '#ffffff', nose = true } = o;
+    eyeCol = '#f2c230', ew = 0.07, eh = 0.05, ex = 0.5, ey = 0.32, slope = 0.9, teeth = 4, mouth = '#5a1a22', horns = [], hornCol = '#efe4c8', toothCol = '#ffffff', nose = true, hornSides = [-1, 1] } = o;
   const g = new THREE.Group(); g.position.set(...p); g.rotation.set(...r); parent.add(g);
   const skull = part(g, G.ball, col, { s: [w, h, l], ol: 0.06 });
   const zc = l * 0.5 + sl * 0.55, b = h * sh, a = w * sw;
@@ -139,7 +139,7 @@ function head(parent, o) {
   }
   if (nose) for (const s of [-1, 1]) part(g, G.ballLo, INK, { p: [s * a * 0.32, -h * 0.18 + b * 0.55, zc + sl * 0.82], s: [0.016, 0.012, 0.01], ol: 0, unlit: true });
   const eyes = [-1, 1].map((s) => sharpEye(g, skull, s * w * ex, h * ey, s, { w: ew, h: eh, slope, cut: 0.5, white: '#ffffff', iris: eyeCol, irisR: 0.8, pr: 0.3, slit: true, lx: -s * 0.15, browW: 0.022 }));
-  for (const [pts, rr] of horns) for (const s of [-1, 1]) tube(g, pts.map(([x, y, z]) => [x * s, y, z]), rr, hornCol, { r1: 0.006 });
+  for (const [pts, rr] of horns) for (const s of hornSides) tube(g, pts.map(([x, y, z]) => [x * s, y, z]), rr, hornCol, { r1: 0.006 });
   return { g, jaw, eyes, skull, sn };
 }
 // a leg hanging from the hip at p: thigh, shin, foot and claws; the foot reaches the ground when the hip is at len + 0.7r
@@ -623,7 +623,7 @@ B.twinhead_drake = () => {
     const neck = new THREE.Group(); neck.position.set(s * 0.34, 0.8, 0.16); body.add(neck);
     tube(neck, [[0, 0, 0], [s * 0.05, 0.16, 0.08], [s * 0.06, 0.32, 0.16]], 0.13, col, { r1: 0.11 });
     const H = head(neck, { p: [s * 0.06, 0.4, 0.2], r: [0, -s * 0.6, 0], col, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.58, eyeCol, ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: col, teeth: 3,
-      horns: s < 0 ? [[[[0.0, 0.1, -0.05], [0.06, 0.35, -0.2], [0.1, 0.62, -0.36]], 0.05]] : [[[[0.0, 0.1, -0.05], [0.04, 0.4, -0.1], [0.02, 0.62, 0.05]], 0.05]] });
+      hornSides: s < 0 ? [-1] : [-1, 1], horns: s < 0 ? [[[[0.03, 0.1, -0.05], [0.1, 0.38, -0.18], [0.16, 0.7, -0.34]], 0.065]] : [[[[0.0, 0.1, -0.05], [0.04, 0.4, -0.1], [0.02, 0.62, 0.05]], 0.05]] });
     return { neck, H, s };
   });
   const legs = [[-0.28, 0.2, 0.18], [0.28, 0.2, 0.18], [-0.3, 0.2, -0.25], [0.3, 0.2, -0.25]].map((p) => leg(body, p, { len: 0.14, r: 0.09, col: TEAL, claw: CREAM }));

@@ -1,7 +1,7 @@
 // The nature family in cartoon 3D, built from the paintings in the hero style (cut/<id>.png).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, outline, flat, INK, part, G, eye, arc, slab as rawSlab, smoothShape, hop, waddle, blink } from '../toonkit.js';
 
 // ---- helpers ----
@@ -113,6 +113,14 @@ function lumpy(detail, amp, sx, sy, sz, f = 4) {
   g.deleteAttribute('normal'); g.deleteAttribute('uv'); const m = mergeVertices(g); m.computeVertexNormals(); return m;
 }
 function lathe(pts, seg = 36) { return new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg); }
+
+// merge the meshes of a scratch group (built with ol 0) into one mesh per material, each with one outline
+function bake(parent, tmp, ol = 0.024) {
+  tmp.updateMatrixWorld(true);
+  const by = new Map();
+  tmp.traverse((o) => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.clone() : mergeVertices(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); });
+  for (const [mat, list] of by) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = true; if (ol) outline(m, ol); parent.add(m); }
+}
 
 const N = {};
 
@@ -669,13 +677,16 @@ N.iron_pinecone = () => {
   // the body and its scales, pointing back
   const BC = [0, 0.48, -0.15], BS = [0.32, 0.28, 0.48];
   part(body, G.ball, GOLDD, { p: BC, s: BS, ol: 0.06 });
+  const tb = new THREE.Group(), tt = new THREE.Group(), th = new THREE.Group();
   for (let r = 0; r < 5; r++) for (let i = 0; i < 7; i++) {
     const q = ellZ(BC, BS, 0.55 + r * 0.42, (i - 3) * 0.42 + (r % 2) * 0.21);
-    const m = part(body, SC, (i + r) % 3 ? GOLD : GOLDL, { p: q.p, s: [1.2, 1.2, 1.2], ol: 0.03 }); orient(m, q.n, BACK); m.rotateX(0.55);
+    const m = part(tb, SC, (i + r) % 3 ? GOLD : GOLDL, { p: q.p, s: [1.2, 1.2, 1.2], ol: 0 }); orient(m, q.n, BACK); m.rotateX(0.55);
   }
+  bake(body, tb);
   // the tail, a cone of scales
   const tail = new THREE.Group(); tail.position.set(0, 0.5, -0.6); tail.rotation.x = -0.6; body.add(tail);
-  for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + r * 0.6, rr = 0.15 - r * 0.03; const m = part(tail, SC, (i + r) % 2 ? GOLD : GOLDL, { p: [Math.sin(a) * rr, Math.cos(a) * rr, -r * 0.1], s: [0.9 - r * 0.12, 0.9 - r * 0.12, 0.9], ol: 0.03 }); orient(m, V([Math.sin(a), Math.cos(a), 0]), V([0, 0, -1])); m.rotateX(0.5); }
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + r * 0.6, rr = 0.15 - r * 0.03; const m = part(tt, SC, (i + r) % 2 ? GOLD : GOLDL, { p: [Math.sin(a) * rr, Math.cos(a) * rr, -r * 0.1], s: [0.9 - r * 0.12, 0.9 - r * 0.12, 0.9], ol: 0 }); orient(m, V([Math.sin(a), Math.cos(a), 0]), V([0, 0, -1])); m.rotateX(0.5); }
+  bake(tail, tt);
   // legs
   const legs = [[-1, 0.12], [1, 0.12], [-1, -0.38], [1, -0.38]].map(([s, z]) => {
     const g = new THREE.Group(); g.position.set(s * 0.26, 0.36, z); body.add(g);
@@ -687,17 +698,18 @@ N.iron_pinecone = () => {
   // the pinecone head
   const head = new THREE.Group(); head.position.set(0, 0.95, 0.22); body.add(head);
   part(head, G.ball, GOLDD, { s: [0.3, 0.38, 0.3], ol: 0.06 });
-  const eyes = [-1, 1].map((s) => sharpEye(head, s * 0.12, -0.08, 0.28, 0.11, s, { h: 1.2, tilt: 0.3, ry: s * 0.45, brow: null, pr: 1.2 }));
+  const eyes = [-1, 1].map((s) => sharpEye(head, s * 0.12, -0.08, 0.28, 0.11, s, { h: 1.2, tilt: 0.3, ry: s * 0.45, brow: INK, browUp: -0.05, pr: 1.2 }));
   grin(head, [0, -0.22, 0.25], 0.09, 0.06, { zig: true, n: 4, bend: 3, mouth: '#2e2a30' });
   for (let r = 0; r < 7; r++) {
     const n = r === 0 ? 4 : 7, el = 1.35 - r * 0.36;
     for (let i = 0; i < n; i++) {
       const az = i / n * Math.PI * 2 + r * 0.45, q = ell([0, 0, 0], [0.3, 0.38, 0.3], az, el);
       if (q.n.z > 0.5 && el < 0.1 && el > -0.6) continue;
-      const m = part(head, SC, (i + r) % 2 ? GOLD : GOLDL, { p: q.p, s: [1.2, 1.2, 1.2], ol: 0.03 });
+      const m = part(th, SC, (i + r) % 2 ? GOLD : GOLDL, { p: q.p, s: [1.2, 1.2, 1.2], ol: 0 });
       orient(m, q.n, UP); m.rotateX(0.6 + r * 0.04);
     }
   }
+  bake(head, th);
   part(head, G.cone, GOLDL, { p: [0, 0.45, 0], s: [0.07, 0.14, 0.07], ol: 0.3 });
   return { root, update(t, moving) {
     const s = moving ? Math.sin(t * Math.PI * 3) : 0;

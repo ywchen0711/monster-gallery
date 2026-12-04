@@ -670,4 +670,134 @@ O.key_sprite = () => {
   } };
 };
 
+
+// ---- Wind Chime: a pale glass cat-eared chime with a sleepy smile, glass and paper strips and a gold jingle bell, hanging and floating ----
+O.wind_chime = () => {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const GLASS = '#c4e8dc', GLASS_D = '#8cc8c4', STRIP = '#7cc4c0', PAPER = '#f2f6f4', GOLD = '#ecb434';
+  const sw = new THREE.Group(); sw.position.y = 1.9; body.add(sw);
+  const ch = new THREE.Group(); ch.position.y = -1.9; sw.add(ch);
+  // hanging cords up to the top
+  for (const s of [-1, 1]) { part(ch, BOX, STRIP, { p: [s * 0.3, 1.62, 0.05], s: [0.07, 0.56, 0.015], ol: 0.2 }); part(ch, new THREE.TorusGeometry(0.025, 0.01, 6, 12), '#5a8a88', { p: [s * 0.3, 1.33, 0.06], ol: 0 }); }
+  // the glass dome with cat ears
+  part(ch, lathe([[0, 0.72], [0.4, 0.74], [0.56, 0.8], [0.6, 0.92], [0.56, 1.1], [0.44, 1.24], [0.24, 1.33], [0, 1.35]]), GLASS, { ol: 0.06 });
+  part(ch, G.cyl, GLASS_D, { p: [0, 0.74, 0], s: [0.44, 0.03, 0.44], ol: 0 });
+  for (const s of [-1, 1]) {
+    part(ch, G.cone, GLASS, { p: [s * 0.36, 1.32, -0.02], r: [0, 0, s * -0.55], s: [0.13, 0.22, 0.09], ol: 0.12 });
+    part(ch, G.cone, GLASS_D, { p: [s * 0.35, 1.31, 0.03], r: [0, 0, s * -0.55], s: [0.07, 0.13, 0.04], ol: 0 });
+  }
+  part(ch, G.ballLo, '#ffffff', { p: [-0.32, 1.12, 0.42], r: [0, -0.6, 0.5], s: [0.05, 0.12, 0.02], ol: 0, unlit: true });
+  // sleepy closed eyes, a little oval mouth and a smile
+  for (const s of [-1, 1]) arc(ch, 0.06, 0.012, Math.PI, { p: [s * 0.15, 1.08, 0.53], rx: -0.4, color: '#4a7a78' });
+  part(ch, G.ballLo, '#3e9a9c', { p: [0, 0.98, 0.55], r: [-0.4, 0, 0], s: [0.035, 0.06, 0.015], ol: 0, unlit: true });
+  arc(ch, 0.05, 0.01, Math.PI, { p: [0.08, 0.9, 0.57], rz: Math.PI, rx: -0.5, color: '#4a7a78' });
+  // glass strips and paper strips hanging from the rim
+  const strips = [];
+  for (const [x, z, h, c, w] of [[-0.42, 0.25, 0.55, PAPER, 0.16], [0.42, 0.25, 0.5, PAPER, 0.16], [-0.25, 0.42, 0.22, STRIP, 0.24], [0.27, 0.42, 0.22, STRIP, 0.24], [0, -0.4, 0.45, PAPER, 0.15], [0.12, 0.36, 0.42, PAPER, 0.1]]) {
+    const g = new THREE.Group(); g.position.set(x, 0.74, z); g.rotation.y = Math.atan2(x, z); ch.add(g);
+    part(g, BOX, c, { p: [0, -h / 2, 0], s: [w, h, 0.012], ol: 0.2 });
+    strips.push(g);
+  }
+  // the gold jingle bell
+  const bell = new THREE.Group(); bell.position.set(-0.02, 0.68, 0.3); ch.add(bell);
+  limb(bell, [0, 0.06, 0], [0, -0.04, 0], 0.012, '#5a8a88', 0);
+  part(bell, G.ball, GOLD, { p: [0, -0.14, 0], s: [0.13, 0.13, 0.13], ol: 0.12 });
+  part(bell, new THREE.TorusGeometry(0.13, 0.012, 6, 28), '#c88a1a', { p: [0, -0.13, 0], r: [Math.PI / 2, 0, 0], ol: 0 });
+  part(bell, G.ballLo, '#3a2a10', { p: [0, -0.2, 0.1], r: [0.6, 0, 0], s: [0.03, 0.03, 0.015], ol: 0, unlit: true });
+  part(bell, G.ballLo, '#fff4c0', { p: [-0.05, -0.08, 0.1], s: [0.025, 0.02, 0.01], ol: 0, unlit: true });
+  return { root, update(t, moving) {
+    body.position.y = Math.sin(t * 2) * 0.05;
+    sw.rotation.z = Math.sin(t * (moving ? 2.2 : 1.3)) * (moving ? 0.1 : 0.05); sw.rotation.x = moving ? 0.08 + Math.sin(t * 1.7) * 0.05 : Math.sin(t * 1.1) * 0.03;
+    for (let i = 0; i < strips.length; i++) strips[i].rotation.x = Math.sin(t * 3 + i * 1.3) * (moving ? 0.35 : 0.15);
+    bell.rotation.z = Math.sin(t * 7) * 0.25; bell.rotation.x = Math.sin(t * 5.3) * 0.15;
+  } };
+};
+
+// ---- Umbrella Hopper: a folded-umbrella body with one big eye and a huge tongue, holding its open parasol, hopping on one leg ----
+O.umbrella_hopper = () => {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const TEAL = '#9cd0cc', TEAL_D = '#74b0b0', CANOPY = '#dcefe2', SKIN = '#e8a870', PINK = '#e07a70', WOOD = '#c89a5a';
+  // the single leg and pink foot
+  const leg = new THREE.Group(); leg.position.set(0, 0.42, 0); body.add(leg);
+  limb(leg, [0, 0, 0], [0, -0.34, 0.02], 0.09, TEAL);
+  part(leg, G.ball, PINK, { p: [0, -0.37, 0.07], s: [0.13, 0.06, 0.17], ol: 0.12 });
+  // the folded umbrella body: pleated cone with a ferrule on top
+  const pleat = new THREE.ConeGeometry(1, 1, 8);
+  part(body, pleat, TEAL, { p: [0, 0.98, 0], s: [0.42, 1.2, 0.42], ol: 0.05 });
+  part(body, G.ball, TEAL, { p: [0, 0.5, 0], s: [0.38, 0.16, 0.38], ol: 0.1 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; part(body, G.cone, TEAL_D, { p: [Math.sin(a) * 0.4, 0.42, Math.cos(a) * 0.4], r: [Math.cos(a) * 2.6, 0, -Math.sin(a) * 2.6], s: [0.06, 0.16, 0.04], ol: 0.2 }); }
+  part(body, G.cyl, WOOD, { p: [0, 1.66, 0], s: [0.025, 0.2, 0.025], ol: 0.3 });
+  part(body, G.ball, WOOD, { p: [0, 1.77, 0], s: [0.04, 0.04, 0.04], ol: 0.3 });
+  part(body, new THREE.TorusGeometry(0.05, 0.015, 6, 14), '#3a4a4a', { p: [0, 1.4, 0.15], r: [0.4, 0, 0], ol: 0 });
+  // one big eye and the huge tongue mouth
+  const eyeG = new THREE.Group(); eyeG.position.set(0, 1.0, 0.27); eyeG.rotation.x = -0.35; body.add(eyeG);
+  part(eyeG, G.ballLo, SKIN, { s: [0.15, 0.17, 0.05], ol: 0.2 });
+  part(eyeG, G.ballLo, '#ffffff', { p: [0, 0, 0.03], s: [0.1, 0.12, 0.03], ol: 0 });
+  part(eyeG, G.ballLo, '#3a8ab0', { p: [0.01, -0.01, 0.055], s: [0.06, 0.075, 0.02], ol: 0, unlit: true });
+  part(eyeG, G.ballLo, INK, { p: [0.015, -0.01, 0.07], s: [0.025, 0.04, 0.01], ol: 0, unlit: true });
+  part(eyeG, G.ballLo, '#ffffff', { p: [-0.02, 0.03, 0.075], s: [0.015, 0.015, 0.008], ol: 0, unlit: true });
+  part(body, BOX, TEAL_D, { p: [0.0, 1.16, 0.25], r: [-0.35, 0, -0.2], s: [0.22, 0.035, 0.03], ol: 0 });
+  grin(body, { p: [0, 0.8, 0.36], w: 0.2, h: 0.13, R: 0.36, rx: -0.3, top: 6, bot: 0, inside: '#5a1a1e', tl: 1.6 });
+  const tongue = new THREE.Group(); tongue.position.set(0, 0.74, 0.38); body.add(tongue);
+  part(tongue, G.ball, PINK, { p: [0, -0.12, 0.08], r: [0.6, 0, 0], s: [0.12, 0.22, 0.05], ol: 0.12 });
+  part(tongue, BOX, '#b85450', { p: [0, -0.12, 0.115], r: [0.6, 0, 0], s: [0.012, 0.25, 0.01], ol: 0, unlit: true });
+  // the open parasol in its right hand
+  const arm = chain(body, [-0.24, 0.85, 0.08], [[-0.18, -0.12, 0.15]], 0.045, 0.045, TEAL);
+  part(arm, G.ball, PINK, { p: [-0.19, -0.13, 0.16], s: [0.06, 0.06, 0.06], ol: 0.2 });
+  const para = new THREE.Group(); para.position.set(-0.19, -0.13, 0.16); para.rotation.set(0.25, 0, 0.35); arm.add(para);
+  limb(para, [0, -0.15, 0], [0, 0.85, 0], 0.018, WOOD);
+  part(para, new THREE.TorusGeometry(0.06, 0.018, 6, 16, Math.PI), WOOD, { p: [0.06, -0.15, 0], r: [0, 0, Math.PI], ol: 0.3 });
+  part(para, new THREE.ConeGeometry(0.55, 0.3, 12, 1, true), CANOPY, { p: [0, 0.75, 0], ol: 0.06 });
+  { const m = toon(TEAL_D).clone(); m.side = THREE.BackSide; const inn = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.3, 12, 1, true).scale(0.995, 1, 0.995), m); inn.position.y = 0.749; para.add(inn); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; limb(para, [0, 0.9, 0], [Math.sin(a) * 0.55, 0.6, Math.cos(a) * 0.55], 0.006, '#4a6a64', 0); }
+  part(para, G.ball, WOOD, { p: [0, 0.92, 0], s: [0.03, 0.03, 0.03], ol: 0.3 });
+  // a pink curly tail
+  const tail = new THREE.Group(); tail.position.set(0.2, 0.62, -0.2); body.add(tail);
+  taper(tail, [[0, 0, 0], [0.2, -0.05, -0.15], [0.32, 0.12, -0.2], [0.25, 0.24, -0.1]], 0.05, 0.03, PINK);
+  return { root, update(t, moving) {
+    const h = hop(body, t, moving, { rate: 1.8, height: 0.4, squash: 0.2 });
+    leg.rotation.x = moving ? -h * 0.3 : 0;
+    para.rotation.z = 0.35 + Math.sin(t * 2) * 0.08;
+    tongue.rotation.x = Math.sin(t * 4) * 0.2; tongue.rotation.z = Math.sin(t * 3) * 0.1;
+    tail.rotation.y = Math.sin(t * 3) * 0.3;
+    eyeG.scale.y = ((t + 0.4) % 3.3) < 0.12 ? 0.15 : 1;
+  } };
+};
+
+// ---- Kite Phantom: a teal and cream kite with fox-mask face, orange markings and bead, flying on its ribbon tail ----
+O.kite_phantom = () => {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const TEAL = '#5aa898', CREAM = '#f4ecd8', ORANGE = '#e8703a', BEAD = '#ea8a2a';
+  const kite = new THREE.Group(); kite.position.set(0, 1.12, 0); body.add(kite);
+  const outer = smoothShape([[0, 0.38], [-0.32, 0.82], [-0.38, 0.3], [-0.95, 0.18], [-0.45, -0.25], [0, -0.5], [0.45, -0.25], [0.95, 0.18], [0.38, 0.3], [0.32, 0.82]], 4);
+  const inner = smoothShape([[0, 0.3], [-0.24, 0.62], [-0.3, 0.22], [-0.75, 0.12], [-0.38, -0.16], [0, -0.38], [0.38, -0.16], [0.75, 0.12], [0.3, 0.22], [0.24, 0.62]], 4);
+  part(kite, sslab(outer, 0.04), TEAL, { ol: 0.06 });
+  for (const z of [1, -1]) part(kite, sslab(inner, 0.01), CREAM, { p: [0, 0, z * 0.032], ol: 0 });
+  for (const z of [1, -1]) for (const [x, y, a, l] of [[-0.55, 0.12, 0.2, 0.22], [0.55, 0.12, -0.2, 0.22], [-0.25, 0.45, 0.3, 0.2], [0.25, 0.45, -0.3, 0.2], [-0.4, -0.05, -0.4, 0.14], [0.4, -0.05, 0.4, 0.14]]) part(kite, BOX, ORANGE, { p: [x, y, z * 0.056], r: [0, 0, a + Math.PI / 2], s: [0.04, l, 0.008], ol: 0 });
+  for (const z of [1, -1]) { part(kite, BOX, '#9a7a52', { p: [0, 0.05, z * 0.058], s: [0.02, 0.9, 0.01], ol: 0 }); part(kite, BOX, '#9a7a52', { p: [0, 0.16, z * 0.058], s: [1.6, 0.02, 0.01], ol: 0 }); }
+  // the fox-mask face and the orange bead
+  const head = new THREE.Group(); head.position.set(0, 0.0, 0.12); kite.add(head);
+  part(head, G.ball, CREAM, { s: [0.2, 0.18, 0.14], ol: 0.08 });
+  for (const s of [-1, 1]) {
+    part(head, G.cone, CREAM, { p: [s * 0.11, 0.22, 0], r: [0, 0, s * -0.3], s: [0.08, 0.22, 0.05], ol: 0.2 });
+    part(head, BOX, ORANGE, { p: [s * 0.1, 0.2, 0.04], r: [0, 0, s * -0.3], s: [0.03, 0.12, 0.01], ol: 0 });
+  }
+  part(head, BOX, ORANGE, { p: [0, 0.12, 0.13], s: [0.025, 0.07, 0.01], ol: 0 });
+  const eyes = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.075, -0.01, 0.125); e.rotation.y = s * 0.3; head.add(e); part(e, G.ballLo, '#ffffff', { s: [0.05, 0.06, 0.02], ol: 0.3 }); part(e, G.ballLo, '#3a5a7a', { p: [-s * 0.008, -0.005, 0.015], s: [0.035, 0.045, 0.01], ol: 0, unlit: true }); part(e, G.ballLo, INK, { p: [-s * 0.008, -0.005, 0.022], s: [0.016, 0.022, 0.006], ol: 0, unlit: true }); part(e, G.ballLo, '#ffffff', { p: [-0.012, 0.015, 0.026], s: [0.01, 0.01, 0.004], ol: 0, unlit: true }); return e; });
+  arc(head, 0.03, 0.008, Math.PI, { p: [0, -0.08, 0.13], rz: Math.PI });
+  part(kite, G.ball, BEAD, { p: [0, -0.22, 0.1], s: [0.13, 0.1, 0.1], ol: 0.12 });
+  part(kite, G.ballLo, '#ffe0a0', { p: [-0.05, -0.19, 0.19], s: [0.03, 0.02, 0.01], ol: 0, unlit: true });
+  // the ribbon tail, in links that wave
+  const segs = []; let parent = kite, pos = [0, -0.48, 0];
+  const RIB = sslab([[-0.05, 0], [0.05, 0], [0.04, -0.2], [-0.04, -0.2]], 0.015);
+  for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.position.set(...pos); parent.add(g); part(g, RIB, TEAL, { ol: 0.2 }); segs.push(g); parent = g; pos = [0, -0.17, 0]; }
+  return { root, update(t, moving) {
+    kite.position.y = 1.12 + Math.sin(t * 2) * 0.08;
+    kite.rotation.z = Math.sin(t * 1.3) * 0.12; kite.rotation.x = moving ? -0.25 : Math.sin(t * 1.6) * 0.06;
+    kite.rotation.y = Math.sin(t * 0.9) * 0.15;
+    for (let i = 0; i < segs.length; i++) { segs[i].rotation.z = 0.35 + Math.sin(t * 3.5 - i * 0.8) * 0.3; segs[i].rotation.x = Math.sin(t * 2.5 - i * 0.7) * 0.25 + (moving ? 0.12 : 0); }
+    blink(t, eyes, 3.4, 0.2);
+  } };
+};
+
 export default O;
