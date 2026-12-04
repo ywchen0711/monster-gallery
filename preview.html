@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>畫風比較</title>
+<style>
+  body { margin: 0; background: #15141c; color: #eeeaf6; font: 15px/1.6 system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  h1 { text-align: center; font-size: 24px; margin: 20px 16px 4px; }
+  p.sub { text-align: center; color: #a29fb4; margin: 0 16px 16px; }
+  .row { display: grid; grid-template-columns: 120px repeat(3, 1fr); gap: 10px; max-width: 1000px; margin: 0 auto 14px; padding: 0 16px; align-items: center; }
+  .row.head div { color: #a29fb4; text-align: center; font-weight: 700; }
+  .name { font-weight: 700; }
+  img { width: 100%; border-radius: 10px; background: #fff; display: block; }
+  img.old { background: #9a9a9a; }
+  @media (max-width: 600px) { .row { grid-template-columns: 70px repeat(3, 1fr); gap: 6px; } }
+</style>
+</head>
+<body>
+<h1>畫風比較：可愛 → 稍微帥</h1>
+<p class="sub">左：現在的版本。右兩張：新畫風的兩個版本。</p>
+<div class="row head"><div></div><div>現在（可愛）</div><div>新畫風 A</div><div>新畫風 B</div></div>
+<div id="rows"></div>
+<script>
+  const M = [['ember_jelly', '火焰史萊姆'], ['steelwing', '鋼翼龍'], ['frost_drake', '冰霜龍'], ['moss_bear', '苔熊'],
+    ['teapot_gremlin', '茶壺怪'], ['cinder_imp', '小火魔'], ['hopping_corpse', '殭屍'], ['abyss_king', '深海魔王']];
+  const box = document.getElementById('rows');
+  for (const [id, zh] of M) {
+    const r = document.createElement('div'); r.className = 'row';
+    const n = document.createElement('div'); n.className = 'name'; n.textContent = zh; r.append(n);
+    for (const [f, cls] of [[`preview/${id}_old.png`, 'old'], [`preview/${id}_new11.jpg`, ''], [`preview/${id}_new12.jpg`, '']]) {
+      const im = document.createElement('img'); im.src = f; im.alt = zh; if (cls) im.className = cls; r.append(im);
+    }
+    box.append(r);
+  }
+</script>
+</body>
+</html>
