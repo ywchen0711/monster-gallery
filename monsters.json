@@ -818,6 +818,110 @@
   "element": "wind"
  },
  {
+  "id": "lava_boar",
+  "style": "hero",
+  "zh": "熔岩豬",
+  "en": "Lava Boar",
+  "about": [
+   "鼻子噴出來的是煙。",
+   "What comes out of its nose is smoke."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "fire"
+ },
+ {
+  "id": "frost_wolf",
+  "style": "hero",
+  "zh": "冰原狼",
+  "en": "Frost Wolf",
+  "about": [
+   "月圓時在雪原上長嚎。",
+   "It howls across the snowfields at full moon."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "water"
+ },
+ {
+  "id": "horned_hare",
+  "style": "hero",
+  "zh": "獨角兔",
+  "en": "Horned Hare",
+  "about": [
+   "看起來可愛，角可是很尖的。",
+   "Cute, but that horn is sharp."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "earth"
+ },
+ {
+  "id": "bladeclaw",
+  "style": "hero",
+  "zh": "刀爪豹",
+  "en": "Bladeclaw",
+  "about": [
+   "爪子是鋼做的，走路會發出喀喀聲。",
+   "Its steel claws click as it walks."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "metal"
+ },
+ {
+  "id": "leaf_monkey",
+  "style": "hero",
+  "zh": "葉猴",
+  "en": "Leaf Monkey",
+  "about": [
+   "最愛偷旅人的便當。",
+   "It loves stealing travellers' lunches."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "wood"
+ },
+ {
+  "id": "thunder_hawk",
+  "style": "hero",
+  "zh": "雷鷹",
+  "en": "Thunder Hawk",
+  "about": [
+   "叫一聲就打一道雷。",
+   "Every screech brings a thunderclap."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "wind"
+ },
+ {
+  "id": "burrow_mole",
+  "style": "hero",
+  "zh": "鑽地鼴",
+  "en": "Burrow Mole",
+  "about": [
+   "地底下的路牠最熟。",
+   "No one knows the tunnels better."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "earth"
+ },
+ {
+  "id": "lantern_imp",
+  "style": "hero",
+  "zh": "燈籠怪",
+  "en": "Lantern Imp",
+  "about": [
+   "夜市收攤後會自己飄走。",
+   "When the night market closes, it floats off on its own."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "fire"
+ },
+ {
   "id": "teapot_gremlin",
   "style": "hero",
   "zh": "茶壺怪",
@@ -829,6 +933,32 @@
   "face": "f",
   "family": "object",
   "element": "water"
+ },
+ {
+  "id": "puppet_soldier",
+  "style": "hero",
+  "zh": "木偶兵",
+  "en": "Puppet Soldier",
+  "about": [
+   "線斷了也照樣行軍。",
+   "It keeps marching even with its strings cut."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "wood"
+ },
+ {
+  "id": "clay_jar",
+  "style": "hero",
+  "zh": "陶罐怪",
+  "en": "Clay Jar",
+  "about": [
+   "裂縫裡會掉出零錢。",
+   "Loose change falls out of its cracks."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "earth"
  },
  {
   "id": "cinder_imp",
