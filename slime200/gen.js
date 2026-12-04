@@ -1057,8 +1057,8 @@ const ADD = {
     mark(g, [[-0.11, -0.04], [0.11, -0.04], [0.11, 0.04], [-0.11, 0.04]], '#f4c99a', { ink: 0.01 });
     mark(g, [[-0.035, -0.035], [0.035, -0.035], [0.035, 0.035], [-0.035, 0.035]], '#e8a878', { lift: 0.012 });
   },
-  tears(ctx) {
-    const ds = [-1, 1].map((s) => { const g = grp(ctx.model); const h = ctx.hit(s * ctx.ex, ctx.ey - ctx.er * 1.2); g.position.copy(h.p).addScaledVector(h.n, 0.03); P(g, GEO.ball, '#8fd8ff', [0, 0, 0], [0.03, 0.045, 0.03], { ol: 0.01 }); return [g, g.position.y, s]; });
+  tears(ctx, o) {
+    const ds = [-1, 1].map((s) => { const g = grp(ctx.model); const h = ctx.hit(s * ctx.ex, ctx.ey - ctx.er * 1.2); g.position.copy(h.p).addScaledVector(h.n, 0.03); P(g, GEO.ball, o.c || '#8fd8ff', [0, 0, 0], [0.03, 0.045, 0.03], { ol: 0.01 }); return [g, g.position.y, s]; });
     ctx.anim.push((t) => { for (const [g, y, s] of ds) { const ph = (t * 0.8 + (s > 0 ? 0.5 : 0)) % 1; g.position.y = y - ph * 0.25; g.scale.setScalar(ph < 0.85 ? 1 : (1 - ph) / 0.15); } });
   },
   eyepatch(ctx, o) {

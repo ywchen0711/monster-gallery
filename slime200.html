@@ -70,7 +70,8 @@ function look(tab) {
   document.body.classList.toggle('night', tab === 'scary');
 }
 
-const q = new URLSearchParams(location.search), only = q.get('only');
+const q = new URLSearchParams(location.search);
+let only = q.get('only');
 // ?check=1: build every slime once and report which fail (for the publishing script)
 if (q.get('check')) {
   const ids = [], fail = [], warn = [], seen = new Set();
@@ -93,7 +94,7 @@ if (only) tab = SCARY.some((r) => r.id === only) ? 'scary' : 'cute';
 function pages() {
   const el = document.getElementById('pages'); el.textContent = '';
   const n = Math.max(1, Math.ceil(SETS[tab].length / PER));
-  for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.className = 'pg' + (i === page ? ' on' : ''); b.textContent = i + 1; b.onclick = () => { page = i; show(); }; el.append(b); }
+  for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.className = 'pg' + (i === page ? ' on' : ''); b.textContent = i + 1; b.onclick = () => { page = i; only = null; show(); }; el.append(b); }
 }
 function show() {
   for (const m of mons) { scene.remove(m.root); m.tag.remove(); m.dispose(); }
@@ -109,14 +110,14 @@ function show() {
     return { ...m, tag, rec: r };
   });
   const rows = Math.ceil(recs.length / 5);
-  if (only) { cam.position.set(1.0, 1.7, 4.4); ctl.target.set(0, 0.65, 0); }
+  if (only) { const k = Math.max(1, (recs[0] && recs[0].size) || 1); cam.position.set(1.0 * k, 0.6 + 1.1 * k, 4.4 * k); ctl.target.set(0, 0.65 * k, 0); }
   else { const zc = -(rows - 1) * 1.95 + 2.4, D = 18 + rows * 3.2; ctl.target.set(0, 0.5, zc); cam.position.set(0, 0.5 + D * 0.42, zc + D * 0.91); }
   cam.fov = only ? 36 : 22; cam.updateProjectionMatrix();
   document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.getElementById('card').style.display = 'none';
   pages();
 }
-document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; page = 0; show(); });
+document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; page = 0; only = null; show(); });
 show();
 
 // click a slime: its name and what it is
