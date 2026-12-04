@@ -1440,5 +1440,83 @@
   "face": "f",
   "family": "lord",
   "element": "earth"
+ },
+ {
+  "id": "iron_emperor",
+  "style": "hero",
+  "zh": "機械魔王",
+  "en": "Iron Emperor",
+  "about": [
+   "用齒輪與蒸汽打造的王。",
+   "A king built of gears and steam."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "metal"
+ },
+ {
+  "id": "tempest_sovereign",
+  "style": "hero",
+  "zh": "天嵐魔王",
+  "en": "Tempest Sovereign",
+  "about": [
+   "一揮手，天就變色。",
+   "One wave of its hand and the sky darkens."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "wind"
+ },
+ {
+  "id": "dragon_overlord",
+  "style": "hero",
+  "zh": "龍魔王",
+  "en": "Dragon Overlord",
+  "about": [
+   "龍族之中最強的王。",
+   "The mightiest king of all dragons."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "fire"
+ },
+ {
+  "id": "frost_empress",
+  "style": "hero",
+  "zh": "冰霜女王",
+  "en": "Frost Empress",
+  "about": [
+   "她看一眼，心就結冰。",
+   "One look from her freezes your heart."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "water"
+ },
+ {
+  "id": "bone_tyrant",
+  "style": "hero",
+  "zh": "骸骨魔王",
+  "en": "Bone Tyrant",
+  "about": [
+   "號令所有死去的軍隊。",
+   "It commands every army that ever fell."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "earth"
+ },
+ {
+  "id": "phantom_lord",
+  "style": "hero",
+  "zh": "幻影魔王",
+  "en": "Phantom Lord",
+  "about": [
+   "沒有人見過面具下的臉。",
+   "No one has seen the face beneath the mask."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "wind"
  }
 ]
