@@ -1059,6 +1059,12 @@ const ADD = {
     const ds = [-1, 1].map((s) => { const g = grp(ctx.model); const h = ctx.hit(s * ctx.ex, ctx.ey - ctx.er * 1.2); g.position.copy(h.p).addScaledVector(h.n, 0.03); P(g, GEO.ball, '#8fd8ff', [0, 0, 0], [0.03, 0.045, 0.03], { ol: 0.01 }); return [g, g.position.y, s]; });
     ctx.anim.push((t) => { for (const [g, y, s] of ds) { const ph = (t * 0.8 + (s > 0 ? 0.5 : 0)) % 1; g.position.y = y - ph * 0.25; g.scale.setScalar(ph < 0.85 ? 1 : (1 - ph) / 0.15); } });
   },
+  eyepatch(ctx, o) {
+    const g = anchor(ctx, -ctx.ex, ctx.ey, { lift: ctx.er * 0.55 + 0.01 });
+    mark(g, ell(ctx.er * 1.35, ctx.er * 1.2, 0, 0, 28), o.c || '#1a1a22', { ink: 0.012 });
+    const s = anchor(ctx, 0, ctx.ey + ctx.er * 0.9, { lift: 0.006 });
+    mark(s, strip([[-ctx.wE * 0.95, -ctx.er * 0.2], [0, ctx.er * 0.6], [ctx.wE * 0.95, ctx.er * 1.4]], 0.03), o.c || '#1a1a22');
+  },
   freckles(ctx, o) { for (const s of [-1, 1]) { const g = anchor(ctx, s * (ctx.ex + ctx.er * 0.3), ctx.ey - ctx.er * 1.3, { lift: 0.004 }); for (const [x, y] of [[-0.03, 0.01], [0.02, 0.025], [0.035, -0.02], [-0.01, -0.025]]) mark(g, ell(0.011, 0.011, x, y, 10), o.c || '#b06a4a'); } },
   feet(ctx, o) {
     const c = o.c || mix(ctx.R.c, '#000000', 0.12), fs = [-1, 1].map((s) => { const f = P(ctx.model, GEO.ball, c, [s * ctx.Wmax * 0.4, ctx.base + 0.04, ctx.Wmax * 0.55], [0.14, 0.07, 0.17], { ol: 0.02 }); return [f, s]; });
@@ -1148,9 +1154,9 @@ const ADD = {
       const h = ctx.hit(0, ctx.base + 0.12, ry, true);
       const g = grp(ctx.model, [h.p.x * 0.9, ctx.base + 0.1, h.p.z * 0.9]); g.rotation.y = ry - PI / 2;
       const nd = noodle(ctx, g, { len: len * (0.8 + rnd() * 0.4), r0: o.r || 0.08, r1: 0.015, color: c, rings: 14, ol: 0.02 });
-      const ph = rnd() * 6, cu = o.up ? 3.2 : 2.2;
-      ctx.anim.push((t, mv) => { nd.curl(o.up ? 0.6 : -0.12, cu, mv ? 1.6 : 0.8, t, mv ? 3.5 : 1.8, ph).pose(); });
-      nd.curl(-0.12, cu).pose();
+      const ph = rnd() * 6, cu = o.up ? 3.2 : o.down ? 0.5 : 2.2, h0 = o.up ? 0.6 : o.down ? -1.35 : -0.12;
+      ctx.anim.push((t, mv) => { nd.curl(h0, cu, mv ? 1.6 : 0.8, t, mv ? 3.5 : 1.8, ph).pose(); });
+      nd.curl(h0, cu).pose();
     }
   },
   legs(ctx, o) {
