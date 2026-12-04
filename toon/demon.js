@@ -41,19 +41,6 @@ function chain(parent, pos, pts, r0, r1, color, jc) {
   }
   return g;
 }
-// a sharp, angled almond eye with a small pupil (blinkable group)
-function sharpEye(parent, x, y, z, s, iris = '#f2c843', { tilt = 0.35, ry = 0.25, rx = 0, white = '#ffffff', pupil = INK } = {}) {
-  const side = Math.sign(x) || 1;
-  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, side * ry, side * tilt); parent.add(g);
-  part(g, G.ballLo, white, { s: [s, s * 0.6, s * 0.3], ol: 0.3 });
-  part(g, G.ballLo, iris, { p: [-side * s * 0.22, -s * 0.04, s * 0.2], s: [s * 0.42, s * 0.5, s * 0.15], ol: 0, unlit: true });
-  part(g, G.ballLo, pupil, { p: [-side * s * 0.24, -s * 0.04, s * 0.3], s: [s * 0.17, s * 0.32, s * 0.08], ol: 0, unlit: true });
-  return g;
-}
-function brow(parent, x, y, z, w, { tilt = 0.45, th = 0.035, color = INK, ry = 0.25 } = {}) {
-  const side = Math.sign(x) || 1;
-  return part(parent, BOX, color, { p: [x, y, z], r: [0, side * ry, side * tilt], s: [w, th, th * 1.2], ol: 0 });
-}
 // a cocky crescent grin full of teeth, bent to sit on a round face of radius R
 function grin(parent, { p, w, h, R = 0, rx = 0, ry = 0, rz = 0, top = 6, bot = 5, inside = '#5c1a1e', teeth = '#ffffff', up = 0.35, tl = 1.8 }) {
   const g = new THREE.Group(); g.position.set(...p); g.rotation.set(rx, ry, rz); parent.add(g);
@@ -171,7 +158,8 @@ function heightField(sk) {
       const z = w0 * az + w1 * bz + w2 * cz, k = j * N + i; if (z > Z[k]) Z[k] = z;
     }
   }
-  for (let pass = 0; pass < N; pass++) {   // cells off the silhouette take their neighbours' height
+  // cells off the silhouette take their neighbours' height
+  for (let pass = 0; pass < N; pass++) {
     let left = 0;
     for (let k = 0; k < N * N; k++) if (Z[k] < -1e8) { const i = k % N, j = (k / N) | 0; let m = -1e9; if (i > 0) m = Math.max(m, Z[k - 1]); if (i < N - 1) m = Math.max(m, Z[k + 1]); if (j > 0) m = Math.max(m, Z[k - N]); if (j < N - 1) m = Math.max(m, Z[k + N]); if (m > -1e8) Z[k] = m - 0.002; else left++; }
     if (!left) break;
@@ -249,7 +237,8 @@ function eye2(parent, o) {
   const pR = (iris ? irR : h) * pr;
   if (pupil) part(g, fslab(mir(clampIn(slit ? circ(pR * 0.32, pR * 1.6) : circ(pR))), 0.012, Rb), pupil, { p: [0, 0, 0.011], ol: 0, unlit: true });
   if (shine) part(g, G.ballLo, '#ffffff', { p: [side * (cx - pR * 0.45), cy + pR * 0.45, 0.02], s: [pR * 0.35, pR * 0.35, 0.004], ol: 0, unlit: true });
-  if (lidLine) {   // a heavy ink stroke along the upper lid, thickest at the middle, running past the outer corner
+  // a heavy ink stroke along the upper lid, thickest at the middle, running past the outer corner
+  if (lidLine) {
     const L = [], M = 16, tt = (lx) => lidLine * (0.35 + 0.65 * Math.sin(Math.PI * (lx / w + 1) / 2));
     for (let i = 0; i <= M; i++) { const lx = -w + 2.12 * w * i / M; L.push([lx, top(Math.min(lx, w)) + tt(Math.min(lx, w)) * 0.55 + (lx > w ? (lx - w) * slant * 0.4 : 0)]); }
     for (let i = M; i >= 0; i--) { const lx = -w + 2.12 * w * i / M; L.push([lx, top(Math.min(lx, w)) - tt(Math.min(lx, w)) * 0.45 + (lx > w ? (lx - w) * slant * 0.4 : 0)]); }
