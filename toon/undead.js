@@ -34,7 +34,8 @@ function sslab(points, depth = 0.04) {
 }
 // a tongue of fire: a flattened teardrop that sways in an S as it rises and ends in a sharp hooked tip, a yellow heart in front
 const flameR = (w) => (t) => w * (t < 0.14 ? Math.sqrt(t / 0.14) : Math.pow(1 - (t - 0.14) / 0.86, 1.15));
-function flame(parent, { p, h = 0.4, w = 0.08, bx = 0.08, bz = 0, r = [0, 0, 0], color = '#f26a26', inner = '#f7d23c', ol = 0.022, fz = 0.5 }) {
+function flame(parent, { p, h = 0.4, w = 0.08, bx = 0.08, bz = 0, r = [0, 0, 0], color = '#f26a26', inner = '#f7d23c', ol = 0.022, fz = 0.45, fat = 1.35 }) {
+  w *= fat;
   const g = new THREE.Group(); g.position.set(...p); g.rotation.set(...r); parent.add(g);
   const pts = [[0, 0, 0], [bx * 0.5, h * 0.3, bz * 0.4], [-bx * 0.35, h * 0.6, -bz * 0.2], [bx * 0.3, h * 0.84, bz * 0.5], [bx * 1.1, h, bz]];
   tube(g, pts, 0, 0, color, { rf: flameR(w), ol, seg: 22, rad: 10, sq: [1, 1, fz] });
@@ -143,20 +144,20 @@ U.drowned_ghoul = () => {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const TEAL = '#2fb99a', TEAL2 = '#43c9b4', WEED = '#9ccc6a', WEED_D = '#6faa4e', DROP = '#62d2e6';
   const head = new THREE.Group(); head.position.set(0, 1.02, 0); body.add(head);
-  part(head, G.ball, TEAL, { s: [0.36, 0.33, 0.33], ol: 0.06 });
+  part(head, G.ball, TEAL, { s: [0.38, 0.35, 0.34], ol: 0.06 });
   // big black eye hollows with orange-ringed eyes: the left one wide, the right one narrowed
   const eyes = [];
   for (const s of [-1, 1]) {
     const g = new THREE.Group(); g.position.set(s * 0.15, 0.05, 0.285); g.rotation.set(-0.1, s * 0.45, s * 0.25); head.add(g); eyes.push(g);
     const big = s < 0 ? 1.25 : 1.05;
     part(g, G.ballLo, INK, { s: [0.13 * big, 0.105 * big, 0.04], ol: 0, unlit: true });
-    part(g, G.ballLo, '#f0a032', { p: [-s * 0.01, -0.005, 0.02], s: [0.06 * big, s < 0 ? 0.06 : 0.035, 0.01], ol: 0, unlit: true });
-    part(g, G.ballLo, '#ffffff', { p: [-s * 0.012, -0.005, 0.026], s: [0.045 * big, s < 0 ? 0.045 : 0.025, 0.01], ol: 0, unlit: true });
-    part(g, G.ballLo, INK, { p: [-s * 0.02, -0.005, 0.03], s: [0.016, s < 0 ? 0.03 : 0.018, 0.008], ol: 0, unlit: true });
+    part(g, G.ballLo, '#f0a032', { p: [-s * 0.01, -0.005, 0.045], s: [0.06 * big, s < 0 ? 0.06 : 0.035, 0.01], ol: 0, unlit: true });
+    part(g, G.ballLo, '#ffffff', { p: [-s * 0.012, -0.005, 0.052], s: [0.045 * big, s < 0 ? 0.045 : 0.025, 0.01], ol: 0, unlit: true });
+    part(g, G.ballLo, INK, { p: [-s * 0.02, -0.005, 0.058], s: [0.016, s < 0 ? 0.03 : 0.018, 0.008], ol: 0, unlit: true });
   }
   grin(head, { p: [0.02, -0.13, 0.3], w: 0.17, h: 0.08, curve: 0.06, n: 8, rx: -0.35, tl: 0.45 });
   // the seaweed: a cap over the crown, drips over the face, fronds reaching out
-  part(head, G.ball, WEED, { p: [0, 0.14, -0.02], s: [0.38, 0.24, 0.35], ol: 0.06 });
+  part(head, G.ball, WEED, { p: [0, 0.17, -0.06], s: [0.37, 0.22, 0.33], ol: 0.06 });
   const fronds = [];
   for (const [x, y, z, dx, dy, dz] of [[-0.02, 0.2, 0.26, 0.02, -0.26, 0.1], [0.14, 0.2, 0.25, 0.04, -0.16, 0.06], [-0.26, 0.1, 0.17, -0.04, -0.24, 0.05], [0.28, 0.08, 0.15, 0.03, -0.2, 0.03]]) {
     tube(head, [[x, y, z], [x + dx * 0.5, y + dy * 0.5, z + dz], [x + dx, y + dy, z + dz * 0.8]], 0.055, 0.045, WEED, { ol: 0.02 });
@@ -166,11 +167,11 @@ U.drowned_ghoul = () => {
   for (let i = 0; i < 6; i++) {
     const s = i < 3 ? -1 : 1, k = i % 3;
     const f = new THREE.Group(); f.position.set(s * 0.26, 0.2 - k * 0.12, -0.04 - k * 0.04); head.add(f); fronds.push(f);
-    const L = 0.38 + (k === 1 ? 0.1 : 0), ex = s * L, ey = [0.2, 0.0, -0.18][k];
+    const L = 0.38 + (k === 1 ? 0.1 : 0), ex = s * L, ey = [0.06, -0.1, -0.26][k];
     tube(f, [[0, 0, 0], [ex * 0.4, ey * 0.4 + 0.06, -0.03], [ex * 0.75, ey * 0.8 - 0.03, -0.05], [ex, ey + 0.04, -0.03]], 0.065, 0.045, k === 1 ? WEED_D : WEED);
     part(f, G.ballLo, i % 2 ? TEAL2 : WEED, { p: [ex * 1.04, ey + 0.08, -0.03], s: [0.065, 0.075, 0.06], ol: 0.15 });
-    tube(f, [[ex * 0.6, ey * 0.6, -0.04], [ex * 0.68, ey * 0.6 + 0.12, -0.04], [ex * 0.62, ey * 0.6 + 0.2, -0.04]], 0.04, 0.035, WEED, { seg: 10 });
-    part(f, G.ballLo, TEAL2, { p: [ex * 0.62, ey * 0.6 + 0.23, -0.04], s: [0.045, 0.05, 0.045], ol: 0.15 });
+    tube(f, [[ex * 0.6, ey * 0.6, -0.04], [ex * 0.66, ey * 0.6 - 0.08, 0.0], [ex * 0.62, ey * 0.6 - 0.15, 0.02]], 0.04, 0.035, WEED, { seg: 10 });
+    part(f, G.ballLo, TEAL2, { p: [ex * 0.62, ey * 0.6 - 0.18, 0.02], s: [0.045, 0.05, 0.045], ol: 0.15 });
   }
   // wavy tentacles hanging below the head, splaying out as they fall
   const tents = [];
@@ -199,16 +200,16 @@ U.rot_stump = () => {
   const BARK = '#7c5c46', BARK_D = '#5e4434', BARK_L = '#a07e62', MOSS = '#9cb478', BONE = '#ece6d4', GLOW = '#7cf04a';
   // the hunched trunk
   part(body, G.ball, BARK, { p: [0, 0.72, -0.08], r: [0.5, 0, 0], s: [0.3, 0.38, 0.32], ol: 0.06 });
-  part(body, G.ball, MOSS, { p: [0, 0.64, 0.12], r: [0.5, 0, 0], s: [0.18, 0.2, 0.14], ol: 0.1 });
+  for (const [x, y] of [[-0.12, 0.7], [0.1, 0.62]]) part(body, G.ball, MOSS, { p: [x, y, 0.2], r: [0.5, 0, x * 3], s: [0.05, 0.14, 0.03], ol: 0 });
   for (let i = 0; i < 4; i++) tube(body, [[-0.15 + i * 0.1, 0.95, 0.08], [-0.17 + i * 0.11, 0.7, 0.2], [-0.14 + i * 0.1, 0.5, 0.12]], 0.012, 0.01, BARK_D, { ol: 0 });
   // the head, thrust forward: a long bone-white jaw of fangs under a bark brow
   const head = new THREE.Group(); head.position.set(0, 1.02, 0.28); head.rotation.x = 0.2; body.add(head);
   part(head, G.ball, BARK_L, { p: [0, 0.05, -0.05], s: [0.21, 0.2, 0.23], ol: 0.06 });
-  part(head, G.ball, BONE, { p: [0, -0.06, 0.17], s: [0.13, 0.1, 0.24], ol: 0.08 });
-  part(head, G.ball, BARK_L, { p: [0, 0.05, 0.15], s: [0.15, 0.075, 0.22], ol: 0.08 });
-  part(head, G.cone, BARK_L, { p: [0, 0.07, 0.36], r: [Math.PI / 2, 0, 0], s: [0.05, 0.1, 0.04], ol: 0.15 });
-  grin(head, { p: [0, -0.03, 0.385], w: 0.11, h: 0.1, curve: 0.04, n: 6, rx: -0.1, tl: 0.75 });
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) part(head, G.cone, '#ffffff', { p: [s * 0.115, -0.04, 0.3 - i * 0.07], r: [Math.PI, 0, 0], s: [0.016, 0.06, 0.016], ol: 0.4 });
+  part(head, G.ball, BONE, { p: [0, -0.06, 0.2], s: [0.13, 0.1, 0.27], ol: 0.08 });
+  part(head, G.ball, BARK_L, { p: [0, 0.05, 0.18], s: [0.15, 0.075, 0.25], ol: 0.08 });
+  part(head, G.cone, BARK_L, { p: [0, 0.07, 0.42], r: [Math.PI / 2, 0, 0], s: [0.05, 0.1, 0.04], ol: 0.15 });
+  grin(head, { p: [0, -0.03, 0.445], w: 0.1, h: 0.1, curve: 0.04, n: 6, rx: -0.1, tl: 0.75 });
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) part(head, G.cone, '#ffffff', { p: [s * 0.11, -0.04, 0.36 - i * 0.07], r: [Math.PI, 0, 0], s: [0.016, 0.06, 0.016], ol: 0.4 });
   const eyes = [], glows = [];
   for (const s of [-1, 1]) {
     glows.push(part(head, G.ballLo, '#b8f07a', { p: [s * 0.135, 0.12, 0.12], r: [0, s * 0.7, 0], s: [0.09, 0.08, 0.03], ol: 0, unlit: true }));
@@ -259,9 +260,9 @@ U.hopping_corpse = () => {
   // feet and legs below the robe
   for (const s of [-1, 1]) { part(body, G.cyl, SKIN, { p: [s * 0.13, 0.15, 0], s: [0.06, 0.2, 0.06], ol: 0.3 }); part(body, G.ball, SKIN, { p: [s * 0.14, 0.05, 0.07], s: [0.09, 0.05, 0.14], ol: 0.2 }); }
   // the robe: a flared gown, brown at the sides, a salmon trim, a knotted cord
-  part(body, new THREE.CylinderGeometry(0.24, 0.4, 0.62, 28), ROBE, { p: [0, 0.56, 0], ol: 0.05 });
+  part(body, new THREE.CylinderGeometry(0.24, 0.4, 0.62, 28), ROBE_D, { p: [0, 0.56, 0], ol: 0.05 });
+  part(body, new THREE.CylinderGeometry(0.245, 0.405, 0.6, 28, 1, true, -1.25, 2.5), ROBE, { p: [0, 0.565, 0], ol: 0 });
   part(body, new THREE.CylinderGeometry(0.405, 0.41, 0.05, 28), TRIM, { p: [0, 0.255, 0], ol: 0.05 });
-  for (const s of [-1, 1]) part(body, G.ball, ROBE_D, { p: [s * 0.3, 0.5, -0.02], s: [0.09, 0.28, 0.25], ol: 0.1 });
   part(body, G.ball, ROBE, { p: [0, 0.86, 0], s: [0.26, 0.12, 0.22], ol: 0.08 });
   tube(body, [[-0.18, 0.86, 0.15], [0, 0.72, 0.25], [0.12, 0.5, 0.31], [0.1, 0.27, 0.36]], 0.014, 0.014, TRIM, { ol: 0 });
   part(body, G.ballLo, TRIM, { p: [0.02, 0.78, 0.23], s: [0.04, 0.035, 0.03], ol: 0.3 });
@@ -274,30 +275,31 @@ U.hopping_corpse = () => {
   const eyes = [-1, 1].map((s) => sharpEye(head, s * 0.105, 0.0, 0.2, { w: 0.05, h: 0.04, sclera: '#f2d23a', iris: INK, slit: true, slant: 0.3 }));
   part(head, new THREE.CylinderGeometry(0.245, 0.245, 0.06, 28, 1, true), BAND, { p: [0, 0.1, 0], ol: 0.05 });
   // the official's hat: an upturned brown brim and a green crown with a knob
-  const brimG = new THREE.LatheGeometry([[0.12, 0], [0.32, -0.005], [0.38, 0.03], [0.4, 0.07], [0.36, 0.06], [0.3, 0.02], [0.12, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 32);
+  const brimG = new THREE.LatheGeometry([[0.12, 0], [0.3, -0.005], [0.38, 0.04], [0.42, 0.1], [0.38, 0.09], [0.3, 0.025], [0.12, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 32);
   part(head, brimG, ROBE_D, { p: [0, 0.16, 0], ol: 0.04 });
-  part(head, new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), ROBE, { p: [0, 0.17, 0], s: [0.23, 0.2, 0.22], ol: 0.05 });
-  part(head, G.ball, TRIM, { p: [0, 0.4, 0], s: [0.04, 0.04, 0.04], ol: 0.3 });
+  part(head, new THREE.CylinderGeometry(0.06, 0.23, 0.3, 28), ROBE, { p: [0, 0.32, 0], ol: 0.05 });
+  part(head, G.ball, ROBE, { p: [0, 0.47, 0], s: [0.06, 0.04, 0.06], ol: 0.3 });
   // the talisman hanging from the brim over its face
   const tal = new THREE.Group(); tal.position.set(0.0, 0.19, 0.26); head.add(tal);
-  part(tal, new RoundedBoxGeometry(0.11, 0.32, 0.01, 1, 0.004), PAPER, { p: [0, -0.16, 0], ol: 0.02 });
+  part(tal, new RoundedBoxGeometry(0.13, 0.36, 0.01, 1, 0.004), PAPER, { p: [0, -0.16, 0], ol: 0.02 });
   for (const [y, w] of [[-0.06, 0.06], [-0.11, 0.04], [-0.16, 0.06], [-0.21, 0.03], [-0.26, 0.05]]) part(tal, G.cyl, '#b03a24', { p: [0, y, 0.008], r: [0, 0, Math.PI / 2], s: [0.006, w, 0.002], ol: 0, unlit: true });
   part(tal, G.cyl, '#b03a24', { p: [0, -0.16, 0.009], s: [0.006, 0.22, 0.002], ol: 0, unlit: true });
   // the arms held out, wide brown-lined sleeves, green hands with spread fingers
   const arms = [-1, 1].map((s) => {
-    const a = new THREE.Group(); a.position.set(s * 0.24, 0.86, 0.02); a.rotation.set(-1.2, 0, s * -0.25); body.add(a);
-    part(a, new THREE.CylinderGeometry(0.07, 0.13, 0.36, 18, 1, true), ROBE, { p: [0, -0.18, 0], ol: 0.05 });
-    part(a, new THREE.CylinderGeometry(0.128, 0.128, 0.02, 18, 1, true), ROBE_D, { p: [0, -0.36, 0], ol: 0 });
-    const hand = new THREE.Group(); hand.position.set(0, -0.42, 0); a.add(hand);
-    part(hand, G.ball, SKIN, { s: [0.07, 0.07, 0.035], ol: 0.2 });
-    for (let i = 0; i < 4; i++) part(hand, G.cap, SKIN, { p: [(i - 1.5) * 0.035, -0.08, 0], r: [0, 0, (i - 1.5) * 0.18], s: [0.024, 0.06, 0.024], ol: 0.4 });
-    part(hand, G.cap, SKIN, { p: [s * -0.07, -0.02, 0], r: [0, 0, s * 1.0], s: [0.024, 0.05, 0.024], ol: 0.4 });
+    const a = new THREE.Group(); a.position.set(s * 0.24, 0.86, 0.02); a.rotation.set(-1.6, 0, s * 0.55); body.add(a);
+    part(a, new THREE.CylinderGeometry(0.075, 0.15, 0.4, 18), ROBE, { p: [0, -0.2, 0], ol: 0.05 });
+    part(a, new THREE.CylinderGeometry(0.135, 0.135, 0.02, 18), ROBE_D, { p: [0, -0.4, 0], ol: 0 });
+    part(a, new THREE.CylinderGeometry(0.152, 0.152, 0.03, 18, 1, true), TRIM, { p: [0, -0.39, 0], ol: 0 });
+    const hand = new THREE.Group(); hand.position.set(0, -0.47, 0); hand.rotation.y = s * 0.6; a.add(hand);
+    part(hand, G.ball, SKIN, { s: [0.085, 0.085, 0.04], ol: 0.2 });
+    for (let i = 0; i < 4; i++) part(hand, G.cap, SKIN, { p: [(i - 1.5) * 0.045, -0.1, 0], r: [0, 0, (i - 1.5) * 0.25], s: [0.03, 0.08, 0.03], ol: 0.4 });
+    part(hand, G.cap, SKIN, { p: [s * -0.085, -0.03, 0], r: [0, 0, s * 1.1], s: [0.03, 0.06, 0.03], ol: 0.4 });
     return a;
   });
   return { root, update(t, moving) {
     const h = hop(body, t, moving, { rate: 1.4, height: 0.42, squash: 0.15 });
     tal.rotation.x = -0.15 - h * 0.6 + Math.sin(t * 3) * 0.05;
-    for (const [i, a] of arms.entries()) a.rotation.x = -1.3 + h * 0.12 + Math.sin(t * 2 + i) * 0.03;
+    for (const [i, a] of arms.entries()) a.rotation.x = -1.6 + h * 0.15 + Math.sin(t * 2 + i) * 0.03;
     blink(t, eyes, 3.3, 0.6);
   } };
 };
@@ -320,29 +322,35 @@ U.bone_knight = () => {
   part(body, new THREE.CylinderGeometry(0.2, 0.28, 0.16, 20), GOLD_D, { p: [0, 0.66, 0], ol: 0.06 });
   part(body, new RoundedBoxGeometry(0.2, 0.22, 0.06, 2, 0.02), GOLD, { p: [0, 0.6, 0.2], r: [0.15, 0, 0], ol: 0.04 });
   part(body, G.ball, GOLD, { p: [0, 0.9, 0], s: [0.24, 0.22, 0.18], ol: 0.06 });
-  for (let i = 0; i < 4; i++) part(body, new THREE.TorusGeometry(0.2 - i * 0.015, 0.018, 6, 24, Math.PI * 0.9), GOLD_L, { p: [0, 0.98 - i * 0.07, 0.04], r: [0, 0, Math.PI * 0.05], s: [1, 0.6, 0.9], ol: 0.3 });
+  part(body, G.ball, '#5a4420', { p: [0, 0.9, 0.05], s: [0.2, 0.19, 0.15], ol: 0 });
+  for (let i = 0; i < 4; i++) part(body, new THREE.TorusGeometry(0.19 - i * 0.012, 0.024, 6, 24, Math.PI * 1.1), GOLD_L, { p: [0, 1.0 - i * 0.065, 0.06], r: [0, 0, -Math.PI * 0.05], s: [1, 0.55, 0.85], ol: 0.3 });
+  part(body, new RoundedBoxGeometry(0.06, 0.3, 0.06, 2, 0.02), GOLD, { p: [0, 0.9, 0.17], ol: 0.04 });
   // the helm: a gold dome, a crest spike, a skull face with red eyes behind the visor
   const head = new THREE.Group(); head.position.set(0, 1.22, 0.02); body.add(head);
-  part(head, G.ball, GOLD, { s: [0.17, 0.17, 0.17], ol: 0.08 });
-  part(head, G.ball, BONE, { p: [0, -0.05, 0.1], s: [0.1, 0.1, 0.09], ol: 0.15 });
-  part(head, new RoundedBoxGeometry(0.2, 0.05, 0.08, 2, 0.02), GOLD_D, { p: [0, 0.04, 0.12], ol: 0.05 });
+  part(head, G.ball, GOLD, { p: [0, 0.03, -0.03], s: [0.18, 0.18, 0.18], ol: 0.08 });
+  part(head, G.ball, '#2a2014', { p: [0, -0.04, 0.08], s: [0.13, 0.13, 0.11], ol: 0 });
+  part(head, G.ball, BONE, { p: [0, -0.05, 0.1], s: [0.1, 0.11, 0.1], ol: 0.15 });
+  part(head, G.cone, GOLD, { p: [0, 0.07, 0.15], r: [Math.PI / 2 + 0.4, 0, 0], s: [0.13, 0.12, 0.04], ol: 0.12 });
   const eyes = [];
-  for (const s of [-1, 1]) eyes.push(part(head, G.ballLo, '#ff3a1c', { p: [s * 0.045, -0.02, 0.18], r: [0, 0, s * 0.4], s: [0.028, 0.018, 0.01], ol: 0, unlit: true }));
-  grin(head, { p: [0, -0.1, 0.17], w: 0.06, h: 0.035, curve: 0.01, n: 5, block: true, rx: -0.2 });
+  for (const s of [-1, 1]) { part(head, G.ballLo, INK, { p: [s * 0.042, -0.03, 0.188], r: [0, s * 0.3, s * 0.4], s: [0.036, 0.026, 0.012], ol: 0, unlit: true }); eyes.push(part(head, G.ballLo, '#ff3a1c', { p: [s * 0.042, -0.03, 0.198], r: [0, s * 0.3, s * 0.4], s: [0.026, 0.018, 0.01], ol: 0, unlit: true })); }
+  part(head, G.cone, INK, { p: [0, -0.08, 0.2], r: [Math.PI, 0, 0], s: [0.012, 0.02, 0.006], ol: 0, unlit: true });
+  grin(head, { p: [0, -0.115, 0.185], w: 0.065, h: 0.035, curve: 0.012, n: 5, block: true, rx: -0.25 });
   part(head, G.cone, GOLD_L, { p: [0, 0.24, -0.02], s: [0.04, 0.18, 0.04], ol: 0.2 });
   part(head, G.ball, GOLD, { p: [0, 0.15, -0.02], s: [0.03, 0.06, 0.1], ol: 0.2 });
   for (const s of [-1, 1]) part(head, G.cone, GOLD, { p: [s * 0.15, 0.08, -0.03], r: [0, 0, s * -0.6], s: [0.035, 0.14, 0.03], ol: 0.2 });
   // great spiked pauldrons
   for (const s of [-1, 1]) {
-    part(body, G.ball, GOLD, { p: [s * 0.3, 1.02, 0], s: [0.16, 0.13, 0.17], ol: 0.08 });
-    part(body, G.cone, GOLD_L, { p: [s * 0.38, 1.18, -0.02], r: [0, 0, s * -0.5], s: [0.05, 0.22, 0.05], ol: 0.2 });
-    part(body, G.cone, GOLD, { p: [s * 0.44, 1.08, -0.06], r: [0, 0, s * -1.1], s: [0.04, 0.16, 0.04], ol: 0.2 });
+    part(body, G.ball, GOLD, { p: [s * 0.3, 1.02, 0], s: [0.17, 0.14, 0.18], ol: 0.08 });
+    part(body, G.ball, GOLD_L, { p: [s * 0.32, 1.08, 0.04], s: [0.1, 0.05, 0.12], ol: 0.15 });
+    const fin = smoothShape([[0, 0], [0.12, 0.08], [0.32, 0.34], [0.2, 0.12], [0.3, 0.1], [0.12, -0.02]], 4);
+    part(body, sslab(fin, 0.035), GOLD_L, { p: [s * 0.36, 1.08, -0.06], r: [0, s * 0.3, 0], s: [s, 1, 1], ol: 0.03 });
+    part(body, G.cone, GOLD, { p: [s * 0.44, 1.02, -0.02], r: [0, 0, s * -1.2], s: [0.04, 0.16, 0.04], ol: 0.2 });
   }
   // the sword arm (its right, -x): gauntlet and a long blade raised across the body
   const sword = new THREE.Group(); sword.position.set(-0.32, 0.95, 0.05); body.add(sword);
   part(sword, G.cap, GOLD, { p: [-0.02, -0.15, 0.05], r: [0.5, 0, 0.2], s: [0.12, 0.2, 0.12], ol: 0.12 });
   part(sword, G.ball, GOLD_D, { p: [-0.02, -0.3, 0.18], s: [0.08, 0.08, 0.08], ol: 0.2 });
-  const blade = new THREE.Group(); blade.position.set(-0.02, -0.3, 0.2); blade.rotation.set(0.2, 0, -0.7); sword.add(blade);
+  const blade = new THREE.Group(); blade.position.set(-0.02, -0.3, 0.2); blade.rotation.set(0.35, 0, 0.4); sword.add(blade);
   part(blade, G.cyl, GOLD_D, { p: [0, -0.06, 0], s: [0.022, 0.16, 0.022], ol: 0.4 });
   part(blade, G.ball, GOLD, { p: [0, -0.15, 0], s: [0.035, 0.035, 0.035], ol: 0.3 });
   part(blade, new RoundedBoxGeometry(0.22, 0.04, 0.05, 1, 0.012), GOLD, { p: [0, 0.03, 0], ol: 0.04 });
@@ -370,30 +378,30 @@ U.wailing_ghost = () => {
   const SHEET = '#dbe6ea', SHADE = '#a9b0c8', TEAL = '#33c2b6', BELLY = '#8e9298', MOUTH = '#3e3a64';
   const fly = new THREE.Group(); fly.position.y = 0.2; body.add(fly);
   const g = new THREE.SphereGeometry(1, 48, 32), pa = g.attributes.position, v = new THREE.Vector3();
-  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); const y = v.y; const k = y > 0 ? 1 - 0.62 * Math.pow(y, 1.6) : 1 + 0.05 * y; v.x *= k; v.z *= k; v.y = y > 0 ? y * 1.25 : y * 0.9; pa.setXYZ(i, v.x, v.y, v.z); }
+  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); const y = v.y; const k = y > 0 ? 1 - 0.55 * Math.pow(y, 1.8) : 1 + 0.08 * y; v.x *= k; v.z *= k; v.y = y > 0 ? y * 1.2 : y * 0.9; if (y > 0.6) v.z += (y - 0.6) * 0.25; pa.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals();
-  part(fly, g, SHEET, { p: [0, 0.55, 0], s: [0.48, 0.55, 0.45], ol: 0.05 });
-  part(fly, G.ball, SHADE, { p: [0, 0.18, -0.02], s: [0.42, 0.18, 0.4], ol: 0.06 });
-  // the grey belly patch and the teal sash wrapping round
-  part(fly, G.ball, BELLY, { p: [-0.06, 0.38, 0.33], r: [0, -0.15, 0], s: [0.26, 0.2, 0.1], ol: 0.1 });
-  const sash = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 8, 40), toon(TEAL)); sash.position.set(0, 0.3, 0); sash.rotation.set(Math.PI / 2 + 0.35, -0.25, 0); sash.scale.set(1, 0.95, 1); outline(sash, 0.02); fly.add(sash);
-  // the overhanging brow, teal eyes and the big wailing mouth
-  part(fly, G.ball, SHEET, { p: [0, 0.82, 0.26], s: [0.3, 0.08, 0.14], ol: 0.1 });
+  part(fly, g, SHEET, { p: [0, 0.55, 0], s: [0.5, 0.55, 0.46], ol: 0.05 });
+  part(fly, G.ball, SHADE, { p: [0, 0.16, -0.02], s: [0.44, 0.17, 0.41], ol: 0.06 });
+  // the big grey belly and the teal sash slung diagonally round
+  part(fly, G.ball, BELLY, { p: [-0.04, 0.3, 0.33], r: [0.1, -0.1, 0], s: [0.3, 0.2, 0.13], ol: 0.1 });
+  const sash = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.04, 8, 48), toon(TEAL)); sash.position.set(0, 0.36, 0); sash.rotation.set(Math.PI / 2 + 0.2, 0.5, 0); outline(sash, 0.02); fly.add(sash);
+  // the heavy brow and snout ridge, round teal eyes, the big wailing mouth of square teeth
+  part(fly, G.ball, SHEET, { p: [0, 0.83, 0.33], s: [0.26, 0.07, 0.11], ol: 0.1 });
+  part(fly, G.ball, SHEET, { p: [0, 0.71, 0.43], r: [0.3, 0, 0], s: [0.06, 0.1, 0.06], ol: 0.15 });
   const eyes = [];
   for (const s of [-1, 1]) {
-    const e = new THREE.Group(); e.position.set(s * 0.16, 0.77, 0.34); fly.add(e); eyes.push(e);
-    part(e, G.ballLo, TEAL, { s: [0.07, 0.06, 0.05], ol: 0.3 });
-    part(e, G.ballLo, '#8fe8de', { p: [-s * 0.015, 0.015, 0.035], s: [0.025, 0.02, 0.015], ol: 0, unlit: true });
+    const e = new THREE.Group(); e.position.set(s * 0.14, 0.77, 0.39); e.rotation.y = s * 0.35; fly.add(e); eyes.push(e);
+    part(e, G.ballLo, TEAL, { s: [0.065, 0.055, 0.045], ol: 0.3 });
+    part(e, G.ballLo, '#9ff0e8', { p: [-s * 0.012, 0.015, 0.035], s: [0.022, 0.018, 0.012], ol: 0, unlit: true });
   }
-  const mouth = new THREE.Group(); mouth.position.set(0, 0.6, 0.38); mouth.rotation.x = -0.15; fly.add(mouth);
-  part(mouth, G.ball, MOUTH, { s: [0.17, 0.12, 0.05], ol: 0.15 });
-  for (let i = 0; i < 5; i++) part(mouth, new RoundedBoxGeometry(0.05, 0.06, 0.02, 1, 0.01), '#ffffff', { p: [-0.1 + i * 0.05, 0.065 - Math.abs(i - 2) * 0.008, 0.035], ol: 0.03 });
-  for (let i = 0; i < 4; i++) part(mouth, new RoundedBoxGeometry(0.045, 0.05, 0.02, 1, 0.01), '#ffffff', { p: [-0.075 + i * 0.05, -0.07, 0.035], ol: 0.03 });
-  part(fly, G.ball, SHEET, { p: [0, 0.69, 0.4], s: [0.1, 0.05, 0.05], ol: 0.2 });
+  const mouth = new THREE.Group(); mouth.position.set(0, 0.56, 0.42); mouth.rotation.x = -0.12; fly.add(mouth);
+  part(mouth, G.ball, MOUTH, { s: [0.25, 0.14, 0.05], ol: 0.15 });
+  for (let i = 0; i < 6; i++) part(mouth, new RoundedBoxGeometry(0.065, 0.075, 0.02, 1, 0.01), '#ffffff', { p: [-0.16 + i * 0.064, 0.07 - Math.abs(i - 2.5) * 0.012, 0.042], ol: 0.03 });
+  for (let i = 0; i < 5; i++) part(mouth, new RoundedBoxGeometry(0.058, 0.06, 0.02, 1, 0.01), '#ffffff', { p: [-0.128 + i * 0.064, -0.075 + Math.abs(i - 2) * 0.01, 0.038], ol: 0.03 });
   // the trailing tail, curling up behind with a teal flame tip
   const tail = new THREE.Group(); tail.position.set(0.2, 0.25, -0.2); fly.add(tail);
   tube(tail, [[0, 0, 0], [0.2, -0.05, -0.15], [0.42, 0.05, -0.25], [0.55, 0.3, -0.25], [0.58, 0.5, -0.2]], 0, 0, SHEET, { rf: (t) => 0.16 * (1 - t) + 0.03, seg: 32 });
-  const tip = flame(tail, { p: [0.58, 0.48, -0.2], h: 0.32, w: 0.09, bx: 0.08, r: [0, 0, -0.2], color: TEAL, inner: '#7fe6dc' });
+  const tip = flame(tail, { p: [0.58, 0.46, -0.2], h: 0.4, w: 0.12, bx: 0.1, r: [0, 0, -0.2], color: TEAL, inner: '#7fe6dc' });
   return { root, update(t, moving) {
     fly.position.y = 0.2 + Math.sin(t * 2) * 0.07; fly.rotation.z = Math.sin(t * 1.3) * 0.05; body.rotation.x = moving ? 0.12 : 0;
     tail.rotation.y = Math.sin(t * 2.4) * 0.3; tail.rotation.x = Math.sin(t * 1.9) * 0.1;
@@ -476,15 +484,18 @@ U.frost_mummy = () => {
   wrapped(body, [0, 0.5, -0.08], [0, 0.95, 0.05], 0.27, 0.24, BAND, 5);
   part(body, G.ball, BAND_D, { p: [0, 0.55, -0.06], s: [0.26, 0.12, 0.24], ol: 0.08 });
   const head = new THREE.Group(); head.position.set(0, 1.1, 0.14); body.add(head);
-  const hoodG = new THREE.SphereGeometry(1, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.62);
-  part(head, hoodG, HOOD, { p: [0, 0.02, -0.04], r: [-0.25, 0, 0], s: [0.27, 0.3, 0.27], ol: 0.05 });
-  part(head, G.cone, HOOD, { p: [0, 0.26, -0.12], r: [-0.6, 0, 0], s: [0.1, 0.22, 0.1], ol: 0.12 });
-  part(head, G.ball, BAND, { s: [0.21, 0.19, 0.2], ol: 0.07 });
-  part(head, G.ball, CYAN, { p: [0, 0.08, 0.1], s: [0.15, 0.06, 0.12], ol: 0.1 });
-  for (let i = 0; i < 3; i++) part(head, G.cyl, '#1d7f8c', { p: [0, 0.06 + i * 0.025, 0.215], r: [0, 0, Math.PI / 2], s: [0.006, 0.18 - i * 0.03, 0.006], ol: 0, unlit: true });
-  part(head, G.ball, BAND, { p: [-0.07, 0.04, 0.13], r: [0, 0, 0.4], s: [0.12, 0.05, 0.1], ol: 0.12 });
-  const eyes = [sharpEye(head, 0.08, 0.03, 0.19, { w: 0.05, h: 0.035, sclera: '#ffffff', iris: '#e8c020', ir: 0.7, slant: 0.35 })];
-  grin(head, { p: [0, -0.08, 0.19], w: 0.14, h: 0.09, curve: 0.05, n: 7, rx: -0.25, tl: 0.55, mouth: '#20343a' });
+  // the hood: a peaked cowl behind the head that flows down into a ragged cape
+  part(head, G.ball, HOOD, { p: [0, 0.06, -0.09], s: [0.29, 0.3, 0.27], ol: 0.05 });
+  part(head, G.cone, HOOD, { p: [0, 0.32, -0.16], r: [-0.5, 0, 0], s: [0.12, 0.24, 0.11], ol: 0.12 });
+  const capePts = smoothShape([[-0.3, 0.1], [0.3, 0.1], [0.42, -0.4], [0.32, -0.62], [0.2, -0.5], [0.08, -0.72], [-0.06, -0.52], [-0.2, -0.7], [-0.3, -0.48], [-0.44, -0.55]], 5);
+  const cape = new THREE.Group(); cape.position.set(0, 1.08, -0.2); cape.rotation.x = 0.25; body.add(cape);
+  part(cape, sslab(capePts, 0.04), HOOD, { ol: 0.03 });
+  part(head, G.ball, BAND, { p: [0, -0.01, 0.03], s: [0.21, 0.2, 0.2], ol: 0.07 });
+  part(head, G.ball, CYAN, { p: [0, 0.09, 0.1], s: [0.17, 0.07, 0.13], ol: 0.1 });
+  for (let i = 0; i < 3; i++) part(head, G.cyl, '#1d7f8c', { p: [0, 0.075 + i * 0.025, 0.225], r: [0, 0, Math.PI / 2], s: [0.006, 0.2 - i * 0.04, 0.006], ol: 0, unlit: true });
+  part(head, G.ball, BAND, { p: [-0.08, 0.03, 0.16], r: [0, 0, 0.45], s: [0.13, 0.05, 0.08], ol: 0.12 });
+  const eyes = [sharpEye(head, 0.085, 0.025, 0.2, { w: 0.055, h: 0.04, sclera: '#ffffff', iris: '#e8c020', ir: 0.75, slant: 0.35 })];
+  grin(head, { p: [0, -0.085, 0.215], w: 0.16, h: 0.1, curve: 0.05, n: 7, rx: -0.3, tl: 0.6, mouth: '#20343a' });
   // claw arms: one raised high, one reaching low
   const arms = [-1, 1].map((s) => {
     const a = new THREE.Group(); a.position.set(s * 0.26, 0.92, 0.04); body.add(a);
@@ -497,7 +508,7 @@ U.frost_mummy = () => {
   const strips = [];
   for (const [x, y, z, s] of [[0.2, 0.85, -0.15, 1], [-0.22, 0.75, -0.15, -1], [0.05, 1.18, -0.1, 1]]) {
     const st = new THREE.Group(); st.position.set(x, y, z); body.add(st); strips.push(st);
-    tube(st, [[0, 0, 0], [s * 0.12, -0.05, -0.18], [s * 0.28, 0.06, -0.3], [s * 0.4, -0.02, -0.45]], 0.035, 0.02, BAND, { s: [1, 0.45, 1], seg: 20, rad: 8 });
+    tube(st, [[0, 0, 0], [s * 0.12, -0.05, -0.18], [s * 0.28, 0.06, -0.3], [s * 0.4, -0.02, -0.45]], 0.06, 0.04, BAND, { sq: [1, 0.3, 1], seg: 20, rad: 8 });
   }
   // frost shards circling
   const ring = new THREE.Group(); body.add(ring);
@@ -508,7 +519,7 @@ U.frost_mummy = () => {
     legs[0].rotation.x = s * 0.3; legs[1].rotation.x = -s * 0.3;
     arms[1].rotation.x = Math.sin(t * 2.2) * 0.15; arms[0].rotation.z = Math.sin(t * 1.6) * 0.1;
     strips.forEach((st, i) => { st.rotation.y = Math.sin(t * 4 + i * 2) * 0.35; st.rotation.x = Math.sin(t * 3 + i) * 0.15; });
-    ring.rotation.y = t * 0.6;
+    cape.rotation.x = 0.25 + Math.sin(t * 2.4) * 0.08; ring.rotation.y = t * 0.6;
     blink(t, eyes, 3.9, 0.2);
   } };
 };
@@ -516,11 +527,11 @@ U.frost_mummy = () => {
 // ---- 沙木乃伊: a crawling tan mummy, a cream head-wrap with a ringed horn, loose strips streaming, sand pouring out ----
 U.sand_mummy = () => {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const BAND = '#d8b47a', BAND_D = '#9a7a50', WRAP = '#f2e8cc', HORN = '#e6c45c', SAND = '#e8a845';
+  const BAND = '#d8b47a', BAND_D = '#9a7a50', WRAP = '#f2e8cc', HORN = '#e6c45c', SAND = '#e6bc5c';
   // the low crawling torso
   wrapped(body, [0, 0.55, -0.35], [0, 0.78, 0.08], 0.24, 0.22, BAND, 5);
   // the head under its cream wrap, the ringed horn curling over it
-  const head = new THREE.Group(); head.position.set(0, 0.92, 0.25); head.rotation.x = 0.35; body.add(head);
+  const head = new THREE.Group(); head.position.set(0, 0.92, 0.25); head.rotation.x = 0.15; body.add(head);
   part(head, G.ball, BAND, { s: [0.18, 0.2, 0.2], ol: 0.07 });
   part(head, new THREE.CylinderGeometry(0.2, 0.2, 0.09, 24, 1, true), WRAP, { p: [0, 0.07, 0], r: [0.3, 0, 0], ol: 0.05 });
   part(head, new THREE.CylinderGeometry(0.205, 0.205, 0.07, 24, 1, true), WRAP, { p: [0, -0.05, 0.01], r: [-0.2, 0, 0.2], ol: 0.05 });
@@ -534,7 +545,7 @@ U.sand_mummy = () => {
   const strips = [];
   for (const [x, y, z, s, L] of [[0.12, 0.12, -0.1, 1, 0.7], [-0.12, 0.14, -0.08, -1, 0.6], [0.02, 0.18, -0.15, 1, 0.5]]) {
     const st = new THREE.Group(); st.position.set(x, y, z); head.add(st); strips.push(st);
-    tube(st, [[0, 0, 0], [s * 0.15, 0.2, -0.15], [s * 0.3, 0.3, -L * 0.6], [s * 0.42, 0.25, -L]], 0.035, 0.025, BAND, { s: [1, 0.4, 1], seg: 20, rad: 8 });
+    tube(st, [[0, 0, 0], [s * 0.12, 0.05, -0.2], [s * 0.25, -0.02, -L * 0.6], [s * 0.36, 0.06, -L]], 0.055, 0.035, BAND, { sq: [1, 0.3, 1], seg: 20, rad: 8 });
   }
   // long arms clawing at the ground, crouched legs
   const arms = [-1, 1].map((s) => {
@@ -574,13 +585,13 @@ U.ghost_bat = () => {
   const TEAL = '#5ad8ca', PINK = '#d86a9c', LAV = '#8a7cbc', BONE = '#f6f2f0', BELLY = '#9c9ea6', GLOW = '#3af0f0';
   const fly = new THREE.Group(); fly.position.y = 0.85; body.add(fly);
   part(fly, G.ball, TEAL, { s: [0.36, 0.4, 0.3], ol: 0.06 });
-  part(fly, G.ball, PINK, { p: [0, -0.05, -0.08], s: [0.34, 0.34, 0.25], ol: 0 });
+  part(fly, G.ball, PINK, { p: [0, -0.05, -0.04], s: [0.33, 0.34, 0.26], ol: 0 });
   part(fly, G.ball, BELLY, { p: [-0.04, -0.12, 0.2], s: [0.22, 0.24, 0.12], ol: 0.1 });
   // a flame hood rising behind the skull
   part(fly, G.cone, TEAL, { p: [0, 0.45, -0.08], r: [-0.25, 0, 0], s: [0.24, 0.45, 0.2], ol: 0.08 });
   for (const s of [-1, 1]) part(fly, G.cone, TEAL, { p: [s * 0.25, 0.32, -0.05], r: [0, 0, s * -0.6], s: [0.09, 0.3, 0.08], ol: 0.12 });
   // the skull
-  const head = new THREE.Group(); head.position.set(0.02, 0.22, 0.2); fly.add(head);
+  const head = new THREE.Group(); head.position.set(0.02, 0.22, 0.2); head.scale.setScalar(1.2); fly.add(head);
   part(head, G.ball, BONE, { s: [0.2, 0.21, 0.18], ol: 0.07 });
   part(head, G.ball, BONE, { p: [0, -0.15, 0.04], s: [0.13, 0.08, 0.12], ol: 0.12 });
   for (const s of [-1, 1]) part(head, G.ballLo, PINK, { p: [s * 0.13, -0.08, 0.1], s: [0.06, 0.05, 0.05], ol: 0, unlit: true });
@@ -703,14 +714,14 @@ U.scarecrow_zombie = () => {
   for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; part(body, G.ball, i % 2 ? LEAF : LEAF_D, { p: [Math.sin(a) * 0.22, 0.92, Math.cos(a) * 0.18], r: [Math.cos(a) * 0.9, 0, -Math.sin(a) * 0.9], s: [0.1, 0.03, 0.14], ol: 0.15 }); }
   tube(body, [[-0.05, 0.9, 0.2], [0.0, 0.84, 0.25], [0.04, 0.76, 0.26]], 0.012, 0.01, BURLAP, { ol: 0, seg: 8 });
   // the sack head: one stitched button eye, one shiny black eye, a stitched mouth full of fangs
-  const head = new THREE.Group(); head.position.set(0, 1.18, 0.03); body.add(head);
+  const head = new THREE.Group(); head.position.set(0, 1.2, 0.03); head.scale.setScalar(1.15); body.add(head);
   part(head, G.ball, SACK, { s: [0.3, 0.27, 0.27], ol: 0.06 });
   part(head, G.ball, SACK_D, { p: [0, -0.1, 0.02], s: [0.26, 0.15, 0.24], ol: 0 });
   const button = new THREE.Group(); button.position.set(-0.13, 0.05, 0.235); button.rotation.set(0, -0.5, 0); head.add(button);
   part(button, G.cyl, '#7a5a3a', { r: [Math.PI / 2, 0, 0], s: [0.065, 0.02, 0.065], ol: 0.2 });
   for (const r of [0.6, -0.6]) part(button, G.cyl, '#3a2814', { p: [0, 0, 0.012], r: [0, 0, r], s: [0.008, 0.09, 0.004], ol: 0, unlit: true });
   const eyes = [eye(head, 0.12, 0.05, 0.235, 0.065)];
-  const mouth = grin(head, { p: [0, -0.07, 0.25], w: 0.17, h: 0.1, curve: 0.04, n: 6, rx: -0.15, tl: 0.65, mouth: '#2a2018', teeth: '#f6f2e0' });
+  const mouth = grin(head, { p: [0, -0.07, 0.25], w: 0.19, h: 0.13, curve: 0.04, n: 6, rx: -0.15, tl: 0.7, mouth: '#2a2018', teeth: '#f6f2e0' });
   for (let i = 0; i < 7; i++) part(head, G.cyl, BURLAP, { p: [-0.15 + i * 0.05, -0.06 + Math.abs(i - 3) * 0.008, 0.275], s: [0.008, 0.07, 0.008], ol: 0.6 });
   // the leafy hat
   part(head, G.cyl, COAT_D, { p: [0, 0.2, -0.02], r: [-0.15, 0, 0.12], s: [0.3, 0.03, 0.28], ol: 0.06 });

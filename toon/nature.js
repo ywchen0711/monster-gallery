@@ -431,16 +431,16 @@ N.iron_cactus = () => {
   grin(body, [0, 0.46, 0.64], 0.3, 0.2, { n: 7, bend: 0.8 });
   for (const s of [-1, 1]) part(body, G.cyl, INK, { p: [s * 0.33, 0.5, 0.6], r: [0, 0, s * 0.6], s: [0.01, 0.07, 0.01], ol: 0, unlit: true });
   // the cactus head
-  const head = new THREE.Group(); head.position.set(0, 0.84, -0.02); body.add(head);
+  const head = new THREE.Group(); head.position.set(0, 0.8, -0.02); body.add(head);
   part(head, G.ball, CAC, { s: [0.42, 0.38, 0.38], ol: 0.06 });
   for (const a of [-0.9, -0.3, 0.3, 0.9]) { const m = part(head, G.ball, CACD, { p: [Math.sin(a) * 0.36, 0.08, Math.cos(a) * 0.33], s: [0.02, 0.28, 0.02], ol: 0 }); m.rotation.y = a; }
-  const eyes = [-1, 1].map((s) => sharpEye(head, s * 0.17, 0.06, 0.32, 0.15, s, { h: 1.25, tilt: 0.15, ry: s * 0.4, brow: '#8a7030', pr: 1.5, browUp: 0.05 }));
+  const eyes = [-1, 1].map((s) => sharpEye(head, s * 0.17, 0.06, 0.32, 0.15, s, { h: 1.25, tilt: 0.15, ry: s * 0.4, brow: INK, pr: 1.5, browUp: 0.05 }));
   part(head, G.cone, CACD, { p: [0, -0.05, 0.37], r: [0.3, 0, 0], s: [0.05, 0.1, 0.04], ol: 0.3 });
   for (let i = 0; i < 14; i++) { const q = ell([0, 0, 0], [0.42, 0.38, 0.38], i * 2.4 + 0.6, 0.15 + (i % 4) * 0.33); if (q.n.z > 0.75 && q.n.y < 0.6) continue; spike(head, q.p, [q.n.x, q.n.y, q.n.z], 0.32, 0.07, SPK); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + 0.35, y = 0.2 + (i % 3) * 0.14, r = 0.62 + (y > 0.3 ? 0.04 : -0.04); if (Math.abs(Math.sin(a)) < 0.45 && Math.cos(a) > 0) continue; spike(body, [Math.sin(a) * r, y, Math.cos(a) * r], [Math.sin(a), 0.15, Math.cos(a)], 0.2, 0.05, SPK); }
   return { root, update(t, moving) {
     hop(body, t, moving, { rate: 1.3, height: 0.22, squash: 0.1 });
-    head.position.y = 0.84 + (moving ? 0 : Math.sin(t * 2) * 0.02);
+    head.position.y = 0.8 + (moving ? 0 : Math.sin(t * 2) * 0.02);
     head.rotation.z = moving ? Math.sin(t * 9) * 0.06 : Math.sin(t * 1.1) * 0.04;
     blink(t, eyes, 4, 1.5);
   } };
@@ -534,10 +534,10 @@ N.coral_imp = () => {
   const PINK = '#e2707e', TURQ = '#3cc6c0', PINKL = '#f0a0b0';
   const core = new THREE.Group(); core.position.y = 0.85; body.add(core);
   part(core, G.ball, '#c85a6e', { s: [0.26, 0.26, 0.22], ol: 0.06 });
-  const st = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = i % 2 ? 0.07 : 0.15; st.push([Math.sin(a) * r, Math.cos(a) * r]); }
-  part(core, new THREE.TorusGeometry(0.17, 0.03, 8, 24), '#2a3a4a', { p: [0, 0, 0.17], ol: 0 });
-  part(core, G.cyl, INK, { p: [0, 0, 0.17], r: [Math.PI / 2, 0, 0], s: [0.17, 0.02, 0.17], ol: 0, unlit: true });
-  const star = part(core, slab(smoothShape(st, 3), 0.02), '#ffffff', { p: [0, 0, 0.19], ol: 0, unlit: true });
+  const st = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = i % 2 ? 0.08 : 0.18; st.push([Math.sin(a) * r, Math.cos(a) * r]); }
+  part(core, new THREE.TorusGeometry(0.2, 0.035, 8, 24), '#2a3a4a', { p: [0, 0, 0.18], ol: 0 });
+  part(core, G.cyl, INK, { p: [0, 0, 0.18], r: [Math.PI / 2, 0, 0], s: [0.2, 0.02, 0.2], ol: 0, unlit: true });
+  const star = part(core, slab(smoothShape(st, 3), 0.02), '#ffffff', { p: [0, 0, 0.2], ol: 0, unlit: true });
   // tentacles out in every direction, the lowest ones its legs
   const tents = [];
   for (let i = 0; i < 16; i++) {
