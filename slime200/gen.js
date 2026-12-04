@@ -109,9 +109,11 @@ function merged(name) {
   let out;
   if (name === 'bone') out = mergeGeometries([put(cy, [0, 0, 0], [0.045, 0.5, 0.045]), ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b]) => put(sph, [a * 0.04, b * 0.25, 0], [0.058, 0.058, 0.058]))]);
   else if (name === 'ribs') {
-    const parts = [put(cy, [0, 0, -0.18], [0.04, 0.75, 0.04])];
-    const tr = new THREE.TorusGeometry(0.2, 0.03, 8, 20, PI * 1.25);
-    for (let i = 0; i < 4; i++) { const s = 1 - i * 0.12; parts.push(put(tr, [0, 0.22 - i * 0.13, -0.18 + 0.2 * s], [s, s, s], [PI / 2, 0, -PI * 0.125 - PI / 2 + PI])); }
+    const parts = [put(cy, [0, 0.02, -0.2], [0.035, 0.62, 0.035])];
+    for (let i = 0; i < 4; i++) {
+      const sc = 1 - i * 0.1, L = PI * 1.45, g = new THREE.TorusGeometry(0.2 * sc, 0.028, 8, 24, L);
+      g.rotateX(PI / 2); g.rotateY(PI / 2 + L / 2); g.translate(0, 0.2 - i * 0.12, -0.2 + 0.2 * sc); parts.push(g);
+    }
     out = mergeGeometries(parts.map((g) => { g.deleteAttribute('uv'); return g; }));
   } else if (name === 'skull') out = mergeGeometries([put(sph, [0, 0.05, 0], [0.3, 0.27, 0.29]), put(sph, [0, -0.15, 0.06], [0.2, 0.14, 0.2])]);
   else if (name === 'fish') out = mergeGeometries([put(sph, [0, 0, 0], [0.22, 0.13, 0.08]), put(new THREE.ConeGeometry(1, 1, 12), [-0.27, 0, 0], [0.12, 0.16, 0.04], [0, 0, PI / 2])].map((g) => { g.deleteAttribute('uv'); return g; }));
@@ -1377,7 +1379,7 @@ const INSIDE = {
     P(g, GEO.cone, '#1a1418', [0, -0.06 * k, 0.27 * k], [0.035 * k, 0.06 * k, 0.02 * k], { unlit: true, r: [0, 0, PI] });
     ctx.anim.push((t) => { g.rotation.y = Math.sin(t * 0.7) * 0.4; g.position.y = c.y + 0.02 + Math.sin(t * 1.3) * 0.02; });
   },
-  ribs(ctx, o) { const { c, r } = inner(ctx); P(ctx.model, merged('ribs'), o.c || '#f1ead6', [c.x, c.y, c.z + 0.04], r * 1.6, {}); },
+  ribs(ctx, o) { const { c, r } = inner(ctx); const m = P(ctx.model, merged('ribs'), o.c || '#f1ead6', [c.x, c.y + 0.04, c.z + 0.06], r * (o.k || 3.0), {}); ctx.anim.push((t) => { m.rotation.y = Math.sin(t * 0.6) * 0.25; }); },
   bones(ctx, o) {
     const { c, r } = inner(ctx), rnd = rng(ctx.R._seed + 111);
     for (let i = 0; i < (o.n || 3); i++) { const m = P(ctx.model, merged('bone'), o.c || '#f1ead6', [c.x + (rnd() - 0.5) * r, c.y + (rnd() - 0.5) * r * 0.8, c.z + (rnd() - 0.5) * r * 0.6], r * 0.9, { r: [rnd() * 3, rnd() * 3, rnd() * 3] }); const ph = rnd() * 6; ctx.anim.push((t) => { m.rotation.z = ph + t * 0.3; }); }
