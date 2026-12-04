@@ -961,6 +961,123 @@
   "element": "earth"
  },
  {
+  "id": "pot_knight",
+  "style": "hero",
+  "zh": "鍋盔騎士",
+  "en": "Pot Knight",
+  "about": [
+   "用鍋子當頭盔，用湯匙當劍。",
+   "A pot for a helmet, a ladle for a sword."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "metal"
+ },
+ {
+  "id": "kite_phantom",
+  "style": "hero",
+  "zh": "紙鳶怪",
+  "en": "Kite Phantom",
+  "about": [
+   "斷了線的風箏，變成了怪物。",
+   "A kite whose string broke and became a monster."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "wind"
+ },
+ {
+  "id": "bell_golem",
+  "style": "hero",
+  "zh": "銅鐘怪",
+  "en": "Bell Golem",
+  "about": [
+   "一走路就噹噹響，偷襲從來沒成功過。",
+   "It clangs with every step; its ambushes never work."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "metal"
+ },
+ {
+  "id": "candle_fiend",
+  "style": "hero",
+  "zh": "蠟燭怪",
+  "en": "Candle Fiend",
+  "about": [
+   "越生氣燒得越快，越快就越矮。",
+   "The angrier it gets, the faster it burns and the shorter it grows."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "fire"
+ },
+ {
+  "id": "umbrella_hopper",
+  "style": "hero",
+  "zh": "傘妖",
+  "en": "Umbrella Hopper",
+  "about": [
+   "只有一條腿，下雨天跳得最高。",
+   "It has one leg and hops highest in the rain."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "water"
+ },
+ {
+  "id": "dice_golem",
+  "style": "hero",
+  "zh": "骰子怪",
+  "en": "Dice Golem",
+  "about": [
+   "擲出幾點，就打幾下。",
+   "It strikes as many times as it rolls."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "earth"
+ },
+ {
+  "id": "grimoire_mimic",
+  "style": "hero",
+  "zh": "咬書怪",
+  "en": "Grimoire Mimic",
+  "about": [
+   "翻開它之前，先數數手指。",
+   "Count your fingers before you open it."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "wood"
+ },
+ {
+  "id": "wind_chime",
+  "style": "hero",
+  "zh": "風鈴怪",
+  "en": "Wind Chime",
+  "about": [
+   "叮叮噹噹地唱歌，聽了會想睡。",
+   "Its tinkling song makes you sleepy."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "wind"
+ },
+ {
+  "id": "key_sprite",
+  "style": "hero",
+  "zh": "鑰匙精",
+  "en": "Key Sprite",
+  "about": [
+   "沒有牠打不開的門。",
+   "There is no door it cannot open."
+  ],
+  "face": "f",
+  "family": "object",
+  "element": "metal"
+ },
+ {
   "id": "cinder_imp",
   "style": "hero",
   "zh": "小火魔",
@@ -972,6 +1089,71 @@
   "face": "f",
   "family": "demon",
   "element": "fire"
+ },
+ {
+  "id": "murk_imp",
+  "style": "hero",
+  "zh": "水魔",
+  "en": "Murk Imp",
+  "about": [
+   "躲在井裡，等人來打水。",
+   "It hides in wells, waiting for someone to draw water."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "water"
+ },
+ {
+  "id": "thorn_imp",
+  "style": "hero",
+  "zh": "荊棘魔",
+  "en": "Thorn Imp",
+  "about": [
+   "藤鞭一甩，就把人纏住。",
+   "One crack of its vine whip and you are tangled."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "wood"
+ },
+ {
+  "id": "gargoyle",
+  "style": "hero",
+  "zh": "石像鬼",
+  "en": "Gargoyle",
+  "about": [
+   "白天是雕像，晚上才會動。",
+   "A statue by day; it moves only at night."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "earth"
+ },
+ {
+  "id": "iron_fiend",
+  "style": "hero",
+  "zh": "鐵魔兵",
+  "en": "Iron Fiend",
+  "about": [
+   "魔王軍裡最守規矩的小兵。",
+   "The most obedient soldier in the demon lord's army."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "metal"
+ },
+ {
+  "id": "gust_devil",
+  "style": "hero",
+  "zh": "旋風魔",
+  "en": "Gust Devil",
+  "about": [
+   "坐在旋風上到處亂跑。",
+   "It rides a whirlwind everywhere."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "wind"
  },
  {
   "id": "hopping_corpse",
