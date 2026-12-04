@@ -1156,6 +1156,123 @@
   "element": "wind"
  },
  {
+  "id": "blaze_ogre",
+  "style": "hero",
+  "zh": "炎鬼",
+  "en": "Blaze Ogre",
+  "about": [
+   "力氣很大，腦袋很小。",
+   "Great strength, small brain."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "fire"
+ },
+ {
+  "id": "snow_demon",
+  "style": "hero",
+  "zh": "雪魔",
+  "en": "Snow Demon",
+  "about": [
+   "雪地裡看不見牠，只看得見牙齒。",
+   "In the snow you can see only its teeth."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "water"
+ },
+ {
+  "id": "sand_djinn",
+  "style": "hero",
+  "zh": "沙魔神",
+  "en": "Sand Djinn",
+  "about": [
+   "從壺裡出來，但不會實現願望。",
+   "It comes out of a pot, but grants no wishes."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "earth"
+ },
+ {
+  "id": "dream_imp",
+  "style": "hero",
+  "zh": "夢魔",
+  "en": "Dream Imp",
+  "about": [
+   "在你睡著時偷走好夢。",
+   "It steals good dreams while you sleep."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "wind"
+ },
+ {
+  "id": "chain_wraith",
+  "style": "hero",
+  "zh": "鎖鏈魔",
+  "en": "Chain Wraith",
+  "about": [
+   "身上的鎖鏈是牠的武器，也是牠的牢籠。",
+   "Its chains are its weapon and its prison."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "metal"
+ },
+ {
+  "id": "spider_demon",
+  "style": "hero",
+  "zh": "蛛魔",
+  "en": "Spider Demon",
+  "about": [
+   "在森林深處織網等獵物。",
+   "It weaves webs deep in the forest and waits."
+  ],
+  "face": "f",
+  "family": "demon",
+  "element": "wood"
+ },
+ {
+  "id": "will_wisp",
+  "style": "hero",
+  "zh": "鬼火",
+  "en": "Will-o-Wisp",
+  "about": [
+   "跟著它走，就會迷路。",
+   "Follow it and you will lose your way."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "fire"
+ },
+ {
+  "id": "drowned_ghoul",
+  "style": "hero",
+  "zh": "水鬼",
+  "en": "Drowned Ghoul",
+  "about": [
+   "從河底爬上來找回家的路。",
+   "It climbs out of the river looking for the way home."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "water"
+ },
+ {
+  "id": "rot_stump",
+  "style": "hero",
+  "zh": "腐木屍",
+  "en": "Rot Stump",
+  "about": [
+   "枯死的樹，又自己站了起來。",
+   "A dead tree that stood back up."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "wood"
+ },
+ {
   "id": "hopping_corpse",
   "style": "hero",
   "zh": "殭屍",
@@ -1167,6 +1284,19 @@
   "face": "f",
   "family": "undead",
   "element": "earth"
+ },
+ {
+  "id": "bone_knight",
+  "style": "hero",
+  "zh": "骷髏騎士",
+  "en": "Bone Knight",
+  "about": [
+   "忘了自己在守護什麼，但還在守。",
+   "It forgot what it guards but guards it still."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "metal"
  },
  {
   "id": "abyss_king",
