@@ -675,6 +675,97 @@
   "element": "earth"
  },
  {
+  "id": "gourd_head",
+  "style": "hero",
+  "zh": "葫蘆頭",
+  "en": "Gourd Head",
+  "about": [
+   "肚子裡裝著不知道什麼東西。",
+   "No one knows what it keeps inside."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "wood"
+ },
+ {
+  "id": "coral_imp",
+  "style": "hero",
+  "zh": "珊瑚精",
+  "en": "Coral Imp",
+  "about": [
+   "頭上的海葵會偷偷吃小魚。",
+   "The anemone on its head snacks on little fish."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "water"
+ },
+ {
+  "id": "pepper_fiend",
+  "style": "hero",
+  "zh": "辣椒怪",
+  "en": "Pepper Fiend",
+  "about": [
+   "一開口就噴火，連自己都會辣到哭。",
+   "It breathes fire so hot it makes itself cry."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "fire"
+ },
+ {
+  "id": "leaf_whirl",
+  "style": "hero",
+  "zh": "落葉精",
+  "en": "Leaf Whirl",
+  "about": [
+   "秋天才會出現，冬天就散了。",
+   "It appears in autumn and scatters with the winter."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "wind"
+ },
+ {
+  "id": "iron_pinecone",
+  "style": "hero",
+  "zh": "鐵松果",
+  "en": "Iron Pinecone",
+  "about": [
+   "從樹上掉下來會砸出一個坑。",
+   "When it falls from a tree it leaves a crater."
+  ],
+  "face": "f",
+  "family": "nature",
+  "element": "metal"
+ },
+ {
+  "id": "ember_fox",
+  "style": "hero",
+  "zh": "火尾狐",
+  "en": "Ember Fox",
+  "about": [
+   "尾巴一甩，草地就著火。",
+   "One flick of its tail sets the grass alight."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "fire"
+ },
+ {
+  "id": "otter_brute",
+  "style": "hero",
+  "zh": "貝殼水獺",
+  "en": "Shell Otter",
+  "about": [
+   "貝殼盾牌是牠最寶貝的東西。",
+   "Its shell shield is its greatest treasure."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "water"
+ },
+ {
   "id": "moss_bear",
   "style": "hero",
   "zh": "苔熊",
@@ -686,6 +777,45 @@
   "face": "f",
   "family": "beast",
   "element": "wood"
+ },
+ {
+  "id": "rock_pangolin",
+  "style": "hero",
+  "zh": "岩甲穿山獸",
+  "en": "Rock Pangolin",
+  "about": [
+   "捲成一團就像一顆大石頭。",
+   "Curled up, it looks just like a boulder."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "earth"
+ },
+ {
+  "id": "steelhorn",
+  "style": "hero",
+  "zh": "鋼角犀",
+  "en": "Steelhorn",
+  "about": [
+   "衝起來誰也擋不住。",
+   "Nothing stops it once it charges."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "metal"
+ },
+ {
+  "id": "gale_weasel",
+  "style": "hero",
+  "zh": "鐮鼬",
+  "en": "Gale Weasel",
+  "about": [
+   "跑得比風還快，只留下一道刮痕。",
+   "Faster than the wind; all you see is the scratch it leaves."
+  ],
+  "face": "f",
+  "family": "beast",
+  "element": "wind"
  },
  {
   "id": "teapot_gremlin",
