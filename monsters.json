@@ -1299,6 +1299,110 @@
   "element": "metal"
  },
  {
+  "id": "wailing_ghost",
+  "style": "hero",
+  "zh": "哭哭鬼",
+  "en": "Wailing Ghost",
+  "about": [
+   "哭聲隨風飄得很遠。",
+   "Its wail carries far on the wind."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "wind"
+ },
+ {
+  "id": "skull_flame",
+  "style": "hero",
+  "zh": "火焰骷髏",
+  "en": "Skull Flame",
+  "about": [
+   "笑聲比火還燙。",
+   "Its laughter is hotter than its fire."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "fire"
+ },
+ {
+  "id": "frost_mummy",
+  "style": "hero",
+  "zh": "冰屍",
+  "en": "Frost Mummy",
+  "about": [
+   "在冰窟裡睡了一千年。",
+   "It slept a thousand years in an ice cave."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "water"
+ },
+ {
+  "id": "sand_mummy",
+  "style": "hero",
+  "zh": "沙木乃伊",
+  "en": "Sand Mummy",
+  "about": [
+   "走一步，掉一把沙。",
+   "Every step spills a handful of sand."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "earth"
+ },
+ {
+  "id": "ghost_bat",
+  "style": "hero",
+  "zh": "幽靈蝙蝠",
+  "en": "Ghost Bat",
+  "about": [
+   "穿牆而過，不留影子。",
+   "It flies through walls and casts no shadow."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "wind"
+ },
+ {
+  "id": "haunted_armor",
+  "style": "hero",
+  "zh": "幽靈鎧甲",
+  "en": "Haunted Armor",
+  "about": [
+   "盔甲裡面空空的，只有一團鬼火。",
+   "Nothing inside but a ghost flame."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "metal"
+ },
+ {
+  "id": "scarecrow_zombie",
+  "style": "hero",
+  "zh": "稻草殭屍",
+  "en": "Scarecrow Zombie",
+  "about": [
+   "連烏鴉都不怕牠了。",
+   "Even the crows are no longer afraid of it."
+  ],
+  "face": "f",
+  "family": "undead",
+  "element": "wood"
+ },
+ {
+  "id": "infernal_lord",
+  "style": "hero",
+  "zh": "炎獄魔王",
+  "en": "Infernal Lord",
+  "about": [
+   "燒盡一切的魔王。",
+   "The demon lord who burns everything."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "fire"
+ },
+ {
   "id": "abyss_king",
   "style": "hero",
   "zh": "深海魔王",
@@ -1310,5 +1414,31 @@
   "face": "f",
   "family": "lord",
   "element": "water"
+ },
+ {
+  "id": "verdant_tyrant",
+  "style": "hero",
+  "zh": "森羅魔王",
+  "en": "Verdant Tyrant",
+  "about": [
+   "整座森林都是牠的身體。",
+   "The whole forest is its body."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "wood"
+ },
+ {
+  "id": "mountain_lord",
+  "style": "hero",
+  "zh": "岩山魔王",
+  "en": "Mountain Lord",
+  "about": [
+   "一座會走路的山。",
+   "A mountain that walks."
+  ],
+  "face": "f",
+  "family": "lord",
+  "element": "earth"
  }
 ]
