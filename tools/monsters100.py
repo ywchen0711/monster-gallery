@@ -124,13 +124,22 @@ L = [
 ]
 
 
+# seeds picked from candidates (tools/cands.py) where the first try was weak
+SEEDS = {'mud_jelly': 22, 'cloud_jelly': 22, 'bubble_jelly': 21, 'kite_phantom': 24, 'umbrella_hopper': 24, 'wind_chime': 24, 'sand_djinn': 21}
+
+
 def monsters():
     out = []
     for i, f, e, zh, en, prompt, azh, aen in L:
         # pstyle: the painting style; only slimes may be blobs
-        out.append(dict(id=i, style='hero', pstyle='hero3', family=f, element=e, zh=zh, en=en,
+        out.append(dict(id=i, style='hero', pstyle='hero4', family=f, element=e, zh=zh, en=en,
                         prompt=f"{prompt}, {ELEMENTS[e][2]} colors", about=(azh, aen),
                         neg='' if f == 'slime' else 'blob, slime, ball'))
+        if i in SEEDS:
+            out[-1]['seed'] = SEEDS[i]
+        # objects lose their shape in the bolder style: say plainly what the thing is
+        if f == 'object':
+            out[-1]['prompt'] = 'living household object monster, ' + out[-1]['prompt'] + ', clearly recognisable object'
     return out
 
 
