@@ -461,9 +461,9 @@ O.candle_fiend = () => {
     const c = new THREE.Group(); c.position.set(x, 0.82, z); c.rotation.z = -x * 0.35; body.add(c);
     part(c, G.cyl, TEAL, { p: [0, h / 2, 0], s: [r, h, r], ol: 0.08 });
     part(c, G.cyl, WAX, { p: [0, h - 0.02, 0], s: [r * 1.12, 0.06, r * 1.12], ol: 0.1 });
-    for (const a of [0.5, 2.4, 4.2]) part(c, G.ball, WAX, { p: [Math.sin(a) * r, h - 0.09, Math.cos(a) * r], s: [0.035, 0.08, 0.035], ol: 0.3 });
+    for (const a of [0.5, 3.4]) part(c, G.ball, WAX, { p: [Math.sin(a) * r, h - 0.09, Math.cos(a) * r], s: [0.035, 0.08, 0.035], ol: 0.3 });
     part(c, G.cyl, '#3a1012', { p: [0, h + 0.012, 0], s: [r * 0.95, 0.01, r * 0.95], ol: 0, unlit: true });
-    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; part(c, G.cone, '#f6f2e6', { p: [Math.sin(a) * r * 0.9, h + 0.04, Math.cos(a) * r * 0.9], s: [0.025, 0.07, 0.02], r: [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3], ol: 0 }); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; part(c, G.cone, '#f6f2e6', { p: [Math.sin(a) * r * 0.9, h + 0.04, Math.cos(a) * r * 0.9], s: [0.025, 0.07, 0.02], r: [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3], ol: 0 }); }
     flames.push(flame(c, [0, h + 0.02, 0], 0.28 + r * 1.2));
     if (face) {
       eyes.push(sharpEye(c, -0.06, h * 0.62, r * 0.92, 0.055, '#f6d24a', { tilt: 0.4, ry: 0.4 }), sharpEye(c, 0.06, h * 0.62, r * 0.92, 0.055, '#f6d24a', { tilt: 0.4, ry: 0.4 }));
@@ -553,6 +553,7 @@ O.dice_golem = () => {
 // ---- Grimoire Mimic: a green lizard whose upper jaw is an old red book, pages for teeth, a bookmark tongue ----
 O.grimoire_mimic = () => {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  root.scale.setScalar(1.15);
   const GREEN = '#6fa060', GREEN_L = '#94c27e', BROWN = '#7a5a4a', CLAW = '#e8c890', PAGE = '#efe4c8', COVER = '#a8402e', TRIM = '#e0b040';
   part(body, G.ball, GREEN, { p: [0, 0.45, -0.25], s: [0.36, 0.27, 0.55], ol: 0.06 });
   for (const z of [-0.6, -0.4, -0.2, 0]) { const f = Math.sqrt(1 - ((z + 0.25) / 0.55) ** 2) * 1.03; part(body, G.ball, BROWN, { p: [0, 0.47, z], s: [0.36 * f, 0.27 * f, 0.06], ol: 0 }); }

@@ -184,14 +184,14 @@ B.ember_fox = () => {
   const eyes = [-1, 1].map((s) => sharpEye(head, s * 0.065, 0.03, 0.125, 0.048, s, { iris: YEL, h: 0.8, tilt: 0.4, ry: s * 0.5, brow: DK, pr: 1.2 }));
   grin(head, [0, -0.085, 0.2], 0.06, 0.05, { zig: true, n: 4, bend: 4 });
   const mane = [];
-  for (let i = 0; i < 7; i++) { const th = -1.9 + i * 0.63; mane.push(flame(head, [Math.sin(th) * 0.14, -0.02 + Math.cos(th) * 0.08, -0.06], 0.32 + (i % 2) * 0.1, { ...fl, rz: -th * 0.9 })); }
+  for (let i = 0; i < 6; i++) { const th = (i < 3 ? -1 : 1) * (1.2 + (i % 3) * 0.45); mane.push(flame(head, [Math.sin(th) * 0.15, -0.06 + Math.cos(th) * 0.06, -0.08], 0.3 + (i % 2) * 0.1, { ...fl, rz: -th * 0.9 })); }
   return { root, update(t, moving) {
     const s = moving ? Math.sin(t * Math.PI * 2.4) : 0;
     legs[0].rotation.x = s * 0.5; legs[1].rotation.x = -s * 0.5; arms[0].rotation.x = -s * 0.4; arms[1].rotation.x = s * 0.4;
     body.position.y = moving ? Math.abs(s) * 0.05 : Math.sin(t * 2) * 0.01;
     tail.rotation.y = Math.sin(t * 2.2) * 0.25; tail.rotation.z = Math.sin(t * 1.7) * 0.06;
     head.rotation.z = Math.sin(t * 1.3) * 0.05;
-    for (let i = 0; i < mane.length; i++) mane[i].scale.y = (0.32 + (i % 2) * 0.1) * (1 + 0.2 * Math.sin(t * 10 + i * 1.8));
+    for (let i = 0; i < mane.length; i++) mane[i].scale.y = (0.3 + (i % 2) * 0.1) * (1 + 0.2 * Math.sin(t * 10 + i * 1.8));
     tailFire[0].scale.y = 0.55 * (1 + 0.2 * Math.sin(t * 9)); tailFire[1].scale.y = 0.4 * (1 + 0.25 * Math.sin(t * 11 + 1));
     blink(t, eyes, 3.4, 0.5);
   } };
@@ -207,7 +207,7 @@ B.otter_brute = () => {
   // the head
   const head = new THREE.Group(); head.position.set(0, 1.28, 0.06); body.add(head);
   part(head, G.ball, TE, { s: [0.16, 0.14, 0.16], ol: 0.06 });
-  part(head, G.ball, BL, { p: [0, 0.07, -0.02], s: [0.14, 0.08, 0.14], ol: 0 });
+  part(head, G.ball, BL, { p: [0, 0.06, -0.06], s: [0.13, 0.08, 0.11], ol: 0 });
   part(head, G.ball, TL, { p: [0, -0.05, 0.13], s: [0.1, 0.07, 0.09], ol: 0.12 });
   part(head, G.ball, '#1e2a50', { p: [0, -0.02, 0.22], s: [0.03, 0.022, 0.02], ol: 0 });
   for (const s of [-1, 1]) part(head, G.ball, BL, { p: [s * 0.13, 0.1, -0.02], s: [0.045, 0.045, 0.03], ol: 0.3 });
@@ -216,11 +216,12 @@ B.otter_brute = () => {
   // the left arm holds the scallop shell high
   const armL = limb(body, [-0.2, 1.1, 0.0], [[0, 0, 0], [-0.12, 0.12, 0.04], [-0.16, 0.3, 0.06]], 0.06, TE);
   part(armL, G.ball, BL, { p: [-0.16, 0.33, 0.06], s: [0.06, 0.06, 0.06], ol: 0.3 });
-  const shell = new THREE.Group(); shell.position.set(-0.14, 0.38, 0.06); shell.rotation.set(-0.25, 0.2, 0.35); armL.add(shell);
-  const fan = [[0, 0]]; for (let i = 0; i <= 28; i++) { const a = -1.25 + 2.5 * i / 28, r = 0.36 * (1 + 0.035 * Math.cos(i * Math.PI)); fan.push([Math.sin(a) * r, 0.04 + Math.cos(a) * r]); }
-  part(shell, slab(fan, 0.07, 1.2), SH, { ol: 0.03 });
-  for (let i = 0; i < 7; i++) { const a = -1.0 + i / 6 * 2.0; const m = part(shell, G.cyl, SHD, { p: [Math.sin(a) * 0.19, 0.04 + Math.cos(a) * 0.19, 0.06 - 1.2 * (Math.sin(a) * 0.19) ** 2], r: [0, 0, -a], s: [0.012, 0.32, 0.012], ol: 0 }); }
-  part(shell, new RoundedBoxGeometry(0.16, 0.06, 0.05, 2, 0.02), SHD, { p: [0, 0.0, 0.0], ol: 0.03 });
+  const shell = new THREE.Group(); shell.position.set(-0.14, 0.38, 0.06); shell.rotation.set(-0.25, 0.2, 0.35); shell.scale.setScalar(1.35); armL.add(shell);
+  const CS = [0, 0.2, 0], CR = [0.24, 0.21, 0.16];
+  part(shell, G.ball, SH, { p: CS, s: CR, ol: 0.05 });
+  part(shell, G.ball, '#e8f4dc', { p: [0, 0.05, 0.02], s: [0.2, 0.06, 0.14], ol: 0.08 });
+  for (let i = 0; i < 7; i++) { const a = -1.1 + i / 6 * 2.2, pts = []; for (let k = 0; k <= 6; k++) { const el = -0.9 + k * 0.38, q = ell(CS, CR, a * 0.75, el); pts.push([q.p[0] * 1.02, q.p[1], q.p[2] * 1.02]); } ttube(shell, pts, 0.008, '#5a9c90', () => 1, { ol: 0, unlit: true, rs: 5 }); }
+  part(shell, new RoundedBoxGeometry(0.14, 0.06, 0.08, 2, 0.02), SHD, { p: [0, 0.0, 0.0], ol: 0.03 });
   // the right arm bears the shield
   const armR = limb(body, [0.2, 1.08, 0.02], [[0, 0, 0], [0.1, -0.18, 0.08], [0.14, -0.3, 0.18]], 0.06, TE);
   const shield = new THREE.Group(); shield.position.set(0.17, -0.28, 0.25); shield.rotation.set(0, 0.45, -0.15); armR.add(shield);
@@ -254,13 +255,13 @@ B.moss_bear = () => {
   part(body, G.ball, BR, { p: [0, 0.7, -0.8], s: [0.08, 0.08, 0.07], ol: 0.2 });
   // the bush on its back
   const bush = new THREE.Group(); body.add(bush);
-  for (const [x, y, z, r] of [[0, 1.0, -0.15, 0.3], [-0.25, 0.95, -0.35, 0.22], [0.25, 0.95, -0.3, 0.22], [0, 0.95, -0.55, 0.22], [0.0, 1.0, 0.12, 0.2]]) part(bush, lumpy(2, 0.08, r, r * 0.7, r, 7), '#6aa83a', { p: [x, y, z], ol: 0.05 });
+  for (const [x, y, z, r] of [[0, 1.02, -0.15, 0.34], [-0.26, 0.97, -0.35, 0.25], [0.26, 0.97, -0.3, 0.25], [0, 0.97, -0.55, 0.25], [0.0, 1.0, 0.12, 0.24], [-0.3, 0.95, 0.0, 0.2], [0.3, 0.95, 0.02, 0.2]]) part(bush, lumpy(2, 0.08, r, r * 0.7, r, 7), '#6aa83a', { p: [x, y, z], ol: 0.05 });
   const LV = slab(leafPts(0.13, 0.28, 8, 0.7), 0.03), LC = ['#8cc84a', '#c8e070', '#6fae3a', '#a6d65a'];
   const leaves = [];
-  for (let i = 0; i < 30; i++) {
-    const q = ellZ([0, 0.66, -0.15], [0.5, 0.5, 0.7], 0.55 + (i % 6) * 0.33, ((i * 0.618) % 1 - 0.5) * 2.4);
-    const m = part(bush, LV, LC[i % 4], { p: [q.p[0], q.p[1] + 0.12, q.p[2]], ol: 0.03 });
-    orient(m, q.n, V([Math.sin(i * 2.1), 0.3, Math.cos(i * 2.1)]).normalize()); m.rotateX(0.9); leaves.push(m);
+  for (let i = 0; i < 40; i++) {
+    const q = ellZ([0, 0.7, -0.15], [0.52, 0.52, 0.72], 0.5 + ((i * 0.37) % 1) * 1.9, ((i * 0.618) % 1 - 0.5) * 2.6);
+    const m = part(bush, LV, LC[i % 4], { p: [q.p[0], q.p[1] + 0.1, q.p[2]], ol: 0.03 });
+    orient(m, q.n, V([Math.sin(i * 2.1), 0.3, Math.cos(i * 2.1)]).normalize()); m.rotateX(0.35 + (i % 3) * 0.2); leaves.push(m);
   }
   // the head
   const head = new THREE.Group(); head.position.set(0, 0.86, 0.6); body.add(head);
@@ -292,12 +293,10 @@ B.rock_pangolin = () => {
   for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.08, y = 1.12 - r * 0.12, m = part(body, SC, r % 2 ? CR : '#e8c890', { p: [x, y, 0.17 + 0.02 * (1 - Math.abs(i - 1))], s: [0.8, 0.7, 0.8], ol: 0.03 }); orient(m, V([x * 2, 0.2, 1]).normalize(), V([0, -1, 0.1])); m.rotateX(0.2); }
   // back scales and the mane
   const mane = new THREE.Group(); mane.position.set(0, 1.22, -0.02); body.add(mane);
-  for (let i = 0; i < 18; i++) {
-    const az = (i % 9 - 4) / 4 * 1.9 + Math.PI * (i < 9 ? 0 : 0), el = i < 9 ? 0.4 : -0.15, ok = Math.abs(az) > 0.55;
-    if (!ok) continue;
-    const n = V([Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)]);
-    const m = part(mane, SC, (i % 3) ? SC1 : SC2, { p: [n.x * 0.12, n.y * 0.12, n.z * 0.12], s: [1.6, 1.6, 1.6], ol: 0.03 });
-    orient(m, V([0, 0.3, 1]).normalize(), n); m.rotateX(-0.3);
+  const PT = slab(leafPts(0.1, 0.34, 8, 0.75), 0.035);
+  for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 11; i++) {
+    const th = -2.5 + i * 0.5 + ring * 0.25, g = new THREE.Group(); g.position.set(0, 0.12 - ring * 0.04, -0.06 - ring * 0.05); g.rotation.set(-0.35 - ring * 0.25, 0, th); mane.add(g);
+    part(g, PT, (i + ring) % 3 ? SC1 : SC2, { p: [0, 0.05, 0], s: [1, 1.1 - ring * 0.15 + (i % 2) * 0.15, 1], ol: 0.03 });
   }
   for (let i = 0; i < 6; i++) { const a = Math.PI + (i - 2.5) * 0.45, m = part(mane, SC, i % 2 ? SC1 : SC2, { p: [Math.sin(a) * 0.14, 0.05, Math.cos(a) * 0.14], s: [1.7, 1.7, 1.7], ol: 0.03 }); orient(m, V([Math.sin(a), 0, Math.cos(a)]), UP); m.rotateX(0.3); }
   scalesAlong(body, [[0, 1.15, -0.15], [0, 0.95, -0.2], [0, 0.75, -0.2]], 3, [SC1, SC2], SC, { sides: [-0.8, 0, 0.8], k: 1.4, lift: 0.4 });
@@ -341,6 +340,7 @@ B.steelhorn = () => {
     const g = limb(body, [s * 0.32, 0.6, z], [[0, 0, 0], [s * 0.06, -0.28, 0.05], [s * 0.06, -0.48, 0.08]], 0.12, SI, { f: (u) => 1.1 - 0.15 * u, paw: SI, ps: [0.13, 0.08, 0.15], claw: GO, cl: 0.11, cr: 0.035, spread: 0.06 });
     part(g, G.ball, DK, { p: [s * 0.05, -0.26, 0.04], s: [0.11, 0.07, 0.11], ol: 0.2 });
     part(g, new RoundedBoxGeometry(0.2, 0.12, 0.22, 2, 0.04), SIL, { p: [s * 0.03, -0.08, 0.02], ol: 0.03 });
+    spike(g, [s * 0.1, -0.05, -0.02], [s * 0.6, 0.6, -0.5], 0.16, 0.04, GO);
     return g;
   });
   // the helmeted head and its horn
@@ -358,7 +358,7 @@ B.steelhorn = () => {
     body.position.y = moving ? Math.abs(s) * 0.04 : 0;
     const snort = (t % 3) < 0.4;
     head.rotation.x = moving ? 0.08 : (snort ? 0.12 : Math.sin(t * 1.2) * 0.03);
-    for (let i = 0; i < 2; i++) { const h = ((t % 3) - 0.2 * i) / 0.9; puffs[i].visible = h > 0 && h < 1; puffs[i].position.set((i ? 1 : -1) * (0.06 + h * 0.15), 0.62 - h * 0.1, 0.9 + h * 0.2); puffs[i].scale.setScalar(0.03 + h * 0.06); }
+    for (let i = 0; i < 2; i++) { const h = ((t % 3) - 0.2 * i) / 0.9; puffs[i].visible = h > 0 && h < 1; puffs[i].position.set((i ? 1 : -1) * (0.1 + h * 0.25), 0.66 - h * 0.08, 0.86 + h * 0.1); puffs[i].scale.setScalar(0.02 + h * 0.04); }
     blink(t, eyes, 3.9, 0.4);
   } };
 };
@@ -373,9 +373,9 @@ B.gale_weasel = () => {
   // fins at the bottom
   for (const s of [-1, 1]) part(body, slab(leafPts(0.1, 0.32, 8, 0.7), 0.04), WH, { p: [s * 0.1, 0.3, 0.12], r: [-0.4, 0, Math.PI + s * 0.6], ol: 0.03 });
   // the weasel on top: neck down the front of the egg, forepaws, head
-  ttube(body, [[0, 1.33, 0.08], [0, 1.25, 0.28], [0, 1.08, 0.38]], 0.1, WH, (u) => 1 - 0.2 * u);
-  const paws = [-1, 1].map((s) => limb(body, [s * 0.08, 1.15, 0.33], [[0, 0, 0], [s * 0.04, -0.18, 0.08], [s * 0.06, -0.36, 0.1]], 0.05, WH, { paw: WH, ps: [0.05, 0.04, 0.06] }));
-  const head = new THREE.Group(); head.position.set(0, 1.4, 0.18); body.add(head);
+  ttube(body, [[0, 1.33, 0.06], [0, 1.25, 0.3], [0, 1.02, 0.4]], 0.13, WH, (u) => 1 - 0.2 * u);
+  const paws = [-1, 1].map((s) => limb(body, [s * 0.1, 1.18, 0.34], [[0, 0, 0], [s * 0.05, -0.2, 0.09], [s * 0.08, -0.42, 0.1]], 0.06, WH, { paw: WH, ps: [0.06, 0.045, 0.07] }));
+  const head = new THREE.Group(); head.position.set(0, 1.42, 0.2); head.scale.setScalar(1.35); body.add(head);
   part(head, G.ball, WH, { s: [0.13, 0.12, 0.14], ol: 0.06 });
   part(head, G.cone, WH, { p: [0, -0.04, 0.16], r: [Math.PI / 2 + 0.2, 0, 0], s: [0.07, 0.16, 0.06], ol: 0.2 });
   part(head, G.ball, '#3a3a48', { p: [0, -0.07, 0.24], s: [0.018, 0.015, 0.015], ol: 0 });
@@ -419,7 +419,7 @@ B.lava_boar = () => {
     return g;
   });
   // the head
-  const head = new THREE.Group(); head.position.set(0, 0.75, 0.52); body.add(head);
+  const head = new THREE.Group(); head.position.set(0, 0.76, 0.52); head.scale.setScalar(1.2); body.add(head);
   part(head, G.ball, SL, { s: [0.26, 0.25, 0.28], ol: 0.06 });
   part(head, G.cyl, SL, { p: [0, -0.06, 0.28], r: [Math.PI / 2, 0, 0], s: [0.12, 0.2, 0.1], ol: 0.08 });
   part(head, G.cyl, '#7a5a6a', { p: [0, -0.06, 0.39], r: [Math.PI / 2, 0, 0], s: [0.13, 0.03, 0.11], ol: 0.08 });
@@ -443,7 +443,7 @@ B.lava_boar = () => {
     body.position.y = moving ? Math.abs(s) * 0.05 : Math.sin(t * 2) * 0.01;
     head.rotation.x = moving ? 0.1 + s * 0.05 : Math.sin(t * 1.4) * 0.04;
     for (let i = 0; i < fire.length; i++) fire[i].scale.y = (0.38 + (i % 2) * 0.12 - i * 0.02) * (1 + 0.22 * Math.sin(t * 10 + i * 1.6));
-    for (let i = 0; i < 3; i++) { const h = (t * 0.7 + i / 3) % 1; smoke[i].position.set(Math.sin(i * 2.4) * 0.05, 0.72 + h * 0.35, 0.95 + h * 0.25); smoke[i].scale.setScalar(0.03 + h * 0.07); }
+    for (let i = 0; i < 3; i++) { const h = (t * 0.7 + i / 3) % 1; smoke[i].position.set((i % 2 ? 1 : -1) * (0.12 + h * 0.3), 0.7 + h * 0.4, 1.0 + h * 0.15); smoke[i].scale.setScalar(0.02 + h * 0.06); }
     blink(t, eyes, 3.5, 0.7);
   } };
 };
@@ -457,8 +457,8 @@ B.frost_wolf = () => {
   const FUR = slab(leafPts(0.08, 0.32, 8, 0.8), 0.04), furs = [];
   for (let i = 0; i < 14; i++) {
     const a = -2.2 + i * (4.4 / 13), el = (i % 2) * 0.3 - 0.1, n = V([Math.sin(a) * Math.cos(el), Math.sin(el) - 0.2, Math.cos(a) * Math.cos(el) * 0.6]).normalize();
-    const m = part(body, FUR, i % 3 === 1 ? TE : (i % 3 ? WH : SH), { p: [n.x * 0.24, 0.95 + n.y * 0.24, 0.26 + n.z * 0.18], ol: 0.03 });
-    orient(m, V([0, 0, 1]), n.clone().add(V([0, 0, -0.4])).normalize()); m.rotateY(a * 0.4); furs.push(m);
+    const m = part(body, FUR, i % 3 === 1 ? TE : (i % 3 ? WH : SH), { p: [n.x * 0.3, 0.95 + n.y * 0.3, 0.3 + n.z * 0.2], ol: 0.03 });
+    orient(m, n, V([n.x * 0.6, -0.2, -1]).normalize()); m.rotateX(0.45); furs.push(m);
   }
   const legs = [[-1, 0.25], [1, 0.25], [-1, -0.45], [1, -0.45]].map(([s, z]) => {
     const g = limb(body, [s * 0.17, 0.66, z], [[0, 0, 0], [0, -0.3, 0.02], [0, -0.58, 0.05]], 0.075, WH, { f: (u) => 1.25 - 0.5 * u, paw: WH, ps: [0.07, 0.045, 0.1], claw: DK, cl: 0.06, cr: 0.02, spread: 0.035 });
@@ -499,14 +499,14 @@ B.horned_hare = () => {
   part(body, G.ball, BR, { p: [0, 0.72, -0.05], r: [-0.3, 0, 0], s: [0.24, 0.32, 0.27], ol: 0.06 });
   part(body, G.ball, CR, { p: [0, 0.8, 0.16], r: [-0.3, 0, 0], s: [0.13, 0.2, 0.09], ol: 0 });
   const hind = [-1, 1].map((s) => {
-    const g = new THREE.Group(); g.position.set(s * 0.21, 0.45, -0.12); body.add(g);
-    part(g, G.ball, BR, { s: [0.15, 0.2, 0.24], ol: 0.06 });
-    part(g, G.ball, BR, { p: [s * 0.06, -0.36, 0.2], s: [0.09, 0.06, 0.26], ol: 0.1 });
-    part(g, G.ball, PU, { p: [s * 0.06, -0.4, 0.22], s: [0.07, 0.025, 0.18], ol: 0 });
-    for (const k of [-1, 0, 1]) spike(g, [s * 0.06 + k * 0.045, -0.38, 0.44], [k * 0.3, -0.25, 1], 0.11, 0.03, YE);
+    const g = new THREE.Group(); g.position.set(s * 0.23, 0.45, -0.12); body.add(g);
+    part(g, G.ball, BR, { s: [0.16, 0.21, 0.25], ol: 0.06 });
+    part(g, G.ball, BR, { p: [s * 0.1, -0.36, 0.2], r: [0, s * 0.3, 0], s: [0.12, 0.07, 0.3], ol: 0.1 });
+    part(g, G.ball, PU, { p: [s * 0.1, -0.41, 0.22], r: [0, s * 0.3, 0], s: [0.09, 0.025, 0.2], ol: 0 });
+    for (const k of [-1, 0, 1]) spike(g, [s * 0.18 + k * 0.06, -0.38, 0.46], [k * 0.4 + s * 0.3, -0.25, 1], 0.14, 0.035, YE);
     return g;
   });
-  const arms = [-1, 1].map((s) => limb(body, [s * 0.16, 0.9, 0.08], [[0, 0, 0], [s * 0.08, -0.3, 0.14], [s * 0.1, -0.62, 0.26], [s * 0.1, -0.8, 0.3]], 0.055, BR, { f: (u) => 1.2 - 0.3 * u, paw: BR, ps: [0.08, 0.05, 0.11], claw: YE, cl: 0.1, cr: 0.026, spread: 0.035 }));
+  const arms = [-1, 1].map((s) => limb(body, [s * 0.16, 0.9, 0.08], [[0, 0, 0], [s * 0.1, -0.3, 0.14], [s * 0.14, -0.62, 0.26], [s * 0.15, -0.8, 0.3]], 0.06, BR, { f: (u) => 1.2 - 0.3 * u, paw: BR, ps: [0.1, 0.055, 0.13], claw: YE, cl: 0.13, cr: 0.03, spread: 0.05 }));
   // the head
   const head = new THREE.Group(); head.position.set(0, 1.12, 0.17); body.add(head);
   part(head, G.ball, BR, { s: [0.16, 0.15, 0.15], ol: 0.06 });
@@ -552,12 +552,12 @@ B.bladeclaw = () => {
   part(head, slab([[0, 0.06], [0.035, 0], [0, -0.06], [-0.035, 0]], 0.02), '#3a7ad8', { p: [0, 0.09, 0.17], r: [-0.4, 0, 0], ol: 0.03 });
   const eyes = [-1, 1].map((s) => sharpEye(head, s * 0.085, 0.02, 0.16, 0.05, s, { white: '#f6d84a', h: 0.7, tilt: 0.45, ry: s * 0.45, brow: SI, slit: true }));
   grin(head, [0, -0.11, 0.2], 0.08, 0.06, { zig: true, n: 5, bend: 4 });
-  const BL = slab(leafPts(0.06, 0.42, 8, 0.7), 0.035), blades = new THREE.Group(); head.add(blades);
+  const BL = slab(leafPts(0.065, 0.55, 8, 0.7), 0.035), blades = new THREE.Group(); head.add(blades);
   for (let i = 0; i < 11; i++) {
-    const x = ((i % 6) - 2.5) * 0.06, row = i < 6 ? 0 : 1, g = new THREE.Group(); g.position.set(x, 0.12 - row * 0.03, 0.08 - row * 0.12); g.rotation.set(-1.0 - row * 0.3, 0, -x * 2.2); blades.add(g);
+    const x = ((i % 6) - 2.5) * 0.06, row = i < 6 ? 0 : 1, g = new THREE.Group(); g.position.set(x, 0.12 - row * 0.03, 0.08 - row * 0.12); g.rotation.set(-0.75 - row * 0.35, 0, -x * 2.6); blades.add(g);
     part(g, BL, i % 2 ? GO : SI, { s: [1, 1 - row * 0.15 + (i % 3) * 0.08, 1], ol: 0.03 });
   }
-  for (let i = 0; i < 4; i++) { const g = new THREE.Group(); g.position.set(0, 0.98 - i * 0.02, 0.25 - i * 0.18); g.rotation.set(-1.2, 0, 0); body.add(g); part(g, BL, i % 2 ? SI : GO, { s: [0.9, 0.7, 0.9], ol: 0.03 }); }
+  for (let i = 0; i < 8; i++) { const g = new THREE.Group(); g.position.set((i % 2 ? 1 : -1) * 0.06, 1.0 - i * 0.02, 0.32 - (i >> 1) * 0.16); g.rotation.set(-1.0, 0, (i % 2 ? -1 : 1) * 0.35); body.add(g); part(g, BL, i % 2 ? SI : GO, { s: [0.9, 0.75 - (i >> 1) * 0.08, 0.9], ol: 0.03 }); }
   const tail = new THREE.Group(); tail.position.set(0, 0.85, -0.68); body.add(tail);
   ttube(tail, [[0, 0, 0], [0, -0.1, -0.25], [0.15, -0.35, -0.35], [0.3, -0.5, -0.25]], 0.05, BK, (u) => 1 - 0.5 * u);
   return { root, update(t, moving) {
@@ -684,8 +684,8 @@ B.burrow_mole = () => {
     part(e, G.ballLo, INK, { p: [-s * 0.02, -0.01, 0.05], s: [0.035, 0.045, 0.015], ol: 0, unlit: true });
     return e;
   });
-  part(body, G.ball, '#6a4c4c', { p: [0, 0.73, 0.4], s: [0.07, 0.06, 0.06], ol: 0.2 });
-  grin(body, [0, 0.6, 0.39], 0.19, 0.15, { n: 7, bend: 1.8 });
+  part(body, G.ball, '#6a4c4c', { p: [0, 0.74, 0.43], s: [0.07, 0.06, 0.06], ol: 0.2 });
+  grin(body, [0, 0.6, 0.445], 0.19, 0.15, { n: 7, bend: 2.2 });
   // the helmet and its lamp
   const helm = new THREE.Group(); helm.position.set(0, 0.88, -0.02); helm.rotation.z = 0.08; body.add(helm);
   part(helm, new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), HE, { s: [0.36, 0.26, 0.34], ol: 0.06 });

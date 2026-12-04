@@ -391,7 +391,7 @@ B.gale_wyrm = () => {
   const winds = new THREE.Group(); winds.position.y = 0.85; body.add(winds);
   for (let k = 0; k < 3; k++) {
     const pts = []; for (let i = 0; i <= 20; i++) { const a = (i / 20) * Math.PI * 0.8 + k * 2.1, r = 0.95 + 0.1 * k; pts.push([Math.cos(a) * r, (i / 20 - 0.5) * 0.3 + (k - 1) * 0.4, Math.sin(a) * r]); }
-    tube(winds, pts, 0.028, TEAL, { r1: 0.006, seg: 30 });
+    tube(winds, pts, 0.02, TEAL, { r1: 0.005, seg: 30 });
   }
   return { root, update(t, moving) {
     fly.position.y = 0.15 + Math.sin(t * 2) * 0.07;
@@ -466,14 +466,14 @@ B.frost_drake = () => {
   const tp = [[0, 0, 0], [0.08, -0.2, -0.35], [0.35, -0.12, -0.65], [0.55, 0.25, -0.75], [0.6, 0.6, -0.7]];
   tube(tail, tp, 0.15, BLUE, { r1: 0.02, seg: 40 });
   spines(tail, tp, 5, { col: ICE, s0: 0.05, s1: 0.025, h0: 0.15, h1: 0.07, lean: -0.6, t0: 0.15, t1: 0.85, up: 0.05 });
-  const breath = [0, 1, 2, 3].map(() => part(root, G.ballLo, '#f4fbff', { s: [0.05, 0.05, 0.05], ol: 0.15 }));
+  const breath = [0, 1, 2].map(() => part(root, G.ballLo, '#f4fbff', { s: [0.05, 0.05, 0.05], ol: 0.15 }));
   return { root, update(t, moving) {
     const s = moving ? Math.sin(t * Math.PI * 1.8) : 0;
     legs[0].rotation.x = s * 0.4; legs[1].rotation.x = -s * 0.4; body.position.y = Math.abs(s) * 0.04;
     arms[0].rotation.x = -s * 0.3 + Math.sin(t * 1.5) * 0.04; arms[1].rotation.x = s * 0.3 - Math.sin(t * 1.5) * 0.04;
     tail.rotation.y = Math.sin(t * 1.8) * 0.2;
     const ph = t % 3.5; H.jaw.rotation.x = ph < 1.4 ? 0.35 : 0.1;
-    breath.forEach((m, i) => { const q = ph - i * 0.15; m.visible = q > 0 && q < 1.3; if (m.visible) { m.position.set(Math.sin(q * 7 + i) * 0.05, 1.1 - q * 0.15, 0.78 + q * 0.6); m.scale.setScalar(0.025 + q * 0.05); } });
+    breath.forEach((m, i) => { const q = ph - i * 0.15; m.visible = q > 0 && q < 1.0; if (m.visible) { m.position.set(Math.sin(q * 7 + i) * 0.06, 1.12 + q * 0.05, 0.8 + q * 0.45); m.scale.setScalar(0.02 + q * 0.035); } });
     blink(t, H.eyes, 3.7, 0.4);
   } };
 };
@@ -554,8 +554,8 @@ B.thornwyrm = () => {
   for (const vp of [vineA, vineB]) {
     tube(vines, vp, 0.035, VINE, { r1: 0.02, seg: 40 });
     const c = pointsOf(vp);
-    for (let i = 0; i < 6; i++) { const q = c.getPointAt(0.15 + i * 0.15); part(vines, slab2(leaf, 0.02), i % 2 ? LEAF : GRN, { p: [q.x, q.y, q.z], r: [0.3 * i, i * 1.3, i * 1.1], s: [1.3, 1.1, 1], ol: 0.1 }); }
-    for (const u of [0.55, 1]) { const q = c.getPointAt(u); const f = new THREE.Group(); f.position.copy(q); vines.add(f); for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; part(f, G.ballLo, '#9a48c0', { p: [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.02], s: [0.045, 0.045, 0.02], ol: 0.2 }); } part(f, G.ballLo, '#f0d050', { p: [0, 0, 0.035], s: [0.025, 0.025, 0.02], ol: 0 }); }
+    for (let i = 0; i < 4; i++) { const q = c.getPointAt(0.2 + i * 0.2); part(vines, slab2(leaf, 0.02), i % 2 ? LEAF : GRN, { p: [q.x, q.y, q.z], r: [0.3 * i, i * 1.3, i * 1.1], s: [1.3, 1.1, 1], ol: 0.1 }); }
+    for (const u of [0.55, 1]) { const q = c.getPointAt(u); const f = new THREE.Group(); f.position.copy(q); vines.add(f); for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2; part(f, G.ballLo, '#9a48c0', { p: [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.02], s: [0.045, 0.045, 0.02], ol: 0.2 }); } part(f, G.ballLo, '#f0d050', { p: [0, 0, 0.035], s: [0.025, 0.025, 0.02], ol: 0 }); }
   }
   spines(body, [[0, 1.2, 0.05], [0, 1.0, -0.15], [0, 0.75, -0.25]], 4, { col: LEAF, geom: slab2(leaf, 0.02), s0: 1, s1: 0.9, h0: 1, h1: 0.9, lean: -0.7, turn: Math.PI / 2 });
   const arms = [-1, 1].map((s) => {
@@ -616,13 +616,13 @@ B.twinhead_drake = () => {
   part(body, G.ball, TEAL, { p: [0, 0.56, -0.05], s: [0.56, 0.5, 0.5], ol: 0.05 });
   part(body, G.ball, CREAM, { p: [0, 0.48, 0.22], s: [0.38, 0.34, 0.3], ol: 0.07 });
   // a crest of flame-coloured spikes down its back
-  for (let i = 0; i < 9; i++) { const a = -1.1 + (2.2 * i) / 8; part(body, G.cone, i % 2 ? ORANGE : RED, { p: [Math.sin(a) * 0.45, 0.62 + Math.cos(a) * 0.38, -0.25], r: [-0.5, 0, -a * 1.1], s: [0.09, 0.3, 0.06], ol: 0.12 }); }
+  for (const [z, k, n] of [[-0.18, 1, 9], [-0.42, 0.85, 7]]) for (let i = 0; i < n; i++) { const a = -1.5 + (3 * i) / (n - 1); part(body, G.cone, i % 2 ? ORANGE : RED, { p: [Math.sin(a) * 0.62 * k, 0.56 + Math.cos(a) * 0.56 * k, z], r: [-0.3, 0, -a], s: [0.11 * k, 0.36 * k, 0.07], ol: 0.12 }); }
   for (let i = 0; i < 4; i++) part(body, G.cone, TEAL, { p: [0, 0.98 - i * 0.12, -0.15 - i * 0.12], r: [-0.6 - i * 0.25, 0, 0], s: [0.08, 0.2, 0.06], ol: 0.12 });
   // two necks and two heads that glare at each other
   const heads = [[-1, RED, '#f2d040'], [1, ORANGE, '#f2f0e0']].map(([s, col, eyeCol]) => {
     const neck = new THREE.Group(); neck.position.set(s * 0.34, 0.8, 0.16); body.add(neck);
     tube(neck, [[0, 0, 0], [s * 0.05, 0.16, 0.08], [s * 0.06, 0.32, 0.16]], 0.13, col, { r1: 0.11 });
-    const H = head(neck, { p: [s * 0.06, 0.4, 0.2], r: [0, -s * 0.6, 0], col, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.58, eyeCol, ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: col,
+    const H = head(neck, { p: [s * 0.06, 0.4, 0.2], r: [0, -s * 0.6, 0], col, w: 0.17, h: 0.15, l: 0.16, sl: 0.17, sw: 0.58, eyeCol, ew: 0.06, eh: 0.04, ex: 0.55, ey: 0.32, slope: 1.2, hornCol: col, teeth: 3,
       horns: s < 0 ? [[[[0.0, 0.1, -0.05], [0.06, 0.35, -0.2], [0.1, 0.62, -0.36]], 0.05]] : [[[[0.0, 0.1, -0.05], [0.04, 0.4, -0.1], [0.02, 0.62, 0.05]], 0.05]] });
     return { neck, H, s };
   });
@@ -642,7 +642,7 @@ B.twinhead_drake = () => {
 };
 
 // sizes: each dragon scaled so it stands about 1.4-1.9 tall
-const SIZE = { cinder_drakelet: 1.3, tide_serpentling: 1.2, grove_drake: 1.3, boulder_drake: 1.25, steelwing: 1.2, gale_wyrm: 1.2, blaze_wyvern: 1.15, frost_drake: 1.3, dune_lizard: 1.35, goldscale: 1.2, thornwyrm: 1.25, stormhorn: 1.3, twinhead_drake: 1.2 };
+const SIZE = { cinder_drakelet: 1.06, tide_serpentling: 1.03, grove_drake: 1.04, boulder_drake: 1.1, steelwing: 0.88, gale_wyrm: 0.9, blaze_wyvern: 0.93, frost_drake: 1.15, dune_lizard: 1.3, goldscale: 1.0, thornwyrm: 0.98, stormhorn: 1.2, twinhead_drake: 1.0 };
 for (const [id, k] of Object.entries(SIZE)) {
   const make = B[id];
   B[id] = () => { const m = make(), outer = new THREE.Group(); m.root.scale.setScalar(k); outer.add(m.root); return { root: outer, update: m.update }; };

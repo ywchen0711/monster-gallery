@@ -128,7 +128,7 @@ D.cinder_imp = () => {
   const eyes = [sharpEye(head, -0.12, 0.04, 0.22, 0.11, '#f8f0c4', { white: '#f8f0c4', tilt: 0.35 }), sharpEye(head, 0.12, 0.04, 0.22, 0.11, '#f8f0c4', { white: '#f8f0c4', tilt: 0.35 })];
   brow(head, -0.12, 0.13, 0.23, 0.15, { th: 0.04, color: RED_D }); brow(head, 0.12, 0.13, 0.23, 0.15, { th: 0.04, color: RED_D });
   grin(head, { p: [0, -0.1, 0.27], w: 0.16, h: 0.08, R: 0.25, top: 8, bot: 7, inside: '#4a1018' });
-  const crest = flame(head, [0, 0.18, -0.06], 0.8, { r: [-0.55, 0, 0] });
+  const crest = flame(head, [0, 0.18, -0.06], 0.62, { r: [-0.55, 0, 0] });
   // bat wings and the long curling tail
   const wings = [-1, 1].map((s) => batWing(fl, [s * 0.18, 0.95, -0.15], 0.85, s, WING));
   const tail = new THREE.Group(); tail.position.set(0, 0.62, -0.05); fl.add(tail);

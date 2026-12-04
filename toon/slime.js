@@ -289,7 +289,7 @@ B.iron_jelly = () => {
   }
   // armoured arms with claws
   const arms = [-1, 1].map((s) => {
-    const a = new THREE.Group(); a.position.set(s * 0.64, 0.5, 0.06); body.add(a);
+    const a = new THREE.Group(); a.position.set(s * 0.66, 0.5, 0.16); a.scale.setScalar(1.25); body.add(a);
     part(a, G.ball, STEEL, { s: [0.19, 0.17, 0.18], ol: 0.1 });
     part(a, G.cyl, STEEL, { p: [s * 0.13, -0.24, 0.04], r: [0.1, 0, s * 0.3], s: [0.16, 0.34, 0.16], ol: 0.1 });
     part(a, G.cyl, '#9aa0a6', { p: [s * 0.08, -0.1, 0.03], r: [0.1, 0, s * 0.3], s: [0.17, 0.05, 0.17], ol: 0.15 });
@@ -322,7 +322,7 @@ B.magma_jelly = () => {
   const eyes = [-1, 1].map((s) => { const pv = pivot(body, core, s * 0.2, 0.33); dec(pv, core, [[s * 0.04, 0.34], [s * 0.42, 0.46], [s * 0.4, 0.36], [s * 0.24, 0.27], [s * 0.08, 0.27]], '#f4a450', { lift: 0.02 }); return pv; });
   dec(body, core, [[-0.1, 0.62], [-0.04, 0.48], [-0.08, 0.38], [-0.14, 0.5]], '#d8301e', { lift: 0.02 });
   // flame horns rising from the top, and a flame off its right side
-  const flames = [[-0.32, 0.7, 0.05, 0.5, 1.6], [0.1, 0.78, -0.05, -0.2, 1.75], [0.82, 0.32, -0.1, -1.1, 0.95]].map(([x, y, z, rz, k], i) => {
+  const flames = [[-0.32, 0.7, 0.05, 0.5, 1.3], [0.1, 0.78, -0.05, -0.2, 1.4], [0.82, 0.32, -0.1, -1.1, 0.95]].map(([x, y, z, rz, k], i) => {
     const f = new THREE.Group(); f.position.set(x, y, z); f.rotation.z = rz; body.add(f);
     part(f, slab2(flamePts.map(([a, b]) => [a * (i === 1 ? -1.6 : 1.6), b * k]), 0.05), '#e8833a', { ol: 0.05 });
     part(f, slab2(flamePts.map(([a, b]) => [a * (i === 1 ? -0.9 : 0.9), b * k * 0.7 + 0.15]), 0.03), '#f6b860', { p: [0, 0, 0.035], ol: 0 });
@@ -333,7 +333,7 @@ B.magma_jelly = () => {
     waddle(body, t, moving, { rate: 1.2, roll: 0.05, bob: 0.02 });
     const s = Math.sin(t * Math.PI * 1.2); body.scale.set(1 + s * 0.03, 1 - s * 0.03, 1 + s * 0.03);
     flames.forEach((f, i) => { f.scale.set(1 + 0.08 * Math.sin(t * 8 + i), 1 + 0.15 * Math.sin(t * 10 + i * 2), 1); });
-    smoke.forEach((m, i) => { const ph = (t * 0.4 + i / 3) % 1; m.position.set(0.3 + Math.sin(ph * 6 + i) * 0.08, 1.0 + ph * 0.8, -0.3); m.scale.setScalar(0.03 + ph * 0.07); m.visible = ph < 0.85; });
+    smoke.forEach((m, i) => { const ph = (t * 0.4 + i / 3) % 1; m.position.set(0.3 + Math.sin(ph * 6 + i) * 0.08, 0.95 + ph * 0.6, -0.3); m.scale.setScalar(0.03 + ph * 0.07); m.visible = ph < 0.85; });
     for (const e of eyes) e.scale.y = ((t + 1.3) % 4) < 0.15 ? 0.2 : 1;
   } };
 };
@@ -401,7 +401,7 @@ B.bud_jelly = () => {
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) dec(body, skin, strip([[s * 0.42 + i * 0.05 - 0.05, 0.33], [s * 0.42 + i * 0.05 - 0.03, 0.37]], 0.014), '#e04a5c', { lift: 0.002 });
   grin(body, skin, 0.08, 0.3, 0.1, { up: 0.04, dn: 0.07, n: 3 });
   // the sprout on its head: a curving stem, broad leaves, a tight bud at the top
-  const sprout = new THREE.Group(); sprout.position.set(0, c + 0.5, 0); sprout.scale.setScalar(1.7); body.add(sprout);
+  const sprout = new THREE.Group(); sprout.position.set(0, c + 0.5, 0); sprout.scale.setScalar(1.45); body.add(sprout);
   tube(sprout, [[0, -0.05, 0], [0.02, 0.15, 0], [-0.02, 0.32, 0], [0.02, 0.46, 0]], 0.025, '#7aa24c');
   const leaf = smoothShape([[0, 0], [0.12, 0.08], [0.28, 0.06], [0.36, 0], [0.24, -0.06], [0.1, -0.05]], 6);
   const leaves = [[0.02, 0.06, 0.25, 0.4, 0], [0.0, 0.1, 2.9, -0.4, 0], [0.0, 0.22, 0.6, 0.2, 1.6], [0.0, 0.26, 2.5, -0.2, 1.6], [0, 0.34, 0.9, 0.3, 0.8]].map(([x, y, rz, rx, ry]) => {
