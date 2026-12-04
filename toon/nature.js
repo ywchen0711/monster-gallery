@@ -59,6 +59,7 @@ N.snapjaw = () => {
   part(body, new THREE.CylinderGeometry(0.6, 0.57, 0.18, 28), '#c58a5e', { p: [0, 0.62, 0], ol: 0.05 });
   part(body, new THREE.CylinderGeometry(0.53, 0.53, 0.02, 28), '#4a3020', { p: [0, 0.715, 0], ol: 0 });
   const plant = new THREE.Group(); plant.position.y = 0.66; body.add(plant);
+  root.scale.setScalar(0.9);
   // spiky leaves fanned out around the sides and back
   const leafG = slab(LEAF, 0.03), leaves = [];
   const LC = ['#6f9f4c', '#8db75a', '#5f8c42', '#a9c062'];
@@ -92,7 +93,7 @@ N.snapjaw = () => {
     hop(body, t, moving, { rate: 1.4, height: 0.2, squash: 0.1 });
     const ph = t % (moving ? 1.1 : 2.8);
     const c = ph < 0.1 ? ph / 0.1 : ph < 0.35 ? 1 - (ph - 0.1) / 0.25 : 0;
-    const open = 0.4 * (1 - c) + 0.03 + Math.sin(t * 2) * 0.03 * (1 - c);
+    const open = 0.5 * (1 - c) + 0.03 + Math.sin(t * 2) * 0.03 * (1 - c);
     upper.rotation.x = -open; lower.rotation.x = open * 0.3;
     leaves.forEach(([g, tilt], i) => { g.children[0].rotation.x = tilt + Math.sin(t * (moving ? 7 : 2.2) + i * 1.3) * 0.08; });
     blink(t, eyes, 3.4, 0.6);
@@ -172,7 +173,7 @@ N.reed_sprite = () => {
   const lotusG = slab(LOTUS, 0.025), brim = [];
   for (let i = 0; i < 8; i++) {
     const g = new THREE.Group(); g.rotation.y = i * Math.PI / 4 + 0.2; hat.add(g);
-    part(g, lotusG, i % 2 ? '#b7deb0' : '#94d0b8', { p: [0, -0.02, 0.12], r: [Math.PI / 2 - 0.55 - (i % 2) * 0.25, 0, 0], s: [1.35, 1.2, 1], ol: 0.03 });
+    part(g, lotusG, i % 2 ? '#b7deb0' : '#94d0b8', { p: [0, -0.02, 0.12], r: [Math.PI / 2 - 0.4 - (i % 2) * 0.25, 0, 0], s: [1.5, 1.25, 1], ol: 0.03 });
     brim.push(g);
   }
   for (const [rz, ry] of [[0.35, 0.3], [-0.3, -0.5], [0.05, 0]]) part(hat, lotusG, '#b7deb0', { p: [0, 0.06, -0.06], r: [-0.25, ry, rz], s: [1.3, 1.4, 1], ol: 0.03 });
@@ -192,9 +193,9 @@ N.reed_sprite = () => {
   for (let i = 0; i < 4; i++) { const d = part(root, G.ball, '#8fd3f0', { s: [0.035, 0.05, 0.035], ol: 0.3 }); drops.push([d, i % 2 ? 0.55 + rnd(i) * 0.2 : -0.6 - rnd(i) * 0.2, (rnd(i + 1) - 0.5) * 0.8, i / 4]); }
   return { root, update(t, moving) {
     hop(body, t, moving, { rate: 1.8, height: 0.35, squash: 0.15 });
-    arm.rotation.z = Math.sin(t * (moving ? 6 : 2)) * 0.25;
+    arm.rotation.z = 0.4 + Math.sin(t * (moving ? 6 : 2)) * 0.2;
     stalk.rotation.z = Math.sin(t * 2.5 + 1) * 0.12; stalk.rotation.x = Math.sin(t * 1.9) * 0.08;
-    brim.forEach((g, i) => { g.children[0].rotation.x = Math.PI / 2 - 0.55 - (i % 2) * 0.25 + Math.sin(t * 3 + i) * 0.05; });
+    brim.forEach((g, i) => { g.children[0].rotation.x = Math.PI / 2 - 0.4 - (i % 2) * 0.25 + Math.sin(t * 3 + i) * 0.05; });
     for (const [d, x, z, ph] of drops) { const f = (t * 0.7 + ph) % 1; d.position.set(x, 1.9 - f * 1.9, z); d.visible = f < 0.97; }
     blink(t, eyes, 3.1, 0.9);
   } };
@@ -218,12 +219,12 @@ N.flame_lily = () => {
   const pg = slab(PETAL, 0.03), petals = [];
   const OUT = ['#e65a2c', '#ee7a32', '#d94a2a'], IN = ['#f7a645', '#f8dc9c', '#f6b84e'];
   for (let i = 0; i < 13; i++) {
-    const phi = Math.PI * 0.45 + i * (Math.PI * 1.1 / 12), tilt = 0.25 + Math.abs(Math.cos(phi)) * 0.15 + (i % 3) * 0.25;
+    const phi = Math.PI * 0.58 + i * (Math.PI * 0.84 / 12), tilt = 0.25 + Math.abs(Math.cos(phi)) * 0.15 + (i % 3) * 0.25;
     const g = new THREE.Group(); g.position.set(Math.sin(phi) * 0.2, 0.55, Math.cos(phi) * 0.18); g.rotation.y = phi; body.add(g);
     const tl = new THREE.Group(); tl.rotation.x = tilt; g.add(tl);
     const L = 0.8 + rnd(i) * 0.45;
-    part(tl, pg, OUT[i % 3], { s: [1.1, L, 1], ol: 0.03 });
-    part(tl, pg, IN[i % 3], { p: [0, 0.08 * L, -0.03], s: [0.6, L * 0.62, 1], ol: 0 });
+    part(tl, pg, OUT[i % 3], { s: [1.45, L, 1], ol: 0.03 });
+    part(tl, pg, IN[i % 3], { p: [0, 0.08 * L, -0.03], s: [0.8, L * 0.62, 1], ol: 0 });
     petals.push([tl, tilt, L]);
   }
   // a few lower flames licking sideways at the base
@@ -291,7 +292,7 @@ N.iron_cactus = () => {
     part(e, G.ballLo, INK, { s: [0.1, 0.095, 0.04], ol: 0, unlit: true });
     part(e, G.ballLo, '#ffffff', { p: [s * 0.01, 0.035, 0.03], r: [0, 0, -s * 0.35], s: [0.065, 0.012, 0.01], ol: 0, unlit: true });
     const br = part(top, G.cyl, INK, { p: [s * 0.2, 0.3, 0.5], s: [0.024, 0.2, 0.024], ol: 0, unlit: true });
-    br.rotation.set(-0.45, 0, Math.PI / 2 - s * 0.45);
+    br.rotation.set(-0.45, 0, Math.PI / 2 + s * 0.45);
   }
   return { root, update(t, moving) {
     hop(body, t, moving, { rate: 1.3, height: 0.18, squash: 0.1 });
@@ -484,7 +485,7 @@ N.leaf_whirl = () => {
     const band = new THREE.Group(); band.position.y = y; core.add(band); bands.push([band, dir]);
     for (let i = 0; i < n; i++) {
       const a = i / n * Math.PI * 2;
-      if (y > -0.25 && Math.cos(a) > 0.72) continue;
+      if (y > -0.25 && Math.cos(a) > 0.35) continue;
       const g = new THREE.Group(); g.rotation.y = a; band.add(g);
       part(g, G.ball, i % 2 ? TEAL : (i % 3 ? TAN : BROWN), { p: [0, 0, r], r: [0.25 * dir, 0, 0.3], s: [0.26, 0.1, 0.16], ol: 0.12 });
     }
@@ -516,7 +517,7 @@ N.leaf_whirl = () => {
     core.position.y = 0.75 + Math.sin(t * 2.2) * 0.07;
     body.rotation.x = moving ? 0.15 : 0;
     const sp = moving ? 2.2 : 0.8;
-    for (const [b, dir] of bands) b.rotation.y = Math.sin(t * sp) * 0.35 * dir;
+    for (const [b, dir] of bands) b.rotation.y = Math.sin(t * sp) * 0.22 * dir;
     wisps.forEach(([g, rz], i) => { g.rotation.z = rz + Math.sin(t * 3 + i * 2) * 0.12; });
     loose.forEach((m, i) => {
       const a = t * (moving ? 2.5 : 1.2) + i * Math.PI / 2;

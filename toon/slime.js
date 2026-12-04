@@ -80,7 +80,7 @@ function ovalEye(parent, w, h, { white = '#ffffff', iris, irisLo, pupil = INK, p
   return g;
 }
 // a flame: two crossed flat tongues of fire with a curled tip, a bright heart on each face
-const FLAME_PTS = smoothShape([[0, 0], [0.24, 0.06], [0.34, 0.22], [0.3, 0.42], [0.16, 0.58], [0.14, 0.74], [0.24, 0.9], [0.08, 1.02], [0.0, 0.84], [-0.04, 0.66], [-0.02, 0.52], [-0.2, 0.4], [-0.3, 0.22], [-0.24, 0.07]], 5);
+const FLAME_PTS = smoothShape([[0, 0], [0.26, 0.05], [0.36, 0.22], [0.3, 0.45], [0.2, 0.62], [0.22, 0.8], [0.32, 1.0], [0.1, 0.9], [-0.02, 0.72], [-0.12, 0.62], [-0.16, 0.74], [-0.24, 0.5], [-0.34, 0.3], [-0.28, 0.08]], 5);
 const FLAME_O = slab(FLAME_PTS, 0.1), FLAME_I = slab(FLAME_PTS.map(([x, y]) => [x * 0.55, y * 0.5]), 0.02);
 function flame(parent, p, s, outer = '#f07a24', inner = '#ffd447') {
   const f = new THREE.Group(); f.position.set(...p); f.scale.setScalar(s); parent.add(f);
@@ -131,7 +131,7 @@ S.ember_jelly = () => {
   const wisp = flame(body, [-0.98, 1.1, 0.1], 0.3, '#c25838', '#e8865a'); wisp.rotation.z = 0.3;
   return { root, update(t, moving) {
     hop(body, t, moving, { rate: 1.5, height: 0.35 });
-    flames.forEach((f, i) => { const k = 1 + 0.25 * Math.sin(t * 12 + i * 2.1); f.scale.set(0.2 * (2 - k), 0.2 * k, 0.2); f.rotation.z = Math.sin(t * 6 + i) * 0.2; });
+    flames.forEach((f, i) => { const k = 1 + 0.25 * Math.sin(t * 12 + i * 2.1); f.scale.set(0.3 * (2 - k), 0.3 * k, 0.3); f.rotation.z = Math.sin(t * 6 + i) * 0.2; });
     core.scale.setScalar(1 + 0.05 * Math.sin(t * 4));
     wisp.position.y = 1.1 + Math.sin(t * 1.7) * 0.1; wisp.rotation.z = 0.3 + Math.sin(t * 3) * 0.25;
     blink(t, eyes, 3.3);
@@ -351,14 +351,14 @@ S.gold_jelly = () => {
   for (const x of [-0.2, -0.1, 0, 0.1, 0.2]) part(m, G.cyl, INK, { p: [x, -0.05, 0.022], r: [Math.PI / 2, 0, 0], s: [0.006, 0.01, Math.max(0.03, 0.16 - Math.abs(x) * 0.5)], ol: 0, unlit: true });
   for (const s of [-1, 1]) arc(m, 0.04, 0.01, Math.PI * 0.6, { p: [s * 0.3, 0.04, 0.01], rz: s > 0 ? Math.PI * 1.1 : Math.PI * 1.3 });
   // coins circling its head, nuggets at its sides
-  const coins = new THREE.Group(); coins.position.y = 1.2; body.add(coins);
+  const coins = new THREE.Group(); coins.position.y = 0.95; body.add(coins);
   const coinList = [];
-  for (let i = 0; i < 5; i++) { const a = Math.PI * (0.1 + i * 0.2); const c = new THREE.Group(); c.position.set(Math.cos(a) * 0.72, Math.sin(a) * 0.42, 0.05); coins.add(c); coinList.push(c); const m = part(c, G.cyl, '#e8bf52', { r: [Math.PI / 2 - 0.3, 0, 0], s: [0.11, 0.035, 0.11], ol: 0.2 }); part(m, G.cyl, '#c99a34', { p: [0, 0.55, 0], s: [0.65, 0.2, 0.65], ol: 0 }); }
+  for (let i = 0; i < 5; i++) { const a = Math.PI * (0.1 + i * 0.2); const c = new THREE.Group(); c.position.set(Math.cos(a) * 0.78, Math.sin(a) * 0.5, 0.05); coins.add(c); coinList.push(c); const m = part(c, G.cyl, '#e8bf52', { r: [Math.PI / 2 - 0.3, 0, 0], s: [0.13, 0.04, 0.13], ol: 0.2 }); part(m, G.cyl, '#c99a34', { p: [0, 0.55, 0], s: [0.65, 0.2, 0.65], ol: 0 }); }
   const NUG = new RoundedBoxGeometry(1, 1, 1, 2, 0.15);
   for (const [x, y, z, s] of [[-0.8, 0.28, 0.3, 0.2], [0.85, 0.4, 0.2, 0.26], [0.72, 0.13, 0.5, 0.15], [-0.45, 0.09, 0.66, 0.14]]) part(body, NUG, '#e3b44a', { p: [x, y, z], r: [x, y * 3, z], s: [s, s * 0.85, s], ol: 0.1 });
   return { root, update(t, moving) {
     hop(body, t, moving, { rate: 1.6, height: 0.35 });
-    coinList.forEach((c, i) => { c.rotation.y = t * 2 + i; c.position.z = 0.05 + Math.sin(t * 2.5 + i) * 0.04; }); coins.position.y = 1.2 + Math.sin(t * 2.5) * 0.05;
+    coinList.forEach((c, i) => { c.rotation.y = t * 2 + i; c.position.z = 0.05 + Math.sin(t * 2.5 + i) * 0.04; }); coins.position.y = 0.95 + Math.sin(t * 2.5) * 0.05;
     blink(t, eyes, 3.0, 0.6);
   } };
 };
@@ -376,8 +376,8 @@ S.bud_jelly = () => {
   // the flower on its head: leaves, five cream petals, a golden heart
   const fl = new THREE.Group(); fl.position.set(-0.05, 0.9, 0.05); fl.scale.setScalar(1.7); body.add(fl);
   const leafG = slab(smoothShape([[0, 0], [0.12, 0.05], [0.22, 0.18], [0.2, 0.3], [0.05, 0.38], [-0.04, 0.2]], 6), 0.03);
-  for (const [a, s] of [[-1.1, 1.1], [1.1, 1.15], [2.6, 0.9], [3.6, 1.0], [4.6, 0.9]]) { const l = new THREE.Group(); l.rotation.y = a; fl.add(l); part(l, leafG, '#7fb060', { r: [0.75, 0, 0], s: [s, s, s], ol: 0.05 }); }
-  const petals = new THREE.Group(); petals.position.set(0, 0.1, 0.05); petals.rotation.x = -0.25; fl.add(petals);
+  for (const [a, s] of [[-1.1, 1.1], [1.1, 1.15], [2.6, 0.9], [3.6, 1.0], [4.6, 0.9]]) { const l = new THREE.Group(); l.rotation.y = a; fl.add(l); part(l, leafG, '#7fb060', { r: [1.1, 0, 0], s: [s, s, s], ol: 0.05 }); }
+  const petals = new THREE.Group(); petals.position.set(0, 0.14, 0.1); petals.rotation.x = 0.8; fl.add(petals);
   for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; part(petals, G.ball, '#f7e8c6', { p: [Math.cos(a) * 0.12, 0.04, Math.sin(a) * 0.12], r: [0, -a, 0.35], s: [0.11, 0.05, 0.09], ol: 0.1 }); }
   part(petals, G.ball, '#f1c044', { p: [0, 0.08, 0], s: [0.07, 0.05, 0.07], ol: 0.2 });
   // two petals drifting down
@@ -432,11 +432,11 @@ S.sand_jelly = () => {
 S.bubble_jelly = () => {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const B = { rx: 0.88, h: 1.4, rz: 0.82, flare: 0.12, top: 0.62 };
-  const hsl = new THREE.Color(), hue = [0.92, 0.12, 0.47, 0.92];
   B.mesh = vpart(body, paint(blob(B), (x, y, z, nx, ny, nz, c) => {
-    const k = (x * 0.7 + y * 0.9 - z * 0.4 + 2) * 0.55;
-    const i = Math.floor(k) % 3, f = k - Math.floor(k);
-    c.setHSL(hue[i], 0.78, 0.7); hsl.setHSL(hue[i + 1], 0.78, 0.7); c.lerp(hsl, f * f * (3 - 2 * f));
+    const w = Math.sin(x * 2.4 + y * 3.0 - z * 1.3 + 0.5) + 0.4 * Math.sin(y * 5 - x * 3);
+    c.set('#ea86b6');
+    if (w > 0.4) mixC(c, '#ea86b6', '#f2d77e', (w - 0.4) * 2.5);
+    else if (w < -0.5) mixC(c, '#ea86b6', '#62d2d6', (-0.5 - w) * 2.5);
   }));
   for (const [x, y, sx, sy] of [[-0.3, 1.25, 0.26, 0.07], [0.35, 1.08, 0.12, 0.08], [-0.7, 0.6, 0.04, 0.1], [0.6, 0.65, 0.03, 0.03]]) shine(body, B, x, y, sx, sy);
   const eyes = [-1, 1].map((s) => {
@@ -461,7 +461,7 @@ S.spark_jelly = () => {
   // the long pink body trailing back, with yellow sparkle-stars, ending in a flame-curl tail
   const curve = new THREE.CatmullRomCurve3([[0, 0.36, -0.05], [0.3, 0.3, -0.45], [0.65, 0.26, -0.7], [0.95, 0.32, -0.8], [1.15, 0.5, -0.75]].map((a) => new THREE.Vector3(...a)));
   const tg = new THREE.TubeGeometry(curve, 40, 0.34, 16), pa = tg.attributes.position, P = new THREE.Vector3();
-  for (let i = 0; i < pa.count; i++) { const u = Math.floor(i / 17) / 40; curve.getPoint(u, P); const k = 1 - u * 0.75; pa.setXYZ(i, P.x + (pa.getX(i) - P.x) * k, Math.max(0, P.y + (pa.getY(i) - P.y) * k), P.z + (pa.getZ(i) - P.z) * k); }
+  for (let i = 0; i < pa.count; i++) { const u = Math.floor(i / 17) / 40; curve.getPointAt(u, P); const k = 1 - u * 0.75; pa.setXYZ(i, P.x + (pa.getX(i) - P.x) * k, Math.max(0, P.y + (pa.getY(i) - P.y) * k), P.z + (pa.getZ(i) - P.z) * k); }
   tg.computeVertexNormals();
   const tailM = part(body, tg, PINK, { ol: 0.05 });
   const starG = slab(smoothShape([[0, 0.06], [0.015, 0.015], [0.06, 0], [0.015, -0.015], [0, -0.06], [-0.015, -0.015], [-0.06, 0], [-0.015, 0.015]], 2), 0.01);

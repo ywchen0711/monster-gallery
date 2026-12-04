@@ -166,20 +166,26 @@ B.rock_pangolin = () => {
   const S = [0.5, 0.42, 0.6], C = new THREE.Vector3(0, 0.55, -0.08);
   part(body, G.ball, SC, { p: [C.x, C.y, C.z], s: S, ol: 0.06 });
   part(body, G.ball, TAN, { p: [0, 0.38, 0.0], s: [0.42, 0.25, 0.55], ol: 0 });
-  // overlapping shingle scales, rows from the neck to the tail
-  const plate = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5);
-  const q = new THREE.Quaternion(), d = new THREE.Vector3(), n = new THREE.Vector3();
+  // overlapping shingle scales: flat pointed plates lying on the surface, tips toward the tail
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), Zv = new THREE.Vector3(), M = new THREE.Matrix4();
+  const shingle = (parent, p, nrm, dir, sc, color) => {
+    Y.copy(dir).addScaledVector(nrm, -nrm.dot(dir)).normalize().addScaledVector(nrm, 0.25).normalize();
+    Zv.copy(nrm).addScaledVector(Y, -nrm.dot(Y)).normalize(); X.crossVectors(Y, Zv);
+    const m = part(parent, G.ballLo, color, { p: [p.x + Y.x * sc * 0.2 + Zv.x * sc * 0.06, p.y + Y.y * sc * 0.2 + Zv.y * sc * 0.06, p.z + Y.z * sc * 0.2 + Zv.z * sc * 0.06], s: [sc * 0.42, sc * 0.55, sc * 0.16], ol: 0.1 });
+    M.makeBasis(X, Y, Zv); m.quaternion.setFromRotationMatrix(M);
+    return m;
+  };
+  const d = new THREE.Vector3(), n = new THREE.Vector3(), back = new THREE.Vector3(0, -0.4, -1);
   let k = 0;
-  for (let row = 0; row < 5; row++) {
-    const th = -0.85 + row * 0.42;           // along the back, front to rear
-    const cnt = row === 0 || row === 4 ? 3 : 5;
+  for (let row = 0; row < 6; row++) {
+    const th = -0.95 + row * 0.38;           // along the back, front to rear
+    const cnt = row === 0 ? 3 : 5;
     for (let i = 0; i < cnt; i++) {
-      const ph = (i - (cnt - 1) / 2) * 0.55;  // around the back
+      const ph = (i - (cnt - 1) / 2) * 0.5 + (row % 2 ? 0.25 : 0);  // around the back, staggered
       n.set(Math.sin(ph) * Math.cos(th), Math.cos(ph) * Math.cos(th), -Math.sin(th));
       const p = new THREE.Vector3(n.x * S[0], n.y * S[1], n.z * S[2]).add(C);
       d.set(n.x / S[0], n.y / S[1], n.z / S[2]).normalize();
-      const m = part(body, plate, (k++ % 2) ? SCL : SC, { p: [p.x, p.y, p.z], s: [0.17, 0.09, 0.2], ol: 0.1 });
-      q.setFromUnitVectors(UP, d); m.quaternion.copy(q); m.rotateX(-0.35);
+      shingle(body, p, d, back, 0.3, (k++ % 3) ? SC : SCL);
     }
   }
   // the head, low at the front, with a little crest of scales
@@ -193,13 +199,17 @@ B.rock_pangolin = () => {
   const legs = [[-0.26, 0.3], [0.26, 0.3], [-0.28, -0.4], [0.28, -0.4]].map(([x, z]) => leg(body, [x, 0.25, z], 0.22, 0.09, TAN, CL));
   // the curled, scaly tail
   const tail = new THREE.Group(); tail.position.set(0, 0.45, -0.6); body.add(tail);
-  const tc = [[0, 0, 0.15], [0, 0.05, -0.2], [0, 0.32, -0.42], [0, 0.6, -0.32], [0, 0.6, -0.12]];
-  ttube(tail, tc, 0.18, SC, (u) => 1 - u * 0.55, { ol: 0.025 });
-  const curve = new THREE.CatmullRomCurve3(tc.map(V)), tp = new THREE.Vector3(), tt = new THREE.Vector3();
-  for (let i = 1; i < 6; i++) {
-    const u = i / 6; curve.getPointAt(u, tp); curve.getTangentAt(u, tt);
-    const m = part(tail, plate, i % 2 ? SCL : SC, { p: [tp.x, tp.y, tp.z], s: [0.15 * (1 - u * 0.4), 0.08, 0.17 * (1 - u * 0.4)], ol: 0.1 });
-    d.set(0, tt.z, -tt.y).normalize(); q.setFromUnitVectors(UP, d); m.quaternion.copy(q);
+  const tc = [[0, 0, 0.15], [0, 0.0, -0.2], [0, 0.22, -0.42], [0, 0.48, -0.36], [0, 0.48, -0.16]];
+  const tw = (u) => 1 - u * 0.5;
+  ttube(tail, tc, 0.2, SC, tw, { ol: 0.025 });
+  const curve = new THREE.CatmullRomCurve3(tc.map(V)), tp = new THREE.Vector3(), tt = new THREE.Vector3(), cc = new THREE.Vector3(0, 0.24, -0.2);
+  for (let i = 1; i < 8; i++) {
+    const u = i / 8.5; curve.getPointAt(u, tp); curve.getTangentAt(u, tt);
+    for (const sx of [-0.6, 0, 0.6]) {
+      d.copy(tp).sub(cc); d.x = 0; d.normalize(); d.x = sx; d.normalize();
+      const p = tp.clone().addScaledVector(d, 0.2 * tw(u));
+      shingle(tail, p, d, tt, 0.24 * tw(u), (i + (sx ? 1 : 0)) % 2 ? SCL : SC);
+    }
   }
   return { root, update(t, moving) {
     const s = trot(legs, t, moving, 3, 0.5);
@@ -355,9 +365,9 @@ B.lava_boar = () => {
     flames.forEach(([f, sc], i) => { f.scale.set(sc, sc * (1 + 0.22 * Math.sin(t * 11 + i * 1.9)), sc); });
     brf.scale.y = 0.35 * (1 + 0.2 * Math.sin(t * 13));
     smoke.forEach((m, i) => {
-      const ph = (t * 0.7 + i / 3) % 1;
-      m.position.set((i - 1) * 0.08 + Math.sin(t * 3 + i) * 0.04, 0.42 + ph * 0.6, 1.0 + ph * 0.3);
-      m.scale.setScalar(0.04 + ph * 0.1); m.visible = ph < 0.85;
+      const ph = (t * 0.7 + i / 3) % 1, sd = i % 2 ? 1 : -1;
+      m.position.set(sd * (0.1 + ph * 0.4), 0.4 + body.position.y - ph * 0.2, 0.96 + ph * 0.3);
+      m.scale.setScalar(0.03 + ph * 0.06); m.visible = ph < 0.8;
     });
     tail.rotation.z = Math.sin(t * 6) * 0.1;
     blink(t, eyes, 4, 0.3);
@@ -398,7 +408,7 @@ B.frost_wolf = () => {
   ttube(tail, [[0, 0, 0.1], [0.2, 0.05, -0.15], [0.35, 0.35, -0.2], [0.25, 0.55, -0.05], [0.12, 0.48, 0.02]], 0.13, SH, (u) => 0.6 + Math.sin(u * Math.PI) * 0.6 - u * 0.3, { ol: 0.025 });
   // icy flames about its feet and floating shards
   const ice = [];
-  for (const [x, z, s, r] of [[-0.42, 0.25, 0.42, -0.4], [0.45, 0.2, 0.38, 0.5], [-0.3, -0.35, 0.3, 0.2], [0.42, -0.4, 0.3, -0.2]]) ice.push([flame(body, [x, 0.0, z], s, { outer: CY, mid: '#8fe3f0', inner: '#e8fbff', ry: r }), s]);
+  for (const [x, z, s, r] of [[-0.45, 0.25, 0.6, -0.4], [0.48, 0.2, 0.55, 0.5], [-0.38, -0.35, 0.45, 0.2], [0.45, -0.4, 0.45, -0.2]]) ice.push([flame(body, [x, 0.0, z], s, { outer: CY, mid: '#8fe3f0', inner: '#e8fbff', ry: r }), s]);
   const shards = [[-0.7, 1.0, 0.1], [0.7, 0.75, 0.2], [-0.55, 1.45, -0.2]].map(([x, y, z]) => [part(root, new THREE.OctahedronGeometry(1, 0), CYL, { p: [x, y, z], s: [0.05, 0.1, 0.05], ol: 0.3 }), y]);
   return { root, update(t, moving) {
     const s = moving ? Math.sin(t * Math.PI * 2.4) : 0;
@@ -441,8 +451,8 @@ B.horned_hare = () => {
   ttube(body, [[-0.04, 0.82, 0.32], [-0.1, 0.98, 0.42], [-0.2, 1.15, 0.46], [-0.32, 1.28, 0.4]], 0.07, CREAM, (u) => 1 - u * 0.92, { ol: 0.022 });
   part(body, G.ball, CREAM, { p: [-0.04, 0.8, 0.32], s: [0.08, 0.06, 0.08], ol: 0.2 });
   // big feet and a fluffy tail
-  const feet = [-1, 1].map((s) => part(body, G.ball, TPD, { p: [s * 0.25, 0.06, 0.38], s: [0.13, 0.07, 0.2], ol: 0.2 }));
-  for (const s of [-1, 1]) part(body, G.ball, TPD, { p: [s * 0.35, 0.08, -0.2], s: [0.14, 0.08, 0.26], ol: 0.2 });
+  const feet = [-1, 1].map((s) => part(body, G.ball, TPD, { p: [s * 0.22, 0.08, 0.36], s: [0.12, 0.07, 0.17], ol: 0.2 }));
+  for (const s of [-1, 1]) part(body, G.ball, TPD, { p: [s * 0.36, 0.09, -0.15], s: [0.13, 0.08, 0.26], ol: 0.2 });
   const tail = new THREE.Group(); tail.position.set(0, 0.42, -0.6); body.add(tail);
   for (const [x, y, z, r, c] of [[0, 0, 0, 0.2, YEL], [0.1, 0.1, -0.07, 0.13, YEL], [-0.1, -0.07, -0.06, 0.13, ORD], [0.05, -0.1, -0.12, 0.11, YEL], [-0.06, 0.12, -0.1, 0.11, '#f6e7c5']]) part(tail, G.ballLo, c, { p: [x, y, z], s: [r, r, r], ol: 0.12 });
   return { root, update(t, moving) {
@@ -460,10 +470,11 @@ B.bladeclaw = () => {
   const BK = '#3b3d45', BKL = '#55585f', GOLD = '#d9bf8c', SIL = '#dcdde2';
   part(body, G.ball, BK, { p: [0, 0.48, -0.15], s: [0.52, 0.38, 0.72], ol: 0.06 });
   // gold lightning stripes over the back
-  const zig = slab([[-0.04, 0], [0.04, 0], [0.02, 0.12], [0.07, 0.12], [-0.02, 0.32], [0, 0.18], [-0.06, 0.18]], 0.02);
-  for (const [z, s] of [[0.1, 1], [-0.15, -1], [-0.4, 1], [-0.62, -1]]) for (const side of [-1, 1]) {
-    const k = Math.sqrt(1 - ((z + 0.15) / 0.72) ** 2);
-    part(body, zig, GOLD, { p: [side * 0.3 * k, 0.48 + 0.28 * k, z], r: [0, side * Math.PI / 2, side * -0.9], s: [s, 1, 1], ol: 0 });
+  const stripeG = new THREE.TorusGeometry(1, 0.06, 6, 24, Math.PI * 0.32);
+  for (const [z, ry] of [[0.12, 0.15], [-0.15, -0.15], [-0.42, 0.15], [-0.65, -0.15]]) for (const side of [-1, 1]) {
+    const k = Math.sqrt(1 - ((z + 0.15) / 0.72) ** 2) + 0.01;
+    const m = new THREE.Mesh(stripeG, flat(GOLD));
+    m.position.set(0, 0.48, z); m.scale.set(0.52 * k, 0.38 * k, 1); m.rotation.set(0, side * ry, side > 0 ? Math.PI * 0.1 : Math.PI * 0.58); body.add(m);
   }
   // the head: a silver blade crest, gold horn-ears and gold markings
   const head = new THREE.Group(); head.position.set(0, 0.55, 0.45); body.add(head);
@@ -623,10 +634,12 @@ B.burrow_mole = () => {
   part(body, G.ball, OR, { p: [0, 0.46, 0.0], s: [0.58, 0.33, 0.55], ol: 0 });
   for (const [x, z] of [[-0.25, 0.48], [0.3, 0.45], [0.2, 0.5]]) part(body, G.ballLo, '#d59a6c', { p: [x, 0.13, z], s: [0.03, 0.025, 0.02], ol: 0, unlit: true });
   // white bead eyes and a cat mouth
-  const eyes = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.17, 0.45, front(0.58, 0.33, 0.55, s * 0.17, -0.01) - 0.01); e.rotation.y = s * 0.3; body.add(e); part(e, G.ballLo, '#ffffff', { s: [0.055, 0.075, 0.03], ol: 0.4, unlit: true }); return e; });
-  for (const s of [-1, 1]) arc(body, 0.03, 0.009, Math.PI, { p: [s * 0.03, 0.37, front(0.58, 0.33, 0.55, 0, -0.09) + 0.005], rz: Math.PI, rx: -0.3 });
+  const fz = (x, y) => Math.max(front(0.58, 0.33, 0.55, x, y - 0.46), front(0.62, 0.36, 0.56, x, y - 0.36));
+  const eyes = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 0.15, 0.52, fz(s * 0.15, 0.52) - 0.012); e.rotation.y = s * 0.3; body.add(e); part(e, G.ballLo, '#ffffff', { s: [0.05, 0.07, 0.03], ol: 0.4, unlit: true }); return e; });
+  for (const s of [-1, 1]) arc(body, 0.03, 0.009, Math.PI, { p: [s * 0.03, 0.44, fz(0, 0.44) + 0.004], rz: Math.PI, rx: -0.5 });
+  for (const s of [-1, 1]) part(body, G.ballLo, '#e88a6a', { p: [s * 0.3, 0.44, fz(s * 0.3, 0.44) - 0.01], r: [0, s * 0.55, 0], s: [0.05, 0.03, 0.02], ol: 0, unlit: true });
   // the miner helmet with goggles, a band and the lamp
-  const hel = new THREE.Group(); hel.position.set(0, 0.66, -0.02); hel.rotation.x = -0.12; body.add(hel);
+  const hel = new THREE.Group(); hel.position.set(0, 0.64, -0.03); hel.rotation.x = -0.18; body.add(hel);
   part(hel, new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), HEL, { s: [0.45, 0.33, 0.45], ol: 0.05 });
   part(hel, G.cyl, HEL, { p: [0, 0.0, 0.06], s: [0.62, 0.03, 0.58], ol: 0.05 });
   const band = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.018, 6, 40), flat(GOLD)); band.rotation.x = Math.PI / 2; band.position.y = 0.06; hel.add(band);
