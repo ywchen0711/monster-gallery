@@ -26,12 +26,26 @@
   <a href="field.html">3D 草原 →</a>
   <button data-a="walk" class="on">走路</button>
   <button data-a="idle">待機</button>
+  <button id="paper" class="on" title="細節多的系列用原畫立牌">原畫立牌</button>
 </div>
 <div id="hint">照原畫用程式做成的 3D：卡通著色與黑描邊。拖曳轉視角、滾輪縮放。</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { build, TOON_IDS, toon } from './toon3d.js';
+import { build, TOON_IDS, toon, prefers2d } from './toon3d.js';
+// detailed families stand as their painting unless the 3D button is on (the scenes do the same)
+let paper = true, current = 'first';
+const tl = new THREE.TextureLoader();
+function standee(id) {
+  const root = new THREE.Group(), card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ alphaTest: 0.5, side: THREE.DoubleSide }));
+  root.add(card);
+  tl.load(`cut/${id}.png`, (t) => { t.colorSpace = THREE.SRGBColorSpace; card.material.map = t; card.material.needsUpdate = true; const k = 2 / Math.max(t.image.width, t.image.height); card.scale.set(t.image.width * k, t.image.height * k, 1); card.position.y = t.image.height * k / 2; });
+  // the card turns to face the camera; walking, it bobs
+  return { root, update(t, moving) {
+    card.rotation.y = Math.atan2(cam.position.x - root.position.x, cam.position.z - root.position.z);
+    card.position.y = Math.abs(card.scale.y) / 2 + (moving ? Math.abs(Math.sin(t * 5)) * 0.08 : 0);
+  } };
+}
 
 const R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
 R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true;
@@ -57,10 +71,11 @@ if (q.get('check')) {
 // one family at a time in rows of five (or ?only=<id>: one monster, close up)
 let mons = [];
 function show(fam) {
+  current = fam;
   for (const m of mons) { scene.remove(m.root); m.tag.remove(); }
   const ids = TOON_IDS.filter((id) => only ? id === only : famOf(id) === fam);
   mons = ids.map((id, i) => {
-    const m = build(id); const row = Math.floor(i / 5), col = i % 5;
+    const m = paper && prefers2d(id) ? standee(id) : build(id); const row = Math.floor(i / 5), col = i % 5;
     if (!only) m.root.position.set((col - 2) * 3.3, 0, row * -3.8 + 1.6);
     scene.add(m.root);
     const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = info[id] ? info[id].zh : id; document.body.append(tag);
@@ -79,6 +94,7 @@ for (const [k, v] of Object.entries(FAM)) {
 }
 document.querySelector('.top').append(famBar);
 show(q.get('fam') || 'first');
+document.getElementById('paper').onclick = (e) => { paper = !paper; e.currentTarget.classList.toggle('on', paper); e.currentTarget.textContent = paper ? '原畫立牌' : '3D 模型'; show(current); };
 
 let moving = true;
 document.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { moving = b.dataset.a === 'walk'; document.querySelectorAll('[data-a]').forEach((x) => x.classList.toggle('on', x === b)); });

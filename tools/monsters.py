@@ -20,6 +20,13 @@ STYLE = {
         'neg': ('multiple monsters, group, realistic, gore, painterly, 3d, kawaii, baby, blush, '
                 'abstract, swirls, motion lines, effects, splash, cropped'),
     },
+    # 勇者風 with an edge: the classic bright cartoon quest-RPG monster, round and clean but cocky and cool
+    'hero4': {
+        'prompt': ('solo, white background, simple background, classic 90s jrpg monster art, full body, clean bold lineart, '
+                   'bright colors, simple cel shading, comical but cool, confident grin, sharp eyes, masterpiece'),
+        'neg': ('multiple monsters, group, realistic, gore, painterly, 3d, kawaii, baby, blush, sparkles, '
+                'abstract, swirls, motion lines, splash, cropped'),
+    },
     'myth': {
         'prompt': ('solo, white background, simple background, fantasy monster, full body, menacing, intricate details, '
                    'painterly, dark fantasy, masterpiece, high score, absurdres'),
