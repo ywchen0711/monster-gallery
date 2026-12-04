@@ -1144,7 +1144,7 @@ const ADD = {
     for (let i = 0; i < n; i++) {
       const a = (o.back ? PI * 0.6 : PI * 0.25) + (i / n) * (o.back ? PI * 0.8 : PI * 1.5) + (rnd() - 0.5) * 0.3;
       const ang = o.back ? a + PI / 2 : a + PI * 0.25 + 0.0;
-      const ry = o.back ? ang : (i / n) * TAU + 0.4;
+      const ry = o.back ? ang : 0.85 + (i / Math.max(1, n - 1)) * (TAU - 1.7);
       const h = ctx.hit(0, ctx.base + 0.12, ry, true);
       const g = grp(ctx.model, [h.p.x * 0.9, ctx.base + 0.1, h.p.z * 0.9]); g.rotation.y = ry - PI / 2;
       const nd = noodle(ctx, g, { len: len * (0.8 + rnd() * 0.4), r0: o.r || 0.08, r1: 0.015, color: c, rings: 14, ol: 0.02 });
