@@ -284,8 +284,8 @@ function paint(ctx, geo, oy) {
     switch (pat) {
       case 'grad': k = 1 - sstep(0.05, 0.95, yn); break;
       case 'top': k = sstep(0.55, 0.6, yn); break;
-      case 'belly': { const e = (x / (0.55 * W)) ** 2 + ((yn - 0.3) / 0.3) ** 2; k = (1 - sstep(0.8, 1, e)) * sstep(0.05, 0.3, d.z); break; }
-      case 'face': { const e = (x / (0.6 * W)) ** 2 + ((yn - (R.fy || 0.55) + 0.08) / 0.3) ** 2; k = (1 - sstep(0.85, 1, e)) * sstep(0.1, 0.35, d.z); break; }
+      case 'bellyV': { const e = (x / (0.5 * W)) ** 2 + ((yn - 0.27) / 0.25) ** 2; k = (1 - sstep(0.92, 1, e)) * sstep(0.05, 0.3, d.z); break; }
+      case 'faceV': { const e = (x / (0.6 * W)) ** 2 + ((yn - (R.fy || 0.55) + 0.08) / 0.3) ** 2; k = (1 - sstep(0.85, 1, e)) * sstep(0.1, 0.35, d.z); break; }
       case 'stripes': k = sstep(0.25, 0.4, Math.sin(yn * TAU * (cn || 3))); break;
       case 'band': k = sstep(0.32, 0.35, yn) * (1 - sstep(0.47, 0.5, yn)); break;
       case 'melon': k = sstep(0.55, 0.7, Math.cos(th * (cn || 8))); break;
@@ -372,12 +372,21 @@ const EYES = {
 };
 
 // a mark in a stuck frame: pts in the frame's xy, bent to follow the skin
-function mark(g, pts, color, { lift = 0.006, ink = 0, unlit = true } = {}) {
+function mark(g, pts, color, { lift = 0.006, ink = 0, unlit = true, conform = null } = {}) {
   const k = g.userData.k || { kx: 0.6, ky: 0.6 };
   const lay = (P2, col, L) => {
-    const geo = sheet(P2), pa = geo.attributes.position;
-    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, L - k.kx * x * x - k.ky * y * y); }
-    const m = new THREE.Mesh(geo, unlit ? flat(col) : toon(col)); g.add(m);
+    const geo = sheet(P2, conform ? 0.04 : 0.025), pa = geo.attributes.position;
+    if (conform) {
+      g.updateWorldMatrix(true, false);
+      const inv = g.matrixWorld.clone().invert(), o = new V3(), d = new V3();
+      for (let i = 0; i < pa.count; i++) {
+        o.set(pa.getX(i), pa.getY(i), 2).applyMatrix4(g.matrixWorld); d.set(pa.getX(i), pa.getY(i), -2).applyMatrix4(g.matrixWorld).sub(o).normalize();
+        const h = cast(conform, o, d); const z = h ? h.p.applyMatrix4(inv).z : -k.kx * pa.getX(i) ** 2 - k.ky * pa.getY(i) ** 2;
+        pa.setZ(i, z + L);
+      }
+    } else for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, L - k.kx * x * x - k.ky * y * y); }
+    if (!unlit) geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, unlit ? flat(col) : toon(col)); g.add(m); m.raycast = () => {};
     (g.userData.own || ownStack[ownStack.length - 1]).push(geo);
     return m;
   };
@@ -460,6 +469,7 @@ export function buildSlime(R0) {
     buildBody(ctx);
     buildStand(ctx);
     for (const a of norm(R.add)) if (PRE[a[0]]) PRE[a[0]](ctx, a[1]);
+    buildPatch(ctx);
     buildShine(ctx);
     buildFace(ctx);
     for (const a of norm(R.add)) { if (PRE[a[0]]) continue; const f = ADD[a[0]]; if (!f) throw new Error('unknown add: ' + a[0]); f(ctx, a[1]); }
@@ -550,7 +560,7 @@ function buildBody(ctx) {
   ctx.cy = lift + ctx.bodyH * 0.45;
   ctx.dirHit = (dx, dy, dz) => { const d = new V3(dx, dy, dz).normalize(); const c = new V3(0, ctx.cy, 0); return cast(ctx.surf, c.clone().addScaledVector(d, 8), d.clone().negate()) || { p: c.addScaledVector(d, 0.5), n: d, miss: true }; };
   ctx.wAt = (y) => { const a = cast(ctx.surf, _o.set(8, y, 0), _d.set(-1, 0, 0)); const ax = a ? a.p.x : null; const b = cast(ctx.surf, _o.set(-8, y, 0), _d.set(1, 0, 0)); return ax != null && b ? (ax - b.p.x) / 2 : 0.15; };
-  ctx.wE = ctx.wAt(ctx.ey);
+  ctx.wE = shape === 'ring' ? 0.4 : ctx.wAt(ctx.ey);
   ctx.T = shape === 'ring' ? ctx.topAt(0, 0.5) : ctx.topAt(0, shape === 'slug' ? 0.4 : 0);
   ctx.wT = ctx.wAt(ctx.T.p.y - 0.12);
 }
@@ -576,6 +586,13 @@ function stick(ctx, h, { lift = 0, parent, roll = 0, up = false } = {}) {
 }
 
 // ---- gloss ----
+function buildPatch(ctx) {
+  const R = ctx.R; if (R.pat !== 'belly' && R.pat !== 'face') return;
+  const H = ctx.bodyH, y = ctx.base + H * (R.pat === 'belly' ? 0.3 : (R.fy || 0.55) - 0.04), w = ctx.wAt(y);
+  const g = anchor(ctx, 0, y, { lift: 0 });
+  const rw = R.pat === 'belly' ? w * 0.62 : w * 0.72, rh = R.pat === 'belly' ? H * 0.24 : H * 0.26;
+  mark(g, ell(rw, rh, 0, 0, 48), R.c2 || '#ffffff', { lift: 0.004, unlit: false, conform: ctx.surf.slice() });
+}
 function buildShine(ctx) {
   const R = ctx.R, kind = R.shine || 'spots';
   if (kind === 'none') return;
@@ -874,10 +891,10 @@ const ADD = {
   headphones(ctx, o) {
     const y = ctx.ey + 0.04, w = ctx.wAt(y), c = o.c || '#ff7ab0', top = ctx.T.p.y + 0.06;
     const g = grp(ctx.model, [0, y, 0]);
-    P(g, torusG(1, 0.04, PI), o.c2 || '#3a3a48', [0, 0, 0], [w + 0.05, (top - y), 1], { ol: 0.016 });
+    P(g, torusG(1, 0.05, PI), o.c2 || '#3a3a48', [0, 0, 0], [w + 0.06, (top - y), 1.3], { ol: 0.016 });
     for (const s of [-1, 1]) {
-      P(g, GEO.cyl, c, [s * (w + 0.02), 0, 0], [0.13, 0.08, 0.13], { r: [0, 0, PI / 2], ol: 0.02 });
-      P(g, GEO.cyl, o.c2 || '#3a3a48', [s * (w + 0.065), 0, 0], [0.08, 0.02, 0.08], { r: [0, 0, PI / 2] });
+      P(g, GEO.cyl, c, [s * (w + 0.04), 0, 0], [0.16, 0.12, 0.16], { r: [0, 0, PI / 2], ol: 0.02 });
+      P(g, GEO.cyl, o.c2 || '#3a3a48', [s * (w + 0.105), 0, 0], [0.1, 0.02, 0.1], { r: [0, 0, PI / 2] });
     }
   },
   catears(ctx, o) {
@@ -1323,9 +1340,10 @@ const INSIDE = {
   bubbles(ctx, o) {
     const { c, r } = inner(ctx), rnd = rng(ctx.R._seed + 101), H = ctx.bodyH;
     for (let i = 0; i < (o.n || 6); i++) {
-      const x = (rnd() - 0.5) * r * 1.3, z = (rnd() - 0.5) * r * 1.0, s = 0.03 + rnd() * 0.04, ph = rnd();
+      const x = (rnd() - 0.5) * r * 1.3, z = (rnd() - 0.5) * r * 1.0, s = (o.s || 0.03) + rnd() * 0.04, ph = rnd();
       const b = P(ctx.model, GEO.lo, o.c || '#ffffff', [x, c.y, z], s, { unlit: true });
-      ctx.anim.push((t) => { const p = (t * 0.2 + ph) % 1; b.position.y = ctx.base + H * (0.12 + p * 0.6); b.scale.setScalar(s * Math.min(1, (1 - p) * 5)); });
+      if (o.sink) { const y0 = ctx.base + H * (0.12 + rnd() * 0.22); ctx.anim.push((t) => { b.position.y = y0 + Math.sin(t * 1.5 + ph * 6) * 0.02; }); }
+      else ctx.anim.push((t) => { const p = (t * 0.2 + ph) % 1; b.position.y = ctx.base + H * (0.12 + p * 0.6); b.scale.setScalar(s * Math.min(1, (1 - p) * 5)); });
     }
   },
   fish(ctx, o) {
