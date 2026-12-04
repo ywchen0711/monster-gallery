@@ -242,7 +242,7 @@ function browOn(parent, def, side, az, el, { len = 0.08, th = 0.025, ang = 0.35,
   for (let i = 0; i <= 8; i++) { const u = i / 8, x = (u - 0.5) * len * side, y = arch * len * Math.sin(Math.PI * u) * 0.5 + th * 0.5 * (1 - 0.7 * u); pts.push([x, y]); }
   for (let i = 8; i >= 0; i--) { const u = i / 8, x = (u - 0.5) * len * side, y = arch * len * Math.sin(Math.PI * u) * 0.5 - th * 0.5 * (1 - 0.7 * u); pts.push([x, y]); }
   const m = part(parent, fslab(pts, depth), color, { p: q.p, ol: unlit ? 0 : 0.03, unlit });
-  orient(m, q.n.add(new THREE.Vector3(0, 0, fwd)).normalize()); m.rotateZ(-side * ang);
+  orient(m, q.n.add(new THREE.Vector3(0, 0, fwd)).normalize()); m.rotateZ(side * ang);
   if (unlit) outline(m, 0.012);
   return m;
 }
@@ -465,8 +465,8 @@ B.rock_pangolin = () => {
   const sk = skull(head, HS, CR), def = sk.geometry.userData.def;
   const tip = onSkull(def, 0, 0.1);
   part(head, G.ball, '#5a3020', { p: tip.p, s: [0.016, 0.012, 0.012], ol: 0 });
-  const mq = onFace(def, 0, -0.068, 0.004);
-  const mo = grin(head, mq.p, 0.07, 0.03, { n: 9, bend: 10 }); orient(mo, mq.n.clone().add(V([0, 0, 1.4])).normalize());
+  const mq = onFace(def, 0, -0.055, 0.006);
+  const mo = grin(head, mq.p, 0.07, 0.03, { n: 9, bend: 10 }); orient(mo, mq.n.clone().add(V([0, 0, 2.5])).normalize());
   for (const s of [-1, 1]) {
     earSlab(head, [s * 0.06, 0.07, -0.03], { w: 0.04, h: 0.15, color: CR, inner: SC1, depth: 0.025, round: 0.2, rx: -0.55, ry: s * 0.3, rz: -s * 0.35 });
     browOn(head, def, s, 0.042, 0.035, { len: 0.06, th: 0.022, ang: 0.5, color: SC2, depth: 0.02, arch: 0.05, fwd: 0.8 });
@@ -813,7 +813,7 @@ B.leaf_monkey = () => {
   const HS = { w: 0.18, h: 0.165, d: 0.15, top: 0.92, under: 0.95, pinch: 0.6, cheek: 0.1, cheekY: 0.05, brow: 0.018, browY: 0.42, len: 0.035, mw: 0.6, mh: 0.6, drop: 0.04, pow: 1.4, z0: 0.4 };
   const sk = skull(head, HS, GR, { paint: (X, Y, Z) => (Z > 0.07 && Y > -0.085 && Y < 0.075 && Math.abs(X) < 0.15) ? '#b6d88a' : GR }), def = sk.geometry.userData.def;
   for (const s of [-1, 1]) {
-    browOn(head, def, s, 0.04, 0.1, { len: 0.1, th: 0.008, ang: -0.9, color: GRD, depth: 0.008, arch: 0.15, unlit: true, fwd: 0.4 });
+    browOn(head, def, s, 0.04, 0.1, { len: 0.1, th: 0.008, ang: 0.9, color: GRD, depth: 0.008, arch: 0.15, unlit: true, fwd: 0.4 });
     browOn(head, def, s, 0.075, 0.07, { len: 0.1, th: 0.022, ang: 0.3, color: GRD, depth: 0.02, arch: 0.2, fwd: 0.6 });
   }
   const eyes = [-1, 1].map((s) => eyeOn(head, def, s, 0.072, 0.012, 0.06, { iris: '#d84a3a', h: 0.82, tilt: 0.3, brow: null, slit: true, pr: 1.7, fwd: 0.9 }));
